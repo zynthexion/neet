@@ -1,0 +1,34 @@
+# Secrets
+.env*
+!.env.example
+
+# Private notes: never commit
+PRIVATE-*
+
+# Plan and background documents: keep out of git and any deployment
+LearnWithAI-*.md
+LearnWithAI-*.pdf
+AI-engineering-roadmap-*.md
+project-instructions-paste-ready.md
+
+# Dependencies
+node_modules/
+
+# Next.js
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+
+# Testing
+coverage/
+test-results/
+playwright-report/
+
+# Misc
+.DS_Store
+*.pem
+*.log
+.vercel/
+.claude/settings.local.json
