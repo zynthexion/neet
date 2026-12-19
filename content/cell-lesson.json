@@ -1,0 +1,217 @@
+{
+  "id": "cell",
+  "title": "Cell: The Unit of Life",
+  "reviewed": false,
+  "slides": [
+    {
+      "id": "cell-1",
+      "title": "Every living thing is made of cells",
+      "points": [
+        "One cell or trillions",
+        "New cells come from existing cells"
+      ],
+      "diagram": "one bacterium beside a many-celled organism",
+      "narration": [
+        {
+          "speech": "ഒരു bacterium മുതൽ ഒരു ആന വരെ, എല്ലാ ജീവികളും cells കൊണ്ടാണ് ഉണ്ടായിരിക്കുന്നത്.",
+          "subtitle": "From a bacterium to an elephant, all living things are made of cells."
+        },
+        {
+          "speech": "ചില ജീവികൾക്ക് ഒരൊറ്റ cell മാത്രമേ ഉള്ളൂ. നമ്മുടെ ശരീരത്തിൽ ലക്ഷക്കണക്കിന് കോടി cells ഉണ്ട്.",
+          "subtitle": "Some have just one cell. Our bodies have trillions."
+        },
+        {
+          "speech": "നിലവിലുള്ള cells വിഭജിച്ചാണ് പുതിയ cells ഉണ്ടാകുന്നത്. ഇത് cell theory-യിലെ ഒരു പ്രധാന ആശയമാണ്.",
+          "subtitle": "New cells form when existing cells divide. This is a key idea in cell theory."
+        },
+        {
+          "speech": "ഇനി നമുക്ക് cell-ന്റെ ഉള്ളിലേക്ക് ഒന്നു പോയി നോക്കാം.",
+          "subtitle": "Now let's look inside the cell."
+        }
+      ],
+      "notes": "The cell is the basic structural and functional unit of life. Unicellular organisms have one cell; multicellular organisms have many. Cell theory: all organisms are made of cells and their products, and all cells arise from pre-existing cells. Schleiden and Schwann proposed the early theory; Virchow added that cells come from existing cells.",
+      "reviewed": false
+    },
+    {
+      "id": "cell-2",
+      "title": "Two types of cells",
+      "points": [
+        "Prokaryotic: no true nucleus",
+        "Eukaryotic: true nucleus",
+        "Both have ribosomes"
+      ],
+      "diagram": "the two cell types side by side, DNA highlighted",
+      "narration": [
+        {
+          "speech": "Cells പ്രധാനമായും രണ്ടു തരമുണ്ട്: prokaryotic, eukaryotic.",
+          "subtitle": "There are two main types of cells: prokaryotic and eukaryotic."
+        },
+        {
+          "speech": "Prokaryotic cell-ൽ membrane കൊണ്ട് പൊതിഞ്ഞ nucleus ഇല്ല. അതിന്റെ DNA, nucleoid എന്ന ഭാഗത്താണ്. Bacteria ഒരു ഉദാഹരണമാണ്.",
+          "subtitle": "A prokaryotic cell has no membrane-bound nucleus. Its DNA is in a region called the nucleoid. Bacteria are an example."
+        },
+        {
+          "speech": "Eukaryotic cell-ൽ ശരിയായ nucleus ഉണ്ട്, membrane ഉള്ള organelles-ഉം ഉണ്ട്. Plants, animals, fungi, protists എല്ലാം ഈ കൂട്ടത്തിലാണ്.",
+          "subtitle": "A eukaryotic cell has a true nucleus and membrane-bound organelles. Plants, animals, fungi and protists belong here."
+        },
+        {
+          "speech": "ഒരു കാര്യം ഓർക്കുക: ribosomes രണ്ടിലും ഉണ്ട്.",
+          "subtitle": "Remember: both types have ribosomes."
+        }
+      ],
+      "notes": "Prokaryotes lack a nuclear envelope and membrane-bound organelles. Their main DNA is usually circular and lies in the nucleoid; many also carry small extra DNA rings called plasmids. Most have a cell wall (Mycoplasma does not), so a cell wall alone does not make a cell a plant cell. Prokaryotic ribosomes are 70S. Eukaryotes have a nuclear envelope, membrane-bound organelles, linear chromosomes and 80S ribosomes in the cytoplasm. Eukaryotic cells are usually larger.",
+      "reviewed": false
+    },
+    {
+      "id": "cell-3",
+      "title": "Plasma membrane",
+      "points": [
+        "Two layers of lipid",
+        "Proteins set in between",
+        "Fluid + mosaic"
+      ],
+      "diagram": "lipid bilayer, heads on both faces, tails in the middle, scattered proteins",
+      "narration": [
+        {
+          "speech": "ഓരോ cell-നെയും പൊതിയുന്ന നേർത്ത പാളിയാണ് plasma membrane.",
+          "subtitle": "The plasma membrane is the thin layer around every cell."
+        },
+        {
+          "speech": "ഇതിൽ lipids രണ്ടു നിരയായി നിൽക്കുന്നു. വെള്ളത്തോട് ചേരുന്ന heads രണ്ടു പുറംവശങ്ങളിലും, വെള്ളത്തോട് ചേരാത്ത tails നടുവിലും.",
+          "subtitle": "Its lipids form two rows: water-loving heads on both outer sides, water-avoiding tails in the middle."
+        },
+        {
+          "speech": "Proteins ഈ lipid പാളിയിൽ അവിടവിടെയായി പതിഞ്ഞിരിക്കുന്നു. അതുകൊണ്ടാണ് mosaic എന്നു പറയുന്നത്.",
+          "subtitle": "Proteins are set here and there in this lipid layer. That is why we say mosaic."
+        },
+        {
+          "speech": "Lipids-നും പല proteins-നും വശങ്ങളിലേക്ക് നീങ്ങാൻ കഴിയും. അതാണ് fluid. രണ്ടും ചേരുമ്പോൾ fluid mosaic model.",
+          "subtitle": "Lipids and many proteins can move sideways. That is the fluid part. Together: the fluid mosaic model."
+        }
+      ],
+      "notes": "Singer and Nicolson proposed the fluid mosaic model in 1972. The membrane is a phospholipid bilayer with proteins; animal cell membranes also contain cholesterol. Integral proteins are partly or fully buried; peripheral proteins sit on the surface. Fluidity helps cell growth, division, secretion and endocytosis. The membrane is selectively permeable. Passive transport needs no ATP; active transport uses energy to move substances against their gradient, as in the Na+/K+ pump.",
+      "reviewed": false
+    },
+    {
+      "id": "cell-4",
+      "title": "The endomembrane team",
+      "points": [
+        "ER makes",
+        "Golgi packs and sends",
+        "Lysosome digests",
+        "Vacuole stores"
+      ],
+      "diagram": "ER to Golgi to lysosome and plasma membrane, with arrows",
+      "narration": [
+        {
+          "speech": "ചില organelles ഒരു team പോലെ ഒരുമിച്ചു പ്രവർത്തിക്കുന്നു. ഇതാണ് endomembrane system.",
+          "subtitle": "Some organelles work together like a team. This is the endomembrane system."
+        },
+        {
+          "speech": "Rough ER-ന്റെ പുറത്ത് ribosomes ഉണ്ട്; അവ proteins ഉണ്ടാക്കുന്നു. Smooth ER, lipids ഉണ്ടാക്കുന്നു.",
+          "subtitle": "Rough ER has ribosomes on its surface, which make proteins. Smooth ER makes lipids."
+        },
+        {
+          "speech": "Golgi apparatus ഇവയിൽ മാറ്റങ്ങൾ വരുത്തി, pack ചെയ്ത്, എത്തേണ്ട സ്ഥലത്തേക്ക് അയയ്ക്കുന്നു.",
+          "subtitle": "The Golgi apparatus modifies them, packs them and sends them where they need to go."
+        },
+        {
+          "speech": "Lysosome-ൽ ദഹിപ്പിക്കുന്ന enzymes ഉണ്ട്. Vacuole, വെള്ളവും waste-ഉം മറ്റും സൂക്ഷിക്കുന്നു.",
+          "subtitle": "Lysosomes hold digestive enzymes. Vacuoles store water, waste and other substances."
+        }
+      ],
+      "notes": "The endomembrane system is the ER, Golgi apparatus, lysosomes and vacuoles; their functions are coordinated. Each is bounded by a single membrane. Mitochondria, chloroplasts and peroxisomes are not part of it. The Golgi receives material at its cis face and releases it from its trans face. Lysosomes contain hydrolytic enzymes that work best at acidic pH and digest proteins, lipids, carbohydrates and nucleic acids. They are nicknamed \"suicidal bags\" because released enzymes can digest the cell's own contents. The vacuole membrane is the tonoplast. A mature plant cell often has one large central vacuole.",
+      "reviewed": false
+    },
+    {
+      "id": "cell-5",
+      "title": "Mitochondria and chloroplasts",
+      "points": [
+        "Mitochondria: ATP",
+        "Chloroplast: photosynthesis",
+        "Own DNA, still need the nucleus"
+      ],
+      "diagram": "both organelles cut open, two membranes coloured; cristae and thylakoids labelled",
+      "narration": [
+        {
+          "speech": "Mitochondria-യെ cell-ന്റെ powerhouse എന്നു വിളിക്കുന്നു. Aerobic respiration വഴി കൂടുതൽ ATP-യും ഉണ്ടാകുന്നത് ഇവിടെയാണ്.",
+          "subtitle": "Mitochondria are called the powerhouse of the cell. Most ATP from aerobic respiration is made here."
+        },
+        {
+          "speech": "ഇതിന് രണ്ടു membranes ഉണ്ട്. ഉള്ളിലെ membrane-ന്റെ മടക്കുകളാണ് cristae. അവ surface area കൂട്ടുന്നു.",
+          "subtitle": "They have two membranes. Folds of the inner membrane are cristae. They increase surface area."
+        },
+        {
+          "speech": "Chloroplast-ലാണ് photosynthesis നടക്കുന്നത്. ഇതിനും രണ്ടു membranes ഉണ്ട്.",
+          "subtitle": "Photosynthesis happens in the chloroplast. It also has two membranes."
+        },
+        {
+          "speech": "രണ്ടിനും സ്വന്തം DNA-യും ribosomes-ഉം ഉണ്ട്. എന്നാലും nucleus-ലെ genes വേണം. അതുകൊണ്ട് ഇവയെ semi-autonomous എന്നു പറയുന്നു.",
+          "subtitle": "Both have their own DNA and ribosomes, yet still need genes in the nucleus. So they are called semi-autonomous."
+        }
+      ],
+      "notes": "Mitochondria are called the powerhouse of the cell because most of the ATP from aerobic respiration is made in them. They have two membranes; the inner one folds into cristae, which increase surface area. The mitochondrial matrix holds circular DNA, RNA, 70S ribosomes and enzymes. Chloroplasts are plastids with two membranes that contain chlorophyll and carry out photosynthesis; thylakoids stack into grana and the surrounding fluid is the stroma, which holds circular DNA and 70S ribosomes. Mitochondria and chloroplasts are called semi-autonomous: they make some of their own proteins and arise by division of existing ones, but most of their proteins are coded by nuclear genes, so they cannot work independently of the nucleus. Other plastids: chromoplasts (coloured pigments) and leucoplasts (storage).",
+      "reviewed": false
+    },
+    {
+      "id": "cell-6",
+      "title": "Ribosome: no membrane",
+      "points": [
+        "Makes proteins",
+        "No membrane",
+        "70S and 80S"
+      ],
+      "diagram": "large and small subunits; 50S + 30S = 70S and 60S + 40S = 80S",
+      "narration": [
+        {
+          "speech": "Cell-ന്റെ protein factory ആണ് ribosome. RNA-യും proteins-ഉം ചേർന്നതാണ് ഇത്.",
+          "subtitle": "The ribosome is the cell's protein factory. It is made of RNA and proteins."
+        },
+        {
+          "speech": "ഇവിടെ പലർക്കും തെറ്റു പറ്റും. Ribosome-ന് membrane ഇല്ല.",
+          "subtitle": "Many students slip up here. A ribosome has no membrane."
+        },
+        {
+          "speech": "Prokaryotes-ൽ 70S ribosomes ആണ്. Eukaryotes-ന്റെ cytoplasm-ൽ 80S.",
+          "subtitle": "Prokaryotes have 70S ribosomes. The cytoplasm of eukaryotes has 80S."
+        },
+        {
+          "speech": "ഒരു centrifuge-ൽ എത്ര വേഗം താഴേക്ക് അടിയുന്നു എന്നതാണ് S കാണിക്കുന്നത്. അതുകൊണ്ട് 50S-ഉം 30S-ഉം ചേരുമ്പോൾ 80S അല്ല, 70S ആണ്.",
+          "subtitle": "S shows how fast it settles in a centrifuge. So 50S and 30S together make 70S, not 80S."
+        }
+      ],
+      "notes": "Ribosomes have no membrane, neither single nor double. They consist of rRNA and proteins and are the site of protein synthesis. They occur free in the cytoplasm, on rough ER, and inside mitochondria and chloroplasts. 70S = 50S + 30S; 80S = 60S + 40S. S is the Svedberg unit, a sedimentation coefficient that depends on mass, shape and density, so S values do not add up. For this syllabus, ribosomes in mitochondria and chloroplasts are treated as 70S.",
+      "reviewed": false
+    },
+    {
+      "id": "cell-7",
+      "title": "Nucleus, and plant vs animal cells",
+      "points": [
+        "No membrane: ribosome",
+        "Two membranes: nucleus, mitochondria, chloroplast",
+        "Plant cell: wall, plastids, large vacuole"
+      ],
+      "diagram": "plant and animal cell side by side, differences highlighted",
+      "narration": [
+        {
+          "speech": "Eukaryotic cell-ലെ ഭൂരിഭാഗം DNA-യും nucleus-ലാണ്. ഇതിനു ചുറ്റും രണ്ടു membranes ഉണ്ട്.",
+          "subtitle": "Most DNA in a eukaryotic cell is in the nucleus. It is surrounded by two membranes."
+        },
+        {
+          "speech": "Plant cell-ൽ cell wall, plastids, ഒരു വലിയ central vacuole എന്നിവ കാണാം.",
+          "subtitle": "A plant cell has a cell wall, plastids and a large central vacuole."
+        },
+        {
+          "speech": "Animal cell-ൽ cell wall-ഉം plastids-ഉം ഇല്ല. പക്ഷേ centrioles ഉണ്ട്; മിക്ക higher plants-ലും അവ ഇല്ല.",
+          "subtitle": "An animal cell has no cell wall or plastids. It does have centrioles, which most higher plants lack."
+        },
+        {
+          "speech": "അവസാനമായി ഓർക്കുക: ribosome-ന് membrane ഇല്ല. Nucleus, mitochondria, chloroplast, ഇവയ്ക്ക് രണ്ടു membranes വീതം.",
+          "subtitle": "Finally, remember: a ribosome has no membrane. The nucleus, mitochondria and chloroplast have two each."
+        }
+      ],
+      "notes": "The nuclear envelope has pores that let RNA and proteins pass. Chromatin is DNA with proteins; the nucleolus makes rRNA and has no membrane. Plant cell walls are mainly cellulose. Animal cells may have small vacuoles. Centrioles lie in the centrosome and help form the spindle in animal cells.",
+      "reviewed": false
+    }
+  ]
+}
