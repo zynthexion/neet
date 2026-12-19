@@ -82,7 +82,9 @@ const KEY_TERMS = [
 /** Turns a recording into text: Malayalam in Malayalam script, English in English letters. */
 export async function transcribe(recording: Blob, signal: AbortSignal): Promise<string> {
   const form = new FormData();
-  form.append("file", recording, "doubt");
+  // Browsers say "audio/webm;codecs=opus". Sarvam only accepts the short form.
+  const type = recording.type.split(";")[0];
+  form.append("file", new Blob([recording], { type }), `doubt.${type.split("/")[1]}`);
   form.append("model", "saaras:v4");
   form.append("mode", "codemix");
   form.append("language_code", "ml-IN");
@@ -94,7 +96,10 @@ export async function transcribe(recording: Blob, signal: AbortSignal): Promise<
     body: form,
     signal,
   });
-  if (!response.ok) throw new Error(`Listening failed (${response.status})`);
+  if (!response.ok) {
+    const reason = (await response.text()).slice(0, 300);
+    throw new Error(`Listening failed (${response.status}): ${reason}`);
+  }
   const { transcript } = (await response.json()) as { transcript?: string };
   return transcript?.trim() ?? "";
 }

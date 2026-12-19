@@ -89,6 +89,10 @@ Do NOT copy its `content/` folder or `.env`.
 - `sarvam-105b-conversations` always runs with reasoning off and ignores the setting.
   If answers have factual errors, compare with `sarvam-105b`, which can reason but is
   slower. Re-run the doubt checks after any model or prompt change.
+- Voice: use the streaming address (`/text-to-speech/stream`). It starts in under a
+  second; the plain one took over 6 seconds. Settings are in `lib/speech.ts`.
+- Listening: send the recording type as `audio/webm`, without `;codecs=opus`, or it
+  returns error 400.
 - It invents "NCERT prakaram" citations. Never show a source the app did not supply.
 - Credit is limited (free tier). Cache generated audio, never regenerate narration
   without being asked, and do not call the API in loops.

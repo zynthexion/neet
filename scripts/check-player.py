@@ -4,7 +4,7 @@ Needs the production server:  npm run build && npm start
 Run one part:   .venv/bin/python scripts/check-player.py resume
 Parts: resume, refresh, timeline, visuals, doubt, voice, mic, home, api.
 They use stand-in doubt replies and no credit.
-`live` is separate: it sends one real doubt to Sarvam. They are independent, so run them together.
+`live` (typed) and `livemic` (spoken) are separate: each sends one real doubt to Sarvam. They are independent, so run them together.
 `visuals` also takes screen names, for example: visuals phone laptop
 """
 import io
@@ -546,14 +546,43 @@ def live(page):
     assert talking(page) == [0, 1], "The answer is talking over the lesson"
 
 
-PARTS = {f.__name__: f for f in (resume, refresh, timeline, visuals, doubt, voice, mic, home, api, live)}
+SPOKEN = ROOT / "test-results/spoken-doubt.wav"
+
+
+def livemic(page):
+    """The whole live path: a recorded doubt as the microphone, heard, answered, spoken, Resume."""
+    page.context.grant_permissions(["microphone"])
+    page.set_viewport_size({"width": 1920, "height": 1080})
+    held = raise_hand(page)
+    with wave.open(str(SPOKEN)) as w:
+        length = w.getnframes() / w.getframerate()
+    hold(page, int(length * 1000) + 500)
+    let_go = time.monotonic()
+    page.get_by_text("We heard:").wait_for()
+    print(f"  {page.get_by_text('We heard:').inner_text()} ({time.monotonic() - let_go:.1f}s)")
+    page.get_by_role("region", name="Smartboard").wait_for()
+    print(f"  answer on screen after {time.monotonic() - let_go:.1f}s")
+    button(page, "^Stop$").wait_for()
+    print(f"  talking after {time.monotonic() - let_go:.1f}s")
+    page.wait_for_timeout(4000)
+    page.screenshot(path=SHOTS / "livemic.png")
+    page.evaluate("window.__log.length = 0")
+    button(page, "Resume lesson").click()
+    check_restart(page, held, "after a live spoken doubt")
+    assert talking(page) == [0, 1]
+
+
+PARTS = {f.__name__: f for f in (resume, refresh, timeline, visuals, doubt, voice, mic, home, api, live, livemic)}
 
 if __name__ == "__main__":
     part = sys.argv[1]
     with sync_playwright() as p:
         # The full browser: the lighter headless one has no microphone support.
-        full = {"channel": "chromium"} if part in ("mic", "live") else {}
-        browser = p.chromium.launch(args=["--use-fake-device-for-media-stream"], **full)
+        full = {"channel": "chromium"} if part in ("mic", "livemic") else {}
+        flags = ["--use-fake-device-for-media-stream"]
+        if part == "livemic":
+            flags.append(f"--use-file-for-fake-audio-capture={SPOKEN}")
+        browser = p.chromium.launch(args=flags, **full)
         page = browser.new_page(viewport={"width": 390, "height": 844})
         page.set_default_timeout(10_000)
         problems = []
@@ -564,7 +593,7 @@ if __name__ == "__main__":
         page.on("request", lambda r: problems.append(f"outside request: {r.url}")
                 if not r.url.startswith((BASE, "data:", "blob:")) else None)
         page.add_init_script(SPY)
-        if part != "live":
+        if not part.startswith("live"):
             stand_in_voice(page, 1)
         print(part)
         try:
