@@ -3,7 +3,8 @@
 Needs the production server:  npm run build && npm start
 Run one part:   .venv/bin/python scripts/check-player.py resume
 Parts: resume, refresh, timeline, visuals, doubt, api.
-None of them calls Sarvam: doubt replies are stand-ins. They are independent, so run them together.
+They use stand-in doubt replies and no credit.
+`live` is separate: it sends one real doubt to Sarvam. They are independent, so run them together.
 `visuals` also takes screen names, for example: visuals phone laptop
 """
 import json
@@ -293,7 +294,28 @@ def api(page):
     print("  bad input refused, distress caught before the model")
 
 
-PARTS = {f.__name__: f for f in (resume, refresh, timeline, visuals, doubt, api)}
+def live(page):
+    """One real doubt on the projector size, then Resume. Uses a little credit."""
+    page.set_viewport_size({"width": 1920, "height": 1080})
+    held = raise_hand(page)
+    with page.expect_response("**/api/doubt") as got:
+        ask(page, "Ribosome-inu double membrane undallo, alle?")
+    body = got.value.text()
+    assert got.value.status == 200, body
+    assert "speech" not in body and not re.search("[\u0d00-\u0d7f]", body), "Voice text reached the browser"
+    reply = got.value.json()
+    assert reply["kind"] == "answer" and reply["source"] == "Ribosome: no membrane", body
+    page.get_by_text(reply["display"]).wait_for()
+    page.evaluate("document.getAnimations().forEach(a => a.finish())")
+    page.wait_for_timeout(100)
+    SHOTS.mkdir(parents=True, exist_ok=True)
+    page.screenshot(path=SHOTS / "live.png")
+    page.evaluate("window.__log.length = 0")
+    button(page, "Resume lesson").click()
+    check_restart(page, held, "after a live doubt")
+
+
+PARTS = {f.__name__: f for f in (resume, refresh, timeline, visuals, doubt, api, live)}
 
 if __name__ == "__main__":
     part = sys.argv[1]

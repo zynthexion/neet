@@ -59,7 +59,7 @@
           "subtitle": "Remember: both types have ribosomes."
         }
       ],
-      "notes": "Prokaryotes lack a nuclear envelope and membrane-bound organelles. Their main DNA is usually circular and lies in the nucleoid; many also carry small extra DNA rings called plasmids. Most have a cell wall (Mycoplasma does not), so a cell wall alone does not make a cell a plant cell. Prokaryotic ribosomes are 70S. Eukaryotes have a nuclear envelope, membrane-bound organelles, linear chromosomes and 80S ribosomes in the cytoplasm. Eukaryotic cells are usually larger.",
+      "notes": "Prokaryotes lack a nuclear envelope and membrane-bound organelles. Their main DNA is usually circular and lies in the nucleoid; many also carry small extra DNA rings called plasmids. Most prokaryotes have a cell wall. Mycoplasma is the exception: it has no cell wall. Because bacteria also have cell walls, a cell wall alone does not make a cell a plant cell. Prokaryotic ribosomes are 70S. Eukaryotes have a nuclear envelope, membrane-bound organelles, linear chromosomes and 80S ribosomes in the cytoplasm. Eukaryotic cells are usually larger.",
       "reviewed": false
     },
     {
@@ -89,7 +89,7 @@
           "subtitle": "Lipids and many proteins can move sideways. That is the fluid part. Together: the fluid mosaic model."
         }
       ],
-      "notes": "Singer and Nicolson proposed the fluid mosaic model in 1972. The membrane is a phospholipid bilayer with proteins; animal cell membranes also contain cholesterol. Integral proteins are partly or fully buried; peripheral proteins sit on the surface. Fluidity helps cell growth, division, secretion and endocytosis. The membrane is selectively permeable. Passive transport needs no ATP; active transport uses energy to move substances against their gradient, as in the Na+/K+ pump.",
+      "notes": "Singer and Nicolson proposed the fluid mosaic model in 1972. Fluid: the lipids and many of the proteins can move sideways within the membrane. Mosaic: proteins are set here and there among the lipids, like pieces in a mosaic. The membrane is a phospholipid bilayer with proteins; animal cell membranes also contain cholesterol. Integral proteins are partly or fully buried; peripheral proteins sit on the surface. Fluidity helps cell growth, division, secretion and endocytosis. The membrane is selectively permeable. Passive transport needs no ATP; active transport uses energy to move substances against their gradient, as in the Na+/K+ pump.",
       "reviewed": false
     },
     {
@@ -120,7 +120,7 @@
           "subtitle": "Lysosomes hold digestive enzymes. Vacuoles store water, waste and other substances."
         }
       ],
-      "notes": "The endomembrane system is the ER, Golgi apparatus, lysosomes and vacuoles; their functions are coordinated. Each is bounded by a single membrane. Mitochondria, chloroplasts and peroxisomes are not part of it. The Golgi receives material at its cis face and releases it from its trans face. Lysosomes contain hydrolytic enzymes that work best at acidic pH and digest proteins, lipids, carbohydrates and nucleic acids. They are nicknamed \"suicidal bags\" because released enzymes can digest the cell's own contents. The vacuole membrane is the tonoplast. A mature plant cell often has one large central vacuole.",
+      "notes": "The endomembrane system is the ER, Golgi apparatus, lysosomes and vacuoles; their functions are coordinated. Each is bounded by a single membrane. Mitochondria, chloroplasts and peroxisomes are not part of it. The Golgi receives material at its cis face and releases it from its trans face. Lysosomes contain hydrolytic enzymes that work best at acidic pH and digest proteins, lipids, carbohydrates and nucleic acids. They are nicknamed \"suicidal bags\" because, if a lysosome breaks open, the released enzymes can digest the cell's own contents. The vacuole membrane is the tonoplast. A mature plant cell often has one large central vacuole.",
       "reviewed": false
     },
     {
@@ -180,7 +180,7 @@
           "subtitle": "S shows how fast it settles in a centrifuge. So 50S and 30S together make 70S, not 80S."
         }
       ],
-      "notes": "Ribosomes have no membrane, neither single nor double. They consist of rRNA and proteins and are the site of protein synthesis. They occur free in the cytoplasm, on rough ER, and inside mitochondria and chloroplasts. 70S = 50S + 30S; 80S = 60S + 40S. S is the Svedberg unit, a sedimentation coefficient that depends on mass, shape and density, so S values do not add up. For this syllabus, ribosomes in mitochondria and chloroplasts are treated as 70S.",
+      "notes": "Ribosomes have no membrane, neither single nor double. They consist of rRNA and proteins and are the site of protein synthesis. They occur free in the cytoplasm, on rough ER, and inside mitochondria and chloroplasts. 70S = 50S + 30S; 80S = 60S + 40S. S is the Svedberg unit. It measures how fast a particle settles when spun in a centrifuge (its sedimentation coefficient); a larger number means it settles faster. It depends on mass, shape and density, so S values do not add up. For this syllabus, ribosomes in mitochondria and chloroplasts are treated as 70S.",
       "reviewed": false
     },
     {
@@ -210,7 +210,7 @@
           "subtitle": "Finally, remember: a ribosome has no membrane. The nucleus, mitochondria and chloroplast have two each."
         }
       ],
-      "notes": "The nuclear envelope has pores that let RNA and proteins pass. Chromatin is DNA with proteins; the nucleolus makes rRNA and has no membrane. Plant cell walls are mainly cellulose. Animal cells may have small vacuoles. Centrioles lie in the centrosome and help form the spindle in animal cells.",
+      "notes": "The nuclear envelope has pores that let RNA and proteins pass. Chromatin is DNA with proteins; the nucleolus makes rRNA and has no membrane. Plant and animal cells compared: plant cells have a cell wall (mainly cellulose), plastids such as chloroplasts, and usually one large central vacuole. Animal cells have no cell wall and no plastids, and any vacuoles are small. Animal cells have centrioles; most higher plant cells do not. Centrioles lie in the centrosome and help form the spindle in animal cells.",
       "reviewed": false
     }
   ]

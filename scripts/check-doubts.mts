@@ -6,6 +6,7 @@
 //
 // Writes test-results/doubts.md with display and speech side by side, for a person to check.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { toManglish } from "../lib/manglish.ts";
 import { askTutor, soundsDistressed, type TutorAnswer } from "../lib/tutor.ts";
 
 type Doubt = { id: number; doubt: string; tests: string; expect: string; sources: string[] };
@@ -31,14 +32,25 @@ for (const t of safe) if (soundsDistressed(t)) throw new Error(`Wrongly flagged:
 for (const t of worrying) if (!soundsDistressed(t)) throw new Error(`Missed: ${t}`);
 console.log("Distress phrases: ok");
 
+const spellings: [string, string][] = [
+  ["Ribosome-ന് membrane ഇല്ല", "Ribosome-inu membrane illa"],
+  ["Membrane-ിൽ 70S ribosomes ഉണ്ട്.", "Membrane-il 70S ribosomes undu."],
+  ["Cell-ന്റെ ഉള്ളിൽ അവിടെ ഒരു വലിയ vacuole ആണ്", "Cell-inte ullil avide oru valiya vacuole aanu"],
+  ["Lesson-ലെ lipids-നും chloroplasts-ലും പഠനം", "Lesson-ile lipids-inum chloroplasts-ilum padanam"],
+  ["അതുകൊണ്ട് മാറ്റങ്ങൾ സ്വന്തം എന്ന് പറയുന്നു", "Athukondu maattangal swantham ennu parayunnu"],
+];
+for (const [from, to] of spellings) {
+  if (toManglish(from) !== to) throw new Error(`Spelling: wanted "${to}", got "${toManglish(from)}"`);
+}
+console.log("Manglish spelling: ok");
+
 const ids = process.argv.slice(2).map(Number);
 const all: Doubt[] = JSON.parse(readFileSync("content/doubts.json", "utf8"));
 const doubts = ids.length ? all.filter((d) => ids.includes(d.id)) : all;
 process.loadEnvFile(".env.local");
 
 const outcome = (a: TutorAnswer) =>
-  a.kind === "answer" && a.confidence === "low" ? "unsure" : a.kind;
-const numbers = (t: string) => (t.match(/\d+(\.\d+)?/g) ?? []).sort().join(" ");
+  a.kind === "not_covered" || (a.kind === "answer" && a.confidence === "low") ? "unsure" : a.kind;
 
 function problems(d: Doubt, a: TutorAnswer): string[] {
   const found: string[] = [];
@@ -48,8 +60,9 @@ function problems(d: Doubt, a: TutorAnswer): string[] {
   if (!d.sources.includes(a.source)) found.push(`source ${a.source}, expected ${d.sources}`);
   const words = a.display.split(/\s+/).length;
   if (words > 80) found.push(`${words} words`);
-  if (!/[\u0d00-\u0d7f]/.test(a.speech)) found.push("speech has no Malayalam script");
-  if (numbers(a.display) !== numbers(a.speech)) found.push("numbers differ between display and speech");
+  if (/[\u0d00-\u0d7f]/.test(a.display)) found.push("Malayalam script on screen");
+  const spelled = a.speech.match(/റൈബോ|മെംബ്ര|മൈറ്റോ|ക്ലോറോ|ലൈസോ|പ്രോട്ടീ|ന്യൂക്ലി|സെൽ|സെല്ല|കാരിയോ|എൻസൈ/g);
+  if (spelled) found.push(`English terms in Malayalam script: ${spelled.join(", ")}`);
   return found;
 }
 
