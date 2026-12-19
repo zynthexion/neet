@@ -2,7 +2,7 @@
 
 Needs the production server:  npm run build && npm start
 Run one part:   .venv/bin/python scripts/check-player.py resume
-Parts: resume, refresh, timeline, visuals, doubt, api.
+Parts: resume, refresh, timeline, visuals, doubt, home, api.
 They use stand-in doubt replies and no credit.
 `live` is separate: it sends one real doubt to Sarvam. They are independent, so run them together.
 `visuals` also takes screen names, for example: visuals phone laptop
@@ -239,7 +239,7 @@ def doubt(page):
     ask(page)
     page.get_by_text(ANSWER["display"]).wait_for()
     assert page.get_by_text("Ribosome-inu membrane undo?").is_visible(), "The doubt is not shown"
-    assert page.get_by_text(f"From the slide “{ANSWER['source']}”").is_visible()
+    assert page.get_by_text(f"From the lesson slide “{ANSWER['source']}”").is_visible()
     board = page.get_by_role("region", name="Smartboard")
     assert board.get_by_role("listitem").count() == len(ANSWER["board"]["steps"])
     delays = board.locator("li").evaluate_all("els => els.map(e => parseFloat(getComputedStyle(e).animationDelay))")
@@ -284,6 +284,20 @@ def doubt(page):
     assert page.get_by_text("What’s your doubt?").is_visible(), "The old doubt is still showing"
 
 
+def home(page):
+    """Asking a doubt from Home, outside any lesson."""
+    page.goto(BASE)
+    page.get_by_role("link", name="Ask a doubt").click()
+    page.get_by_text("What’s your doubt?").wait_for()
+    stand_in(page, ANSWER)
+    with page.expect_request("**/api/doubt") as sent:
+        ask(page)
+    assert sent.value.post_data_json["slide"] is None
+    page.get_by_text(ANSWER["display"]).wait_for()
+    button(page, "Back to Home").click()
+    page.get_by_role("link", name="Open the Cell lesson").wait_for()
+
+
 def api(page):
     """The real route, without reaching the model."""
     post = lambda data: page.request.post(f"{BASE}/api/doubt", data=data)
@@ -315,7 +329,7 @@ def live(page):
     check_restart(page, held, "after a live doubt")
 
 
-PARTS = {f.__name__: f for f in (resume, refresh, timeline, visuals, doubt, api, live)}
+PARTS = {f.__name__: f for f in (resume, refresh, timeline, visuals, doubt, home, api, live)}
 
 if __name__ == "__main__":
     part = sys.argv[1]

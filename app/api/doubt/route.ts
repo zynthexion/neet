@@ -6,7 +6,7 @@ const TIMEOUT_MS = 8000; // covers both tries
 
 const bodySchema = z.object({
   question: z.string().trim().min(1).max(MAX_DOUBT_LENGTH),
-  slide: z.number().int().min(0).max(slideCount - 1),
+  slide: z.number().int().min(0).max(slideCount - 1).nullable(),
 });
 
 export async function POST(request: Request) {

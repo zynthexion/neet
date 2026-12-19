@@ -237,7 +237,13 @@ export function LessonPlayer({ lessonId, title, slides, timings, audioSrc }: Pro
           key={handCount}
           open={handRaised}
           slideIndex={slideIndex}
-          onResume={resumeLesson}
+          onExit={resumeLesson}
+          exitLabel={
+            <>
+              <Play fill="currentColor" />
+              Resume lesson
+            </>
+          }
         />
       </section>
 

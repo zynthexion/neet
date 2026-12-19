@@ -140,7 +140,7 @@ function parse(raw: string): TutorAnswer {
 /** Asks the tutor. Tries once more if the reply breaks a rule. Throws if both fail. */
 export async function askTutor(
   question: string,
-  slideIndex: number,
+  slideIndex: number | null,
   signal: AbortSignal,
 ): Promise<TutorAnswer> {
   if (soundsDistressed(question)) {
@@ -163,12 +163,15 @@ export async function askTutor(
     headers: { "api-subscription-key": apiKey },
   });
 
-  const slide = lesson.slides[slideIndex];
+  const slide = slideIndex === null ? null : lesson.slides[slideIndex];
+  const place = slide
+    ? `The lesson is paused at part "${slide.id}" (${slide.title}).`
+    : "The student is asking from the home page, not during a lesson.";
   const ask = (extra = "") =>
     generateText({
       model: sarvam(MODEL),
       system: `${RULES}\n\n<lesson>\n${NOTES}\n</lesson>`,
-      prompt: `The lesson is paused at part "${slide.id}" (${slide.title}).\n<doubt>\n${question}\n</doubt>${extra}`,
+      prompt: `${place}\n<doubt>\n${question}\n</doubt>${extra}`,
       temperature: 0.2,
       maxOutputTokens: 1200,
       maxRetries: 0,

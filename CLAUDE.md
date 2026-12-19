@@ -30,6 +30,7 @@ from the same second.
 **Works for real**
 - Lesson player: 6-8 slides, 3-5 minutes, pre-generated narration, subtitles
 - Raise Hand by push-to-talk and typing, spoken reply, Smartboard, Resume
+- "Ask a doubt" on Home: the same doubt screen, outside a lesson
 - Answers grounded in our own notes, with an "I'm not sure, sending this to a
   subject teacher" path (the hand-off itself is mocked)
 - Calculator check for numericals
@@ -64,7 +65,8 @@ Suggested layout:
 
 ### Reuse
 From `~/Desktop/untitled folder/ts-ai-sdk-demo`, copy and adapt:
-- `retrieve.ts`: Sarvam client, query rewrite, BM25 search
+- `retrieve.ts`: Sarvam client only. Query rewrite and BM25 search are not used: our
+  notes are short, so all of them go in the prompt. Add search when there are many chapters.
 - `index.ts`: tutor rules, answer schema, JSON parsing. Keep its Romanized Manglish
   rule for on-screen text; add the separate `speech` field (see Answer format).
 - `doubts.json`: test doubts (update the expected section IDs)
@@ -84,8 +86,9 @@ Do NOT copy its `content/` folder or `.env`.
 ## Known Sarvam behaviour
 - `generateObject` and `responseFormat` are not supported. Ask for JSON in the
   prompt, then parse and validate with Zod. Retry once, then use the fallback.
-- Turning reasoning off is cheaper but caused more factual errors. Keep it on
-  unless replies are too slow, and re-run the doubt checks if you change it.
+- `sarvam-105b-conversations` always runs with reasoning off and ignores the setting.
+  If answers have factual errors, compare with `sarvam-105b`, which can reason but is
+  slower. Re-run the doubt checks after any model or prompt change.
 - It invents "NCERT prakaram" citations. Never show a source the app did not supply.
 - Credit is limited (free tier). Cache generated audio, never regenerate narration
   without being asked, and do not call the API in loops.

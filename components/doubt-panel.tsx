@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Play } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Smartboard } from "@/components/smartboard";
 import { Button } from "@/components/ui/button";
 import { MAX_DOUBT_LENGTH, type DoubtReply } from "@/lib/doubt";
@@ -19,11 +18,14 @@ type State =
 type Props = {
   /** False while the lesson is on screen. */
   open: boolean;
-  slideIndex: number;
-  onResume: () => void;
+  /** The paused slide, or null when the doubt is not about a lesson. */
+  slideIndex: number | null;
+  /** The way out: back to the lesson, or Home. */
+  exitLabel: ReactNode;
+  onExit: () => void;
 };
 
-export function DoubtPanel({ open, slideIndex, onResume }: Props) {
+export function DoubtPanel({ open, slideIndex, exitLabel, onExit }: Props) {
   const [text, setText] = useState("");
   const [state, setState] = useState<State>({ step: "empty" });
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -139,11 +141,10 @@ export function DoubtPanel({ open, slideIndex, onResume }: Props) {
           </Button>
         </form>
         <Button
-          onClick={onResume}
+          onClick={onExit}
           className="h-16 rounded-2xl text-xl font-semibold md:h-20 md:px-10 md:text-3xl [&_svg:not([class*='size-'])]:size-6"
         >
-          <Play fill="currentColor" />
-          Resume lesson
+          {exitLabel}
         </Button>
       </div>
     </>
@@ -159,7 +160,7 @@ function Reply({ reply }: { reply: DoubtReply }) {
         <>
           <p className={replyText}>{reply.display}</p>
           <p className="text-base text-muted-foreground md:text-xl">
-            From the slide &ldquo;{reply.source}&rdquo;
+            From the lesson slide &ldquo;{reply.source}&rdquo;
           </p>
         </>
       );
