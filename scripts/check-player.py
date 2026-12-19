@@ -54,10 +54,15 @@ def clip(seconds):
 
 
 # Records the lesson's position at each real playback event, and every answer voice.
-SPY = """window.__log = []; window.__voices = [];
+SPY = """window.__log = []; window.__voices = []; window.__sounds = [];
 const play = HTMLMediaElement.prototype.play;
 HTMLMediaElement.prototype.play = function () {
-  if (!this.isConnected && !window.__voices.includes(this)) window.__voices.push(this);
+  if (!this.isConnected && !window.__voices.includes(this)) {
+    window.__voices.push(this);
+    const name = this.src.includes('chime') ? 'chime' : 'voice';
+    for (const type of ['playing', 'pause', 'ended'])
+      this.addEventListener(type, () => window.__sounds.push([name, type, performance.now()]));
+  }
   return play.call(this);
 };
 for (const type of ['playing', 'pause'])
@@ -226,6 +231,18 @@ def visuals(page):
         assert over[0] <= 1, f"{name}: the answer is too wide"
         # Phones may scroll. The projector and laptop must not need to.
         assert width < 1000 or over[1] <= 1, f"{name}: the answer needs scrolling by {over[1]}px"
+        stand_in(page, {"kind": "distress"})
+        ask(page)
+        page.get_by_text("14416").wait_for()
+        page.wait_for_timeout(100)
+        page.screenshot(path=SHOTS / f"{name}-distress.png")
+        # Both numbers must be on screen at every size, with no scrolling.
+        hidden = page.evaluate("""() => {
+          const box = document.querySelector('[data-testid=doubt-scroll]').getBoundingClientRect();
+          return [...document.querySelectorAll('a[href^="tel:"]')].filter(a => {
+            const r = a.getBoundingClientRect();
+            return r.bottom > box.bottom + 1 || r.right > box.right + 1 || a.scrollWidth > a.clientWidth; }).length; }""")
+        assert hidden == 0, f"{name}: a help number is cut off"
         button(page, "Resume lesson").click()
         page.wait_for_timeout(100)
         print(f"  {name}: nothing cut off")
@@ -258,6 +275,17 @@ def talking(page):
     """How many sounds are playing right now: (answer voices, lesson)."""
     return page.evaluate("""[window.__voices.filter(v => !v.paused && !v.ended).length,
         document.querySelector('audio') && !document.querySelector('audio').paused ? 1 : 0]""")
+
+
+def wait_for_voice(page):
+    """Stop also shows while the voice is loading, so wait for the sound itself."""
+    page.wait_for_function("""window.__voices.some(
+        v => v.src.includes('/api/speech/') && !v.paused && v.currentTime > 0)""")
+
+
+def sounds(page, name, kind):
+    """The times of one kind of event, for the chime or the voice."""
+    return [t for n, k, t in page.evaluate("window.__sounds") if (n, k) == (name, kind)]
 
 
 def steps_shown(page):
@@ -296,6 +324,7 @@ def doubt(page):
         ask(page)
         page.get_by_text(text).wait_for()
         assert board.count() == 0, f"{reply['kind']}: the old board is still showing"
+        assert page.get_by_text("Doubt helper").count() == (reply["kind"] != "distress")
         print(f"  {reply['kind']}")
     assert page.get_by_role("link", name="112").is_visible()
 
@@ -330,7 +359,7 @@ def voice(page):
     stand_in(page, ANSWER)
     stand_in_voice(page, 4)
     ask(page)
-    button(page, "^Stop$").wait_for()
+    wait_for_voice(page)
     assert talking(page) == [1, 0], "Only the answer should be talking"
     early = steps_shown(page)
     assert early <= 2, f"{early} steps at once"
@@ -348,9 +377,9 @@ def voice(page):
     print("  stop and play again")
 
     button(page, "Play again").click()
-    button(page, "^Stop$").wait_for()
+    wait_for_voice(page)
     ask(page, "Another one")
-    button(page, "^Stop$").wait_for()
+    wait_for_voice(page)
     assert talking(page) == [1, 0], "The old answer is still talking"
     page.evaluate("window.__log.length = 0")
     button(page, "Resume lesson").click()
@@ -374,12 +403,45 @@ def voice(page):
     page.wait_for_function("document.querySelectorAll('ol li:not(.invisible)').length === 5", timeout=8000)
     print("  voice is late: the board carries on")
 
+    stand_in_voice(page, 2)
+    page.evaluate("window.__sounds.length = 0")
+    ask(page)
+    wait_for_voice(page)
+    assert page.get_by_role("heading", name="Doubt helper").is_visible()
+    gap = sounds(page, "voice", "playing")[0] - sounds(page, "chime", "ended")[0]
+    assert 0 <= gap < 400, f"The voice started {gap:.0f}ms after the chime ended"
+    length = sounds(page, "chime", "ended")[0] - sounds(page, "chime", "playing")[0]
+    assert length > 400, f"The chime was cut to {length:.0f}ms"
+    button(page, "Play again").click()
+    wait_for_voice(page)
+    assert len(sounds(page, "chime", "playing")) == 1, "The chime played again"
+    print(f"  chime ({length:.0f}ms), then the voice {gap:.0f}ms later, once per answer")
+
+    for label, name in (("Stop", "^Stop$"), ("Resume", "Resume lesson")):
+        page.evaluate("window.__sounds.length = 0")
+        ask(page)
+        page.wait_for_function("window.__sounds.some(([n, k]) => n === 'chime' && k === 'playing')")
+        button(page, name).click()
+        assert talking(page)[0] == 0, f"{label} did not silence the chime"
+        page.wait_for_timeout(900)
+        assert not sounds(page, "voice", "playing"), f"The voice spoke after {label}"
+    button(page, "Raise Hand").click()
+    phase(page, "hand")
+    print("  Stop and Resume silence the chime")
+
+    page.route("**/chime.wav", lambda r: r.abort())
+    ask(page)
+    wait_for_voice(page)
+    page.unroute("**/chime.wav")
+    print("  no chime file: the answer is still spoken")
+
     stand_in(page, {"kind": "distress"})
-    before = page.evaluate("window.__voices.length")
     ask(page)
     page.get_by_text("14416").wait_for()
-    page.wait_for_timeout(300)
-    assert page.evaluate("window.__voices.length") == before, "A distress reply was spoken"
+    page.evaluate("window.__sounds.length = 0")
+    page.wait_for_timeout(1000)
+    assert talking(page) == [0, 0] and not sounds(page, "chime", "playing") and not sounds(page, "voice", "playing")
+    assert page.get_by_text("Doubt helper").count() == 0
     print("  distress stays silent")
 
 
@@ -435,7 +497,7 @@ def mic(page):
     assert len(sent.value.post_data_buffer) > 1000, "The recording is empty"
     page.get_by_text("We heard: Ribosome-inu membrane undo?").wait_for()
     page.get_by_text(ANSWER["display"]).wait_for()
-    button(page, "^Stop$").wait_for()
+    wait_for_voice(page)
     assert mic_is_off(page), "The microphone is still on"
     print("  hold, release, heard, answered")
 
@@ -534,7 +596,7 @@ def live(page):
     assert reply["kind"] == "answer" and reply["source"] == "Ribosome: no membrane", body
     page.get_by_text(reply["display"]).wait_for()
     asked = time.monotonic()
-    button(page, "^Stop$").wait_for(timeout=10000)
+    wait_for_voice(page)
     print(f"  the voice started {time.monotonic() - asked:.1f}s after the text")
     page.wait_for_timeout(1500)
     print(f"  board: {steps_shown(page)} of {len(reply['board']['steps'])} steps after 1.5s of talking")
@@ -562,7 +624,7 @@ def livemic(page):
     print(f"  {page.get_by_text('We heard:').inner_text()} ({time.monotonic() - let_go:.1f}s)")
     page.get_by_role("region", name="Smartboard").wait_for()
     print(f"  answer on screen after {time.monotonic() - let_go:.1f}s")
-    button(page, "^Stop$").wait_for()
+    wait_for_voice(page)
     print(f"  talking after {time.monotonic() - let_go:.1f}s")
     page.wait_for_timeout(4000)
     page.screenshot(path=SHOTS / "livemic.png")

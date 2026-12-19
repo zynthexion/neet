@@ -7,8 +7,8 @@
 //
 // Writes test-results/doubts.md with display and speech side by side, for a person to check.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { toManglish } from "../lib/manglish.ts";
-import { askTutor, soundsDistressed, type TutorAnswer } from "../lib/tutor.ts";
+import { hasManglish, toManglish } from "../lib/manglish.ts";
+import { askTutor, soundsDistressed, SPELLED_TERMS, type TutorAnswer } from "../lib/tutor.ts";
 
 type Doubt = { id: number; doubt: string; tests: string; expect: string; sources: string[] };
 
@@ -52,6 +52,17 @@ for (const [from, to] of spellings) {
 }
 console.log("Manglish spelling: ok");
 
+// The Smartboard must be English. Real science words must not be mistaken for Manglish.
+for (const t of ["Ribosome-inu membrane illa", "Protein synthesis nadakkunnu", "70S-um 80S-um"]) {
+  if (!hasManglish(t)) throw new Error(`Manglish missed: ${t}`);
+}
+const notes: { slides: { title: string; notes: string; points: string[] }[] } =
+  JSON.parse(readFileSync("content/cell-lesson.json", "utf8"));
+for (const s of notes.slides) {
+  for (const t of [s.title, s.notes, ...s.points]) if (hasManglish(t)) throw new Error(`Wrongly Manglish: ${t}`);
+}
+console.log("English board: ok");
+
 if (process.argv[2] === "offline") process.exit();
 const ids = process.argv.slice(2).map(Number);
 const all: Doubt[] = JSON.parse(readFileSync("content/doubts.json", "utf8"));
@@ -70,7 +81,7 @@ function problems(d: Doubt, a: TutorAnswer): string[] {
   const words = a.display.split(/\s+/).length;
   if (words > 80) found.push(`${words} words`);
   if (/[\u0d00-\u0d7f]/.test(a.display)) found.push("Malayalam script on screen");
-  const spelled = a.speech.match(/റൈബോ|മെംബ്ര|മൈറ്റോ|ക്ലോറോ|ലൈസോ|പ്രോട്ടീ|ന്യൂക്ലി|സെൽ|സെല്ല|കാരിയോ|എൻസൈ/g);
+  const spelled = a.speech.match(SPELLED_TERMS);
   if (spelled) found.push(`English terms in Malayalam script: ${spelled.join(", ")}`);
   return found;
 }

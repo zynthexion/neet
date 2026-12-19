@@ -3,7 +3,7 @@
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { generateText } from "ai";
 import { z } from "zod";
-import { fixEndings, toManglish } from "./manglish.ts";
+import { fixEndings, hasManglish, toManglish } from "./manglish.ts";
 import lesson from "../content/cell-lesson.json" with { type: "json" };
 
 // Sarvam says this model always runs with reasoning off.
@@ -36,7 +36,7 @@ Write the fields
   - English science terms in ENGLISH LETTERS, never in Malayalam script. Right: "Ribosome-ന് membrane ഇല്ല". Wrong: "റൈബോസോമിന് മെംബ്രേൻ ഇല്ല".
   - Join endings to English words with a hyphen: "membrane-ൽ", "cell-ന്റെ", "cell-ന്", "proteins-ഉം".
   - ALWAYS answer this way, even when the student writes in English or only in Malayalam script.
-- "board": what a teacher would write on the board. A short title and 2 to 5 short steps, each under 9 words, in English letters, in the order they should be explained. No Malayalam script. No numbering, the screen adds it. Use null when kind is not "answer" or confidence is "low".
+- "board": what a teacher would write on the board. A short title and 2 to 5 short steps, each under 9 words, in plain English, in the order they should be explained. Each step states the fact itself, such as "70S = 50S + 30S", never only a heading such as "70S composition". No Malayalam or Manglish words. No numbering, the screen adds it. Use null when kind is not "answer" or confidence is "low".
 - "source": the id of the one lesson part that best supports the answer, such as "cell-3". Use "" when kind is not "answer" or confidence is "low".
 
 Return ONLY a JSON object, with no text around it.
@@ -65,6 +65,9 @@ const NOTE_WORDS = new Set(
   lesson.slides.flatMap((s) => `${s.title} ${s.notes}`.toLowerCase().match(/[a-z]{5,}/g) ?? []),
 );
 
+/** Common science terms spelled in Malayalam script, which the voice and screen must not use. */
+export const SPELLED_TERMS = /റൈബോ|മെംബ്ര|മൈറ്റോ|ക്ലോറോ|ലൈസോ|പ്രോട്ടീ|ന്യൂക്ലി|സെൽ|സെല്ല|കാരിയോ|എൻസൈ/g;
+
 /** True when `speech` spells English terms in Malayalam script. The board shows which terms to expect. */
 function hidesEnglishTerms(speech: string, board: string) {
   const [spoken, written] = [speech.toLowerCase(), board.toLowerCase()];
@@ -78,10 +81,11 @@ function isMixed(speech: string) {
   return words.filter((w) => MALAYALAM.test(w)).length >= words.length / 4;
 }
 
-const onScreen = z
+const boardText = z
   .string()
   .trim()
-  .refine((t) => !MALAYALAM.test(t), "Malayalam script in on-screen text")
+  .refine((t) => !MALAYALAM.test(t), "Malayalam script on the board")
+  .refine((t) => !hasManglish(t), "The board must be in English, with no Manglish words")
   .refine((t) => !INVENTED_SOURCE.test(t), "Mentions a source we did not supply");
 
 const tutorSchema = z
@@ -96,7 +100,7 @@ const tutorSchema = z
       .transform(fixEndings)
       .refine((t) => !INVENTED_SOURCE.test(t), "Mentions a source we did not supply"),
     board: z
-      .object({ title: onScreen.min(1), steps: z.array(onScreen.min(1)).min(2).max(5) })
+      .object({ title: boardText.min(1), steps: z.array(boardText.min(1)).min(2).max(5) })
       .nullable(),
   })
   .superRefine((a, ctx) => {
@@ -104,6 +108,8 @@ const tutorSchema = z
     if (a.kind === "distress" || a.kind === "not_covered" || a.confidence === "low") return;
     if (!a.speech) return fail("speech is required");
     if (!isMixed(a.speech)) fail("speech must be Malayalam sentences in Malayalam script, with English science terms");
+    const spelled = a.speech.match(SPELLED_TERMS);
+    if (spelled) fail(`speech must write science terms in English letters, not "${spelled.join('", "')}"`);
     if (a.kind !== "answer") return;
     if (!a.board) fail("An answer needs a board");
     if (!lesson.slides.some((s) => s.id === a.source)) fail("source is not a lesson part id");

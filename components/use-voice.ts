@@ -4,13 +4,29 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Voice } from "@/lib/doubt";
 
 const GIVE_UP_MS = 10_000;
+const CHIME_LIMIT_MS = 1500; // it lasts half a second
 
 export type VoiceStatus = "off" | "preparing" | "speaking" | "stopped" | "done" | "failed";
+
+/** Resolves when the sound has ended, failed or taken too long. */
+function playToEnd(sound: HTMLAudioElement) {
+  return new Promise<void>((resolve) => {
+    const done = () => {
+      clearTimeout(timer);
+      sound.pause();
+      resolve();
+    };
+    const timer = setTimeout(done, CHIME_LIMIT_MS);
+    sound.onended = done;
+    sound.play().catch(done);
+  });
+}
 
 /** Plays one spoken answer at a time. */
 export function useVoice() {
   const [status, setStatus] = useState<VoiceStatus>("off");
   const audioRef = useRef<HTMLAudioElement>(null);
+  const chimeRef = useRef<HTMLAudioElement>(null);
   const estimate = useRef(0);
 
   /** Silences the current answer and ignores anything it does afterwards. */
@@ -18,6 +34,7 @@ export function useVoice() {
     const audio = audioRef.current;
     audioRef.current = null;
     audio?.pause();
+    chimeRef.current?.pause();
   }, []);
 
   const stop = useCallback(() => {
@@ -26,8 +43,9 @@ export function useVoice() {
     setStatus("stopped");
   }, [release]);
 
+  /** With `chime`, a short sound comes first, while the voice is still loading. */
   const play = useCallback(
-    (voice: Voice) => {
+    (voice: Voice, { chime = false } = {}) => {
       release();
       const audio = new Audio(`/api/speech/${voice.id}`);
       audioRef.current = audio;
@@ -47,10 +65,18 @@ export function useVoice() {
       };
       audio.onended = () => finish("done");
       audio.onerror = () => finish("failed");
-      audio.play().catch((error: DOMException) => {
-        // The browser wants a tap first. "Play again" gives it one.
-        if (error.name === "NotAllowedError") finish("stopped");
-      });
+
+      const speak = () => {
+        if (audioRef.current !== audio) return;
+        audio.play().catch((error: DOMException) => {
+          // The browser wants a tap first. "Play again" gives it one.
+          if (error.name === "NotAllowedError") finish("stopped");
+        });
+      };
+      if (!chime) return speak();
+      chimeRef.current = new Audio("/audio/chime.wav");
+      // Whatever happens to the chime, the answer is still spoken.
+      void playToEnd(chimeRef.current).then(speak);
     },
     [release],
   );

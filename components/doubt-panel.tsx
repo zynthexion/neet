@@ -63,7 +63,7 @@ export function DoubtPanel({ open, slideIndex, exitLabel, onExit }: Props) {
         if (signal.aborted) return;
         setState({ step: "replied", question, spoken, reply });
         setText("");
-        if (reply.kind !== "distress") playVoice(reply.voice);
+        if (reply.kind !== "distress") playVoice(reply.voice, { chime: true });
       } catch {
         if (signal.aborted) return;
         setState({ step: "failed", question, spoken });
@@ -172,29 +172,29 @@ export function DoubtPanel({ open, slideIndex, exitLabel, onExit }: Props) {
                 That didn&rsquo;t go through. Please try again.
               </p>
             )}
-            {state.step === "replied" && <Reply reply={state.reply} />}
             {voice && (
-              <div className="flex min-h-12 items-center gap-3 text-base md:text-xl">
-                {voiceStatus === "failed" && <p>The voice didn&rsquo;t load.</p>}
-                {voiceStatus === "speaking" ? (
+              <div className="flex min-h-12 flex-wrap items-center gap-x-4 gap-y-2 text-base md:text-xl">
+                {/* A different voice from the lesson, so say who is talking. */}
+                <h2 className="font-heading text-xl font-bold md:text-3xl">Doubt helper</h2>
+                {voiceStatus === "speaking" || voiceStatus === "preparing" ? (
                   <Button variant="secondary" onClick={stopVoice} className={voiceButton}>
                     <Square fill="currentColor" />
                     Stop
                   </Button>
                 ) : (
-                  voiceStatus !== "preparing" && (
-                    <Button
-                      variant="secondary"
-                      onClick={() => playVoice(voice)}
-                      className={voiceButton}
-                    >
-                      <RotateCcw />
-                      {voiceStatus === "failed" ? "Try the voice again" : "Play again"}
-                    </Button>
-                  )
+                  <Button
+                    variant="secondary"
+                    onClick={() => playVoice(voice)}
+                    className={voiceButton}
+                  >
+                    <RotateCcw />
+                    {voiceStatus === "failed" ? "Try the voice again" : "Play again"}
+                  </Button>
                 )}
+                {voiceStatus === "failed" && <p>The voice didn&rsquo;t load.</p>}
               </div>
             )}
+            {state.step === "replied" && <Reply reply={state.reply} />}
           </div>
         )}
         {board && (
@@ -249,7 +249,11 @@ export function DoubtPanel({ open, slideIndex, exitLabel, onExit }: Props) {
           </Button>
         </form>
         <Button
-          onClick={onExit}
+          onClick={() => {
+            // Now, not when the lesson starts: the two must never talk at once.
+            begin();
+            onExit();
+          }}
           className="h-16 rounded-2xl text-xl font-semibold md:h-20 md:px-10 md:text-3xl [&_svg:not([class*='size-'])]:size-6"
         >
           {exitLabel}
@@ -357,21 +361,28 @@ function Reply({ reply }: { reply: DoubtReply }) {
             manassilakunnu. Ningal ottaykkalla. Ippol thanne ningalude mentor-odo vishwasamulla oru
             muthirnna aalodo samsarikkoo.
           </p>
-          <ul className="flex flex-col gap-2 text-[clamp(1.25rem,2.1vw,2.25rem)]">
-            <li>
-              Tele-MANAS, free support:{" "}
-              <a href="tel:14416" className="font-bold underline underline-offset-4">
-                14416
-              </a>
-            </li>
-            <li>
-              Emergency:{" "}
-              <a href="tel:112" className="font-bold underline underline-offset-4">
-                112
-              </a>
-            </li>
+          {/* First on a phone, so the numbers never need scrolling to. */}
+          <ul className="grid max-w-5xl grid-cols-2 gap-3 max-md:order-first md:gap-5">
+            <HelpLine number="14416" name="Tele-MANAS, free support" />
+            <HelpLine number="112" name="Emergency" />
           </ul>
         </>
       );
   }
+}
+
+function HelpLine({ number, name }: { number: string; name: string }) {
+  return (
+    <li>
+      <a
+        href={`tel:${number}`}
+        className="flex h-full flex-col gap-1 rounded-2xl bg-card px-4 py-3 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring md:px-8 md:py-6"
+      >
+        <span className="font-heading text-[clamp(2.5rem,min(6vw,11vh),6.5rem)] leading-none font-bold">
+          {number}
+        </span>
+        <span className="text-base leading-tight md:text-2xl">{name}</span>
+      </a>
+    </li>
+  );
 }

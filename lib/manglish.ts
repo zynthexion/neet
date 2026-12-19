@@ -72,3 +72,10 @@ export function toManglish(text: string) {
   // Capital letter at the start of each sentence.
   return out.replace(/(^|[.!?]\s+)([a-z])/g, (_, before, letter) => before + letter.toUpperCase());
 }
+
+const ENDINGS = /[a-z0-9]-(il|ile|ilum|inu|inum|inte|ine|um|yum|ude|yude|aanu|odu)\b/i;
+const COMMON_WORDS =
+  /\b(aanu|alla|illa|undu|undaakk\w*|ennu|ennaal|enthaanu|oru|ithu|athu|athukondu|ningal|nadakk\w*|ninnu|pole|vendi|cheyy\w*)\b/i;
+
+/** True when text that should be English has Manglish words in it. */
+export const hasManglish = (text: string) => ENDINGS.test(text) || COMMON_WORDS.test(text);
