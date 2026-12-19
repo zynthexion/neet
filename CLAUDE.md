@@ -50,9 +50,11 @@ answers and saved audio. See Reliability.
 
 - Next.js (App Router), TypeScript strict, Tailwind, shadcn/ui. Runs locally.
 - Vercel AI SDK with `@ai-sdk/openai-compatible`, plus Zod
-- Sarvam for chat (`sarvam-105b-conversations`), speech-to-text and text-to-speech
-  (Bulbul). Check Sarvam's current docs for speech model names and parameters;
-  do not guess them.
+- Sarvam for chat (`sarvam-105b-conversations`), speech-to-text and the voice of live
+  answers (Bulbul)
+- ElevenLabs for the lesson narration voice, generated in advance (see Voice)
+- Check Sarvam's and ElevenLabs' current docs for speech model names, parameters and
+  Malayalam support; do not guess them.
 - No database. Content and sample data are files in the repo.
 - Bundle fonts and all other assets locally. Nothing may load from a CDN.
 
@@ -67,8 +69,8 @@ Suggested layout:
 From `~/Desktop/untitled folder/ts-ai-sdk-demo`, copy and adapt:
 - `retrieve.ts`: Sarvam client only. Query rewrite and BM25 search are not used: our
   notes are short, so all of them go in the prompt. Add search when there are many chapters.
-- `index.ts`: tutor rules, answer schema, JSON parsing. Keep its Romanized Manglish
-  rule for on-screen text; add the separate `speech` field (see Answer format).
+- `index.ts`: tutor rules, answer schema, JSON parsing. Its Romanized Manglish
+  rule applies only to the written answer, `display` (see Answer format).
 - `doubts.json`: test doubts (update the expected section IDs)
 
 Do NOT copy its `content/` folder or `.env`.
@@ -90,29 +92,38 @@ Do NOT copy its `content/` folder or `.env`.
   If answers have factual errors, compare with `sarvam-105b`, which can reason but is
   slower. Re-run the doubt checks after any model or prompt change.
 - Voice: use the streaming address (`/text-to-speech/stream`). It starts in under a
-  second; the plain one took over 6 seconds. Settings are in `lib/speech.ts`.
+  second; the plain one took over 6 seconds. Settings belong in `lib/tts.ts`.
 - Listening: send the recording type as `audio/webm`, without `;codecs=opus`, or it
   returns error 400.
 - It invents "NCERT prakaram" citations. Never show a source the app did not supply.
 - Credit is limited (free tier). Cache generated audio, never regenerate narration
   without being asked, and do not call the API in loops.
 
+## Language
+- Slides, the Smartboard and all other interface text are in English.
+- Narration and spoken answers are in Malayalam (Manglish), keeping every science term
+  in English. Never translate a science term into Malayalam.
+- The written answer (`display`) is the one exception on screen: Manglish in English
+  letters, matching what the voice says.
+- The student's own doubt is shown in the words they used, so a misheard word or number
+  is visible.
+
 ## Answer format
 On-screen Manglish is always in English letters. Malayalam script is used only in
-the text sent to text-to-speech, because Bulbul sounds best that way. Never show the
-`speech` text on screen.
+the text sent to text-to-speech. Never show the `speech` text on screen.
 
 Each answer returns:
-- `display`: Manglish in English letters, under 80 words, no markdown.
+- `display`: Manglish in English letters, under 80 words, no markdown. Code converts it
+  from `speech` (`lib/manglish.ts`), so the two cannot disagree. The model never writes it.
   Example: "Ribosome-inu membrane illa"
 - `speech`: the same answer for the voice, with Malayalam words in Malayalam script
   and English science terms in Latin script. Example: "Ribosome-ന് membrane ഇല്ല"
-- `board`: ordered steps; for numericals also given values, units and formula
+- `board`: ordered steps in English; for numericals also given values, units and formula
 - `confidence`: `high` or `low`; `low` goes to the subject-teacher path
 
 `display` and `speech` must say the same thing, with the same facts, numbers and
-units. The `speech` field is new, so re-run all test doubts and have a Malayalam
-speaker compare the two. Lesson narration scripts follow the `speech` rule.
+units. After changing the tutor or the converter, re-run all test doubts and have a
+Malayalam speaker check them. Lesson narration scripts follow the `speech` rule.
 
 Students may type in English letters, Malayalam script or English; accept all three.
 If speech-to-text returns Malayalam script, show the transcript in English letters.
@@ -120,6 +131,20 @@ If speech-to-text returns Malayalam script, show the transcript in English lette
 Show the transcript of what was heard before the answer, so a misheard number is
 visible. The calculator code computes numerical results; never trust the model's
 arithmetic.
+
+## Voice
+- **Lesson narration:** ElevenLabs, generated in advance and saved in `public/audio/`.
+  Never called during the demo.
+- **Live Raise Hand answers:** Sarvam Bulbul. Choose the narrator first, then a Sarvam
+  speaker that matches the narrator's gender, pace and tone.
+- Raise Hand shows a "Doubt helper" label and plays a short chime before each spoken
+  answer, so the change of voice is expected. Bundle the chime locally. Distress
+  replies have no chime and no voice.
+- All text-to-speech goes through `lib/tts.ts`, with the provider set separately for
+  each use (`narration` and `answer`), so either can be switched with one setting.
+- ElevenLabs, from its docs on 19 Dec 2026: `eleven_v4`, `eleven_v4_turbo`, `eleven_v3`
+  and `eleven_v3_conversational` list Malayalam (`ml`). The API's default model,
+  `eleven_multilingual_v2`, does not, so always set the model. Check again before use.
 
 ## Reliability
 - Every rehearsed doubt has a saved answer, board and audio in the repo.
@@ -153,14 +178,16 @@ arithmetic.
 - Salary and equity notes are private and kept outside this folder. Never look for,
   open, quote or commit them, or any `PRIVATE-*` file.
 - Keep the plan documents out of `public/` and out of any deployment.
-- The API key stays in `.env.local`, server-side only, never in client code or logs.
+- API keys (`SARVAM_API_KEY`, `ELEVENLABS_API_KEY`) stay in `.env.local`, server-side
+  only, never in client code or logs.
 - Before the first git commit, ignore `.env*`, `PRIVATE-*` and the plan documents.
 
 ## Brand and design
 - Friendly for 16-18 year olds: warm and encouraging, not childish or corporate.
 - Mobile-first: design for phone width, then scale up for the projector.
 - Large type, high contrast and few words per slide, readable across a room.
-- On-screen Manglish in English letters; Malayalam script is for speech only.
+- On-screen text in English, except the written answer (Manglish in English letters).
+  Malayalam script is for speech only.
 - One accent colour, used mainly for Raise Hand, the most prominent control on the
   lesson screen. Everything else stays neutral.
 - Plain English in the interface; no AI jargon.
