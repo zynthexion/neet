@@ -1,8 +1,9 @@
 """Browser checks for the lesson player.
 
 Needs the production server:  npm run build && npm start
-Run one part:   .venv/bin/python scripts/check-resume.py resume
-Parts: resume, refresh, timeline, visuals. They are independent, so run them together.
+Run one part:   .venv/bin/python scripts/check-player.py resume
+Parts: resume, refresh, timeline, visuals, doubt, api.
+None of them calls Sarvam: doubt replies are stand-ins. They are independent, so run them together.
 `visuals` also takes screen names, for example: visuals phone laptop
 """
 import json
@@ -21,6 +22,18 @@ LESSON = json.loads((ROOT / "content/cell-lesson.json").read_text())
 LINES = TIMINGS["lines"]
 
 SCREENS = {"phone": (390, 844), "small": (360, 640), "projector": (1920, 1080), "laptop": (1366, 768)}
+
+ANSWER = {
+    "kind": "answer",
+    "display": "Alla, ribosome-inu membrane illa, single-um double-um illa. Athu RNA-yum proteins-um chernnathaanu. "
+               "Cytoplasm-ilum rough ER-inte purathum, mitochondria-yude ullilum chloroplast-inte ullilum ribosomes kaanam. "
+               "Prokaryotes-il 70S ribosomes aanu, eukaryotes-inte cytoplasm-il 80S ribosomes aanu. "
+               "Avideyaanu cell-inte proteins undaakkunnathu.",
+    "source": "Ribosome: no membrane",
+    "board": {"title": "Ribosome and membranes", "steps": [
+        "Ribosome = RNA + proteins", "Membrane: none, not single or double", "Found in cytoplasm and on rough ER",
+        "Prokaryotes: 70S", "Eukaryotes, cytoplasm: 80S"]},
+}
 
 # Records the audio position at each real playback event.
 SPY = """window.__log = [];
@@ -177,12 +190,110 @@ def visuals(page):
         button(page, "Raise Hand").click()
         page.wait_for_timeout(700)
         page.screenshot(path=SHOTS / f"{name}-hand.png")
+        stand_in(page, ANSWER)
+        ask(page)
+        page.get_by_text(ANSWER["display"]).wait_for()
+        page.evaluate("document.getAnimations().forEach(a => a.finish())")  # skip to the full board
+        page.wait_for_timeout(100)
+        page.screenshot(path=SHOTS / f"{name}-answer.png")
+        over = page.evaluate("""() => {
+          const a = document.querySelector('[data-testid=doubt-scroll]');
+          return [a.scrollWidth - a.clientWidth, a.scrollHeight - a.clientHeight]; }""")
+        assert over[0] <= 1, f"{name}: the answer is too wide"
+        # Phones may scroll. The projector and laptop must not need to.
+        assert width < 1000 or over[1] <= 1, f"{name}: the answer needs scrolling by {over[1]}px"
         button(page, "Resume lesson").click()
         page.wait_for_timeout(100)
         print(f"  {name}: nothing cut off")
 
 
-PARTS = {f.__name__: f for f in (resume, refresh, timeline, visuals)}
+def raise_hand(page):
+    open_lesson(page)
+    button(page, "Play lesson|Resume from").click()
+    phase(page, "playing")
+    play_from(page, 118.0)
+    button(page, "Raise Hand").click()
+    phase(page, "hand")
+    return now(page)
+
+
+def stand_in(page, reply=None, status=200):
+    """Answer /api/doubt without calling Sarvam. With no reply, it never answers."""
+    page.unroute("**/api/doubt")
+    page.route("**/api/doubt", lambda r: r.fulfill(status=status, json=reply) if reply else None)
+
+
+def ask(page, text="Ribosome-inu membrane undo?"):
+    page.get_by_label("Type your doubt").fill(text)
+    page.keyboard.press("Enter")
+
+
+def doubt(page):
+    held = raise_hand(page)
+    assert page.evaluate("document.activeElement.getAttribute('aria-label')") == "Type your doubt"
+    page.keyboard.press("Enter")
+    assert page.get_by_text("What’s your doubt?").is_visible(), "An empty doubt was sent"
+
+    stand_in(page, ANSWER)
+    ask(page)
+    page.get_by_text(ANSWER["display"]).wait_for()
+    assert page.get_by_text("Ribosome-inu membrane undo?").is_visible(), "The doubt is not shown"
+    assert page.get_by_text(f"From the slide “{ANSWER['source']}”").is_visible()
+    board = page.get_by_role("region", name="Smartboard")
+    assert board.get_by_role("listitem").count() == len(ANSWER["board"]["steps"])
+    delays = board.locator("li").evaluate_all("els => els.map(e => parseFloat(getComputedStyle(e).animationDelay))")
+    assert delays == sorted(set(delays)), "Steps do not appear in order"
+    assert page.get_by_label("Type your doubt").input_value() == ""
+    print("  answer and board")
+
+    for reply, text in [
+        ({"kind": "unsure"}, "should go to a subject teacher"),
+        ({"kind": "declined", "display": "Ithu ee lesson-il illa."}, "Ithu ee lesson-il illa."),
+        ({"kind": "distress"}, "14416"),
+    ]:
+        stand_in(page, reply)
+        ask(page)
+        page.get_by_text(text).wait_for()
+        assert board.count() == 0, f"{reply['kind']}: the old board is still showing"
+        print(f"  {reply['kind']}")
+    assert page.get_by_role("link", name="112").is_visible()
+
+    stand_in(page, {"error": "No answer"}, status=502)
+    ask(page, "Keep this text")
+    page.get_by_text("Please try again").wait_for()
+    assert page.get_by_label("Type your doubt").input_value() == "Keep this text"
+    stand_in(page, ANSWER)
+    button(page, "^Ask$").click()
+    page.get_by_text(ANSWER["display"]).wait_for()
+    print("  error, then try again")
+
+    stand_in(page)
+    ask(page)
+    page.get_by_text("Looking through the lesson").wait_for()
+    page.get_by_text("Please try again").wait_for(timeout=11000)
+    print("  no reply at all: gives up by itself")
+
+    ask(page)
+    page.get_by_text("Looking through the lesson").wait_for()
+    page.evaluate("window.__log.length = 0")
+    button(page, "Resume lesson").click()
+    check_restart(page, held, "resume while waiting")
+    button(page, "Raise Hand").click()
+    phase(page, "hand")
+    assert page.get_by_text("What’s your doubt?").is_visible(), "The old doubt is still showing"
+
+
+def api(page):
+    """The real route, without reaching the model."""
+    post = lambda data: page.request.post(f"{BASE}/api/doubt", data=data)
+    for bad in ({}, {"question": " ", "slide": 0}, {"question": "x" * 501, "slide": 0}, {"question": "x", "slide": 99}):
+        assert post(bad).status == 400, f"Accepted {str(bad)[:40]}"
+    reply = post({"question": "Njan NEET pass aavilla, enikku ellaam nirthanam", "slide": 0})
+    assert reply.status == 200 and reply.json() == {"kind": "distress"}, reply.text()
+    print("  bad input refused, distress caught before the model")
+
+
+PARTS = {f.__name__: f for f in (resume, refresh, timeline, visuals, doubt, api)}
 
 if __name__ == "__main__":
     part = sys.argv[1]
@@ -191,9 +302,9 @@ if __name__ == "__main__":
         page = browser.new_page(viewport={"width": 390, "height": 844})
         problems = []
         page.on("pageerror", lambda e: problems.append(f"page error: {e}"))
-        # The timeline part breaks the audio on purpose, which logs a network error.
+        # Some parts break the audio or the reply on purpose, which logs a network error.
         page.on("console", lambda m: problems.append(m.text)
-                if m.type == "error" and "ERR_FAILED" not in m.text else None)
+                if m.type == "error" and "ERR_FAILED" not in m.text and "502" not in m.text else None)
         page.on("request", lambda r: problems.append(f"outside request: {r.url}")
                 if not r.url.startswith((BASE, "data:", "blob:")) else None)
         page.add_init_script(SPY)

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Hand, Pause, Play } from "lucide-react";
+import { DoubtPanel } from "@/components/doubt-panel";
 import { Button } from "@/components/ui/button";
 import {
   formatTime,
@@ -28,12 +29,12 @@ type Props = {
 export function LessonPlayer({ lessonId, title, slides, timings, audioSrc }: Props) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const raiseRef = useRef<HTMLButtonElement>(null);
-  const resumeRef = useRef<HTMLButtonElement>(null);
   const heldAt = useRef(0);
 
   const [phase, setPhase] = useState<Phase>("loading");
   // Seconds into the narration. The slide and subtitle both come from this.
   const [time, setTime] = useState(0);
+  const [handCount, setHandCount] = useState(0);
 
   const ranges = useMemo(() => slideRanges(timings), [timings]);
   const { slide: slideIndex, line } = positionAt(timings, time);
@@ -98,8 +99,8 @@ export function LessonPlayer({ lessonId, title, slides, timings, audioSrc }: Pro
   // Keep keyboard focus on the control that matters after the layout changes.
   const wasRaised = useRef(false);
   useEffect(() => {
-    if (handRaised) resumeRef.current?.focus({ preventScroll: true });
-    else if (wasRaised.current) raiseRef.current?.focus({ preventScroll: true });
+    // The doubt panel takes focus itself when it opens.
+    if (!handRaised && wasRaised.current) raiseRef.current?.focus({ preventScroll: true });
     wasRaised.current = handRaised;
   }, [handRaised]);
 
@@ -116,6 +117,7 @@ export function LessonPlayer({ lessonId, title, slides, timings, audioSrc }: Pro
     heldAt.current = audio.currentTime;
     setTime(heldAt.current);
     save(heldAt.current);
+    setHandCount((n) => n + 1);
     setPhase("hand");
   }
 
@@ -187,7 +189,7 @@ export function LessonPlayer({ lessonId, title, slides, timings, audioSrc }: Pro
       <section
         aria-label={`Slide ${slideIndex + 1} of ${slides.length}`}
         className={cn(
-          "relative min-h-20 basis-0 overflow-hidden rounded-3xl bg-card transition-[flex-grow] duration-500 ease-out motion-reduce:transition-none md:min-h-28",
+          "relative min-h-20 basis-0 overflow-hidden rounded-3xl bg-card transition-[flex-grow] duration-500 ease-out motion-reduce:transition-none md:min-h-[10.4vh]",
           handRaised ? "grow-0" : "grow",
         )}
       >
@@ -210,7 +212,7 @@ export function LessonPlayer({ lessonId, title, slides, timings, audioSrc }: Pro
         <div
           aria-hidden={!handRaised}
           className={cn(
-            "absolute inset-x-0 top-0 flex h-20 items-center justify-between gap-4 px-6 transition-opacity duration-300 motion-reduce:transition-none md:h-28 md:px-14",
+            "absolute inset-x-0 top-0 flex h-20 items-center justify-between gap-4 px-6 transition-opacity duration-300 motion-reduce:transition-none md:h-[10.4vh] md:px-14",
             !handRaised && "opacity-0",
           )}
         >
@@ -221,31 +223,22 @@ export function LessonPlayer({ lessonId, title, slides, timings, audioSrc }: Pro
         </div>
       </section>
 
-      {/* The doubt area. Typing and voice arrive in build steps 2 and 3. */}
+      {/* The doubt area grows as the slide shrinks. */}
       <section
         aria-label="Your doubt"
         inert={!handRaised}
         className={cn(
-          "flex min-h-0 basis-0 flex-col overflow-hidden transition-[flex-grow,opacity] duration-500 ease-out motion-reduce:transition-none",
+          "flex min-h-0 basis-0 flex-col gap-3 overflow-hidden transition-[flex-grow,opacity] duration-500 ease-out motion-reduce:transition-none md:gap-5",
           handRaised ? "grow" : "-mt-3 grow-0 opacity-0 md:-mt-5",
         )}
       >
-        <div className="flex flex-1 flex-col justify-center gap-3 px-2 md:px-14">
-          <h2 className="font-heading text-[clamp(2.25rem,5vw,5.5rem)] leading-none font-bold">
-            What&rsquo;s your doubt?
-          </h2>
-          <p className="max-w-[34ch] text-xl text-muted-foreground md:text-3xl">
-            Asking a doubt is not connected yet. Your place in the lesson is saved.
-          </p>
-        </div>
-        <Button
-          ref={resumeRef}
-          onClick={resumeLesson}
-          className="h-16 w-full rounded-2xl text-xl font-semibold md:h-20 md:text-3xl [&_svg:not([class*='size-'])]:size-6"
-        >
-          <Play fill="currentColor" />
-          Resume lesson
-        </Button>
+        {/* A new key each time the hand goes up starts with a clean panel. */}
+        <DoubtPanel
+          key={handCount}
+          open={handRaised}
+          slideIndex={slideIndex}
+          onResume={resumeLesson}
+        />
       </section>
 
       {!handRaised && (

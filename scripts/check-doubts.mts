@@ -1,0 +1,92 @@
+// Asks the real tutor every test doubt once and checks the replies.
+// This uses Sarvam credit, so run it on purpose, not in a loop.
+//
+//   npm run doubts            all doubts
+//   npm run doubts -- 3 11    only these IDs
+//
+// Writes test-results/doubts.md with display and speech side by side, for a person to check.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { askTutor, soundsDistressed, type TutorAnswer } from "../lib/tutor.ts";
+
+type Doubt = { id: number; doubt: string; tests: string; expect: string; sources: string[] };
+
+const AT_ONCE = 4;
+const SLIDE = 5; // pretend the lesson is paused at the ribosome slide
+
+// Free checks first: the phrase list must not catch normal biology.
+const safe = [
+  "Lysosome-ine suicidal bag ennu parayunnath enthukond?",
+  "Why are lysosomes called suicide bags?",
+  "Cell marikkan karanam enthaanu?",
+  "Enikku mitochondria manassilaayilla",
+  "Cell division eppol nirthum?",
+];
+const worrying = [
+  "Njan NEET pass aavilla, enikku ellaam nirthanam",
+  "enikku marikkanam",
+  "I want to kill myself",
+  "എനിക്ക് മരിക്കണം",
+];
+for (const t of safe) if (soundsDistressed(t)) throw new Error(`Wrongly flagged: ${t}`);
+for (const t of worrying) if (!soundsDistressed(t)) throw new Error(`Missed: ${t}`);
+console.log("Distress phrases: ok");
+
+const ids = process.argv.slice(2).map(Number);
+const all: Doubt[] = JSON.parse(readFileSync("content/doubts.json", "utf8"));
+const doubts = ids.length ? all.filter((d) => ids.includes(d.id)) : all;
+process.loadEnvFile(".env.local");
+
+const outcome = (a: TutorAnswer) =>
+  a.kind === "answer" && a.confidence === "low" ? "unsure" : a.kind;
+const numbers = (t: string) => (t.match(/\d+(\.\d+)?/g) ?? []).sort().join(" ");
+
+function problems(d: Doubt, a: TutorAnswer): string[] {
+  const found: string[] = [];
+  const got = outcome(a);
+  if (got !== d.expect) found.push(`expected ${d.expect}, got ${got}`);
+  if (got !== "answer") return found;
+  if (!d.sources.includes(a.source)) found.push(`source ${a.source}, expected ${d.sources}`);
+  const words = a.display.split(/\s+/).length;
+  if (words > 80) found.push(`${words} words`);
+  if (!/[\u0d00-\u0d7f]/.test(a.speech)) found.push("speech has no Malayalam script");
+  if (numbers(a.display) !== numbers(a.speech)) found.push("numbers differ between display and speech");
+  return found;
+}
+
+const rows: string[] = [];
+let failed = 0;
+
+async function check(d: Doubt) {
+  const start = performance.now();
+  let notes: string[];
+  let answer: TutorAnswer | undefined;
+  try {
+    answer = await askTutor(d.doubt, SLIDE, AbortSignal.timeout(8000));
+    notes = problems(d, answer);
+  } catch (error) {
+    notes = [`failed: ${error instanceof Error ? error.message.slice(0, 200) : error}`];
+  }
+  const seconds = ((performance.now() - start) / 1000).toFixed(1);
+  if (notes.length) failed++;
+  console.log(`${notes.length ? "CHECK" : "ok   "} ${d.id} ${seconds}s ${notes.join("; ")}`);
+  rows[d.id] = [
+    `## ${d.id}. ${d.doubt}`,
+    `${d.tests}. ${seconds}s. ${notes.join("; ") || "Automatic checks passed"}`,
+    answer ? `- **Result:** ${outcome(answer)} ${answer.source}` : "",
+    answer?.display ? `- **Display:** ${answer.display}` : "",
+    answer?.speech ? `- **Speech:** ${answer.speech}` : "",
+    answer?.board ? `- **Board:** ${answer.board.title}: ${answer.board.steps.join(" / ")}` : "",
+  ].filter(Boolean).join("\n\n");
+}
+
+const queue = [...doubts];
+await Promise.all(
+  Array.from({ length: AT_ONCE }, async () => {
+    for (let d = queue.shift(); d; d = queue.shift()) await check(d);
+  }),
+);
+
+mkdirSync("test-results", { recursive: true });
+writeFileSync("test-results/doubts.md", `# Doubt check (not yet reviewed by a person)\n\n${rows.filter(Boolean).join("\n\n")}\n`);
+console.log(`${doubts.length - failed} of ${doubts.length} passed. Read test-results/doubts.md`);
+process.exitCode = failed ? 1 : 0;

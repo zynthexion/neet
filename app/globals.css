@@ -130,3 +130,21 @@
     @apply font-sans;
     }
 }
+
+/* Smartboard steps are written on from left to right. */
+@keyframes board-write {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 -5% 0 0);
+  }
+}
+.board-step {
+  animation: board-write 700ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .board-step {
+    animation: none;
+  }
+}
