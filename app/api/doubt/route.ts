@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { MAX_DOUBT_LENGTH, type DoubtReply } from "@/lib/doubt";
 import { toManglish } from "@/lib/manglish";
-import { offerVoice } from "@/lib/speech";
+import { offerVoice } from "@/lib/answer-voice";
 import { askTutor, slideCount, sourceTitle, type TutorAnswer } from "@/lib/tutor";
 
 const NOT_SURE =

@@ -1,0 +1,52 @@
+// Server only: the spoken version of an answer. Paid audio is saved and reused.
+import { createHash } from "node:crypto";
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import type { Voice } from "@/lib/doubt";
+import { synthesize, VOICES } from "@/lib/tts";
+
+// Measured with the current answer voice. Used until the real length is known.
+const SECONDS_PER_CHARACTER = 0.079;
+
+const CACHE = join(process.cwd(), ".cache", "speech");
+
+// Text waiting to be spoken, by ID. The browser only ever gets the ID, so it cannot ask
+// for other text and run up the bill. Kept on globalThis because each route has its own
+// copy of this module.
+const store = globalThis as { speechTexts?: Map<string, string> };
+const texts = (store.speechTexts ??= new Map());
+
+/** Makes `speech` available at /api/speech/[id]. Nothing is paid for until it is played. */
+export function offerVoice(speech: string): Voice {
+  // The voice is part of the ID, so changing it never replays the old one.
+  const { provider, model, voice } = VOICES.answer;
+  const key = [provider, model, voice, speech].join("|");
+  const id = createHash("sha256").update(key).digest("hex").slice(0, 24);
+  texts.set(id, speech);
+  return { id, seconds: speech.length * SECONDS_PER_CHARACTER };
+}
+
+/** MP3 audio for an offered answer, or null if the ID is unknown. */
+export async function speak(id: string): Promise<Uint8Array<ArrayBuffer> | ReadableStream<Uint8Array> | null> {
+  if (!/^[0-9a-f]{24}$/.test(id)) return null;
+  const file = join(CACHE, `${id}.mp3`);
+  const saved = await readFile(file).catch(() => null);
+  if (saved) return new Uint8Array(saved);
+
+  const text = texts.get(id);
+  if (!text) return null;
+
+  // One copy plays now. The other is saved, even if the student stops listening.
+  const [toBrowser, toCache] = (await synthesize("answer", text, "mp3")).tee();
+  save(file, toCache).catch((e: Error) => console.error(`Voice not saved: ${e.message}`));
+  return toBrowser;
+}
+
+async function save(file: string, stream: ReadableStream<Uint8Array>) {
+  const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+  await mkdir(CACHE, { recursive: true });
+  // Rename at the end, so a half-written file is never played.
+  const partial = `${file}.${process.hrtime.bigint()}.tmp`;
+  await writeFile(partial, bytes);
+  await rename(partial, file);
+}

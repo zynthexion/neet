@@ -1,6 +1,6 @@
 import { MAX_DOUBT_LENGTH } from "@/lib/doubt";
 import { toManglish } from "@/lib/manglish";
-import { transcribe } from "@/lib/speech";
+import { transcribe } from "@/lib/listen";
 
 const TIMEOUT_MS = 8000;
 const MAX_BYTES = 2_000_000; // 25 seconds of speech is well under this

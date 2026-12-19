@@ -1,4 +1,4 @@
-import { speak } from "@/lib/speech";
+import { speak } from "@/lib/answer-voice";
 
 export async function GET(_request: Request, { params }: RouteContext<"/api/speech/[id]">) {
   try {
