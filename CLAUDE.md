@@ -29,6 +29,8 @@ from the same second.
 
 **Works for real**
 - Lesson player: 6-8 slides, 3-5 minutes, pre-generated narration, subtitles
+- Live annotation on the slides, and no skipping ahead (see Lesson player)
+- One quick check question at the end of the topic
 - Raise Hand by push-to-talk and typing, spoken reply, Smartboard, Resume
 - "Ask a doubt" on Home: the same doubt screen, outside a lesson
 - Answers grounded in our own notes, with an "I'm not sure, sending this to a
@@ -110,6 +112,15 @@ Do NOT copy its `content/` folder or `.env`.
 - The student's own doubt is shown in the words they used, so a misheard word or number
   is visible.
 
+## Lesson player
+- **Live annotation:** each slide has timed cues (underline, circle, box, highlight,
+  handwritten text or formula, arrow) synced to narration time. Use `rough-notation` and
+  a bundled handwriting font. Marks animate in as if drawn.
+- Pause, resume and seeking must redraw the marks correctly for the current time.
+- **No skipping ahead:** Next unlocks only after the slide's narration finishes. Students
+  can rewind freely.
+- At the end of the topic, one quick check question must be answered before moving on.
+
 ## Answer format
 On-screen Manglish is always in English letters. Malayalam script is used only in
 the text sent to text-to-speech. Never show the `speech` text on screen.
@@ -190,6 +201,7 @@ arithmetic.
 - Large type, high contrast and few words per slide, readable across a room.
 - On-screen text in English, except the written answer and the distress message
   (Manglish in English letters). Malayalam script is for speech only.
+- Our own visual style. Do not copy another product's layout or colours.
 - One accent colour, used mainly for Raise Hand, the most prominent control on the
   lesson screen. Everything else stays neutral.
 - Plain English in the interface; no AI jargon.
