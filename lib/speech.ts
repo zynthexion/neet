@@ -67,3 +67,34 @@ async function save(file: string, stream: ReadableStream<Uint8Array>) {
   await writeFile(partial, bytes);
   await rename(partial, file);
 }
+
+// Words it might otherwise mishear. Sarvam takes up to 50.
+const KEY_TERMS = [
+  "cell", "ribosome", "membrane", "double membrane", "mitochondria", "chloroplast", "nucleus",
+  "nucleoid", "nuclear envelope", "prokaryotic", "eukaryotic", "lysosome", "suicidal bag",
+  "vacuole", "tonoplast", "Golgi apparatus", "endoplasmic reticulum", "rough ER", "smooth ER",
+  "endomembrane system", "plasma membrane", "fluid mosaic model", "phospholipid bilayer",
+  "plastid", "centriole", "centrosome", "cell wall", "cellulose", "cristae", "matrix", "stroma",
+  "thylakoid", "ATP", "DNA", "RNA", "rRNA", "70S", "80S", "50S", "30S", "60S", "40S",
+  "Svedberg unit", "semi-autonomous", "organelle", "powerhouse",
+];
+
+/** Turns a recording into text: Malayalam in Malayalam script, English in English letters. */
+export async function transcribe(recording: Blob, signal: AbortSignal): Promise<string> {
+  const form = new FormData();
+  form.append("file", recording, "doubt");
+  form.append("model", "saaras:v4");
+  form.append("mode", "codemix");
+  form.append("language_code", "ml-IN");
+  form.append("keyterms", JSON.stringify(KEY_TERMS));
+
+  const response = await fetch("https://api.sarvam.ai/speech-to-text", {
+    method: "POST",
+    headers: { "api-subscription-key": process.env.SARVAM_API_KEY ?? "" },
+    body: form,
+    signal,
+  });
+  if (!response.ok) throw new Error(`Listening failed (${response.status})`);
+  const { transcript } = (await response.json()) as { transcript?: string };
+  return transcript?.trim() ?? "";
+}

@@ -122,8 +122,9 @@ const DISTRESS = [
   /\b(end my life|want to die|self[- ]harm)\b/i,
   /\bsuicide\b(?! bags?)/i,
   /\bell?aa?m nirth/i,
-  /\bjeevik+(anda|an (thonnunnilla|vayya|pattunnilla))/i,
+  /\bjeevik+(anda|aa?n (thonnunnilla|vayya|pattunnilla))/i,
   /\b(enik+u?|njan)\b.*\b(marik+|chaak|chaav)/i,
+  /\baa?thmahathya/i,
   /എല്ലാം നിർത്ത|ജീവിക്കണ്ട|ജീവിക്കാൻ (തോന്നുന്നില്ല|വയ്യ)|ആത്മഹത്യ/,
   /(എനിക്ക്|ഞാൻ).*(മരിക്ക|ചാക)/,
 ];

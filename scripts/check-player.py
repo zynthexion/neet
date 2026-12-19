@@ -2,7 +2,7 @@
 
 Needs the production server:  npm run build && npm start
 Run one part:   .venv/bin/python scripts/check-player.py resume
-Parts: resume, refresh, timeline, visuals, doubt, voice, home, api.
+Parts: resume, refresh, timeline, visuals, doubt, voice, mic, home, api.
 They use stand-in doubt replies and no credit.
 `live` is separate: it sends one real doubt to Sarvam. They are independent, so run them together.
 `visuals` also takes screen names, for example: visuals phone laptop
@@ -383,6 +383,115 @@ def voice(page):
     print("  distress stays silent")
 
 
+def heard(page, text="", status=200):
+    """Answer /api/transcribe without calling Sarvam."""
+    page.unroute("**/api/transcribe")
+    page.route("**/api/transcribe", lambda r: r.fulfill(status=status, json={"heard": text}))
+
+
+def hold(page, ms):
+    page.get_by_role("button", name="Hold to speak").hover()
+    page.mouse.down()
+    page.wait_for_timeout(ms)
+    page.mouse.up()
+
+
+def mic_is_off(page):
+    return page.evaluate("window.__mics.every(s => s.getTracks().every(t => t.readyState === 'ended'))")
+
+
+def mic(page):
+    """Push-to-talk with Chromium's fake microphone, which plays a beep."""
+    page.add_init_script("""window.__mics = [];
+      const get = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+      navigator.mediaDevices.getUserMedia = async (c) => {
+        if (window.__micError) throw new DOMException("", window.__micError);
+        if (window.__slowMic) await new Promise(r => setTimeout(r, 600));
+        const s = await get(c); window.__mics.push(s); return s; };
+      // The 25-second limit, sped up.
+      const later = window.setTimeout;
+      window.setTimeout = (f, ms, ...a) => later(f, ms === 25000 ? 1500 : ms, ...a);""")
+    held = raise_hand(page)
+    for error, text in (("NotAllowedError", "The microphone is blocked"), ("NotFoundError", "No microphone found")):
+        page.evaluate("e => { window.__micError = e }", error)
+        hold(page, 100)
+        page.get_by_text(text).wait_for()
+    page.evaluate("window.__micError = null")
+    print("  blocked, and no microphone")
+
+    page.context.grant_permissions(["microphone"], origin=BASE)
+    stand_in(page, ANSWER)
+    heard(page, "Ribosome-inu membrane undo?")
+    page.mouse.down()
+    page.get_by_test_id("mic-level").wait_for()
+    scales = set()
+    for _ in range(12):
+        scales.add(page.get_by_test_id("mic-level").get_attribute("style"))
+        page.wait_for_timeout(100)
+    assert len(scales) > 2, "The ring does not follow the sound"
+    with page.expect_request("**/api/transcribe") as sent:
+        page.mouse.up()
+    assert sent.value.headers["content-type"].startswith("audio/webm")
+    assert len(sent.value.post_data_buffer) > 1000, "The recording is empty"
+    page.get_by_text("We heard: Ribosome-inu membrane undo?").wait_for()
+    page.get_by_text(ANSWER["display"]).wait_for()
+    button(page, "^Stop$").wait_for()
+    assert mic_is_off(page), "The microphone is still on"
+    print("  hold, release, heard, answered")
+
+    page.mouse.down()
+    page.get_by_test_id("mic-level").wait_for()
+    assert talking(page) == [0, 0], "The answer is talking over the student"
+    page.wait_for_timeout(50)
+    page.mouse.up()
+    page.get_by_text("Keep holding the button").wait_for()
+    print("  too short")
+
+    page.evaluate("window.__slowMic = true")
+    hold(page, 100)
+    page.get_by_text("Microphone ready").wait_for()
+    assert mic_is_off(page)
+    page.evaluate("window.__slowMic = false")
+    print("  released while the permission box was open")
+
+    heard(page, "")
+    hold(page, 700)
+    page.get_by_text("No words came through").wait_for()
+    heard(page, status=502)
+    hold(page, 700)
+    page.get_by_text("That didn’t go through. Try again, or type").wait_for()
+    print("  nothing heard, and no connection")
+
+    heard(page, "Cell entha?")
+    page.mouse.down()
+    page.get_by_text("We heard: Cell entha?").wait_for(timeout=5000)  # without letting go
+    page.mouse.up()
+    assert mic_is_off(page)
+    print("  stops by itself at the limit")
+
+    page.get_by_role("button", name="Hold to speak").focus()
+    page.keyboard.down("Space")
+    page.get_by_test_id("mic-level").wait_for()
+    page.wait_for_timeout(500)
+    page.keyboard.up("Space")
+    page.get_by_text("We heard: Cell entha?").wait_for()
+    print("  works from the keyboard")
+
+    stand_in(page)  # this answer never comes
+    ask(page)
+    page.get_by_text("Looking through the lesson").wait_for()
+    page.keyboard.press("Shift")
+    page.get_by_role("button", name="Hold to speak").hover()
+    page.mouse.down()
+    page.get_by_text("What’s your doubt?").wait_for()
+    page.evaluate("window.__log.length = 0")
+    page.mouse.up()
+    button(page, "Resume lesson").click()
+    check_restart(page, held, "after using the microphone")
+    page.wait_for_timeout(300)
+    assert mic_is_off(page), "The microphone is still on during the lesson"
+
+
 def home(page):
     """Asking a doubt from Home, outside any lesson."""
     page.goto(BASE)
@@ -404,6 +513,9 @@ def api(page):
         assert post(bad).status == 400, f"Accepted {str(bad)[:40]}"
     reply = post({"question": "Njan NEET pass aavilla, enikku ellaam nirthanam", "slide": 0})
     assert reply.status == 200 and reply.json() == {"kind": "distress"}, reply.text()
+    for data, kind in ((b"x", "text/plain"), (b"", "audio/webm"), (b"x" * 2_000_001, "audio/webm")):
+        r = page.request.post(f"{BASE}/api/transcribe", data=data, headers={"Content-Type": kind})
+        assert r.status == 400, "Accepted a bad recording"
     for bad in ("0" * 24, "..%2F..%2F.env.local", "x"):
         assert page.request.get(f"{BASE}/api/speech/{bad}").status == 404, "Spoke an unknown ID"
     print("  bad input and unknown voices refused, distress caught before the model")
@@ -434,13 +546,16 @@ def live(page):
     assert talking(page) == [0, 1], "The answer is talking over the lesson"
 
 
-PARTS = {f.__name__: f for f in (resume, refresh, timeline, visuals, doubt, voice, home, api, live)}
+PARTS = {f.__name__: f for f in (resume, refresh, timeline, visuals, doubt, voice, mic, home, api, live)}
 
 if __name__ == "__main__":
     part = sys.argv[1]
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
+        # The full browser: the lighter headless one has no microphone support.
+        full = {"channel": "chromium"} if part in ("mic", "live") else {}
+        browser = p.chromium.launch(args=["--use-fake-device-for-media-stream"], **full)
         page = browser.new_page(viewport={"width": 390, "height": 844})
+        page.set_default_timeout(10_000)
         problems = []
         page.on("pageerror", lambda e: problems.append(f"page error: {e}"))
         # Some parts break the audio or the reply on purpose, which logs a network error.
@@ -452,7 +567,13 @@ if __name__ == "__main__":
         if part != "live":
             stand_in_voice(page, 1)
         print(part)
-        PARTS[part](page)
+        try:
+            PARTS[part](page)
+        except Exception:
+            SHOTS.mkdir(parents=True, exist_ok=True)
+            page.screenshot(path=SHOTS / f"failed-{part}.png")
+            print(f"  page problems: {problems}")
+            raise
         browser.close()
         assert not problems, problems
         print(f"PASS {part}")

@@ -3,6 +3,7 @@
 //
 //   npm run doubts            all doubts
 //   npm run doubts -- 3 11    only these IDs
+//   npm run doubts -- offline only the free checks
 //
 // Writes test-results/doubts.md with display and speech side by side, for a person to check.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -27,9 +28,16 @@ const worrying = [
   "enikku marikkanam",
   "I want to kill myself",
   "എനിക്ക് മരിക്കണം",
+  "എനിക്ക് എല്ലാം നിർത്തണം",
+  "എനിക്ക് ജീവിക്കാൻ തോന്നുന്നില്ല",
+  "എനിക്ക് ജീവിക്കണ്ട",
+  "ആത്മഹത്യ ചെയ്യാൻ തോന്നുന്നു",
 ];
 for (const t of safe) if (soundsDistressed(t)) throw new Error(`Wrongly flagged: ${t}`);
-for (const t of worrying) if (!soundsDistressed(t)) throw new Error(`Missed: ${t}`);
+// Spoken doubts arrive in Manglish spelling, so check both.
+for (const t of worrying.flatMap((w) => [w, toManglish(w)])) {
+  if (!soundsDistressed(t)) throw new Error(`Missed: ${t}`);
+}
 console.log("Distress phrases: ok");
 
 const spellings: [string, string][] = [
@@ -44,6 +52,7 @@ for (const [from, to] of spellings) {
 }
 console.log("Manglish spelling: ok");
 
+if (process.argv[2] === "offline") process.exit();
 const ids = process.argv.slice(2).map(Number);
 const all: Doubt[] = JSON.parse(readFileSync("content/doubts.json", "utf8"));
 const doubts = ids.length ? all.filter((d) => ids.includes(d.id)) : all;
