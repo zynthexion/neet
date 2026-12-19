@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { RotateCcw, Square } from "lucide-react";
 import { Smartboard } from "@/components/smartboard";
 import { Button } from "@/components/ui/button";
+import { useVoice } from "@/components/use-voice";
 import { MAX_DOUBT_LENGTH, type DoubtReply } from "@/lib/doubt";
 import { cn } from "@/lib/utils";
 
@@ -31,18 +33,23 @@ export function DoubtPanel({ open, slideIndex, exitLabel, onExit }: Props) {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const request = useRef<AbortController>(null);
+  const { status: voiceStatus, play: playVoice, stop: stopVoice, progress } = useVoice();
 
   useEffect(() => {
     if (!open) return;
     inputRef.current?.focus({ preventScroll: true });
-    // Going back to the lesson cancels a doubt that is still waiting.
-    return () => request.current?.abort();
-  }, [open]);
+    // Going back to the lesson cancels a waiting doubt and silences the answer.
+    return () => {
+      request.current?.abort();
+      stopVoice();
+    };
+  }, [open, stopVoice]);
 
   async function ask() {
     const question = text.trim();
     if (!question || state.step === "waiting") return;
 
+    stopVoice();
     const controller = new AbortController();
     request.current = controller;
     setState({ step: "waiting", question });
@@ -59,6 +66,7 @@ export function DoubtPanel({ open, slideIndex, exitLabel, onExit }: Props) {
       if (controller.signal.aborted) return;
       setState({ step: "replied", question, reply });
       setText("");
+      if (reply.kind !== "distress") playVoice(reply.voice);
     } catch {
       // The typed doubt stays in the box, ready to send again.
       if (!controller.signal.aborted) setState({ step: "failed", question });
@@ -66,6 +74,7 @@ export function DoubtPanel({ open, slideIndex, exitLabel, onExit }: Props) {
     inputRef.current?.focus({ preventScroll: true });
   }
 
+  const voice = state.step === "replied" && state.reply.kind !== "distress" ? state.reply.voice : null;
   const board = state.step === "replied" && state.reply.kind === "answer" ? state.reply.board : null;
 
   return (
@@ -101,9 +110,33 @@ export function DoubtPanel({ open, slideIndex, exitLabel, onExit }: Props) {
               </p>
             )}
             {state.step === "replied" && <Reply reply={state.reply} />}
+            {voice && (
+              <div className="flex min-h-12 items-center gap-3 text-base md:text-xl">
+                {voiceStatus === "failed" && <p>The voice didn&rsquo;t load.</p>}
+                {voiceStatus === "speaking" ? (
+                  <Button variant="secondary" onClick={stopVoice} className={voiceButton}>
+                    <Square fill="currentColor" />
+                    Stop
+                  </Button>
+                ) : (
+                  voiceStatus !== "preparing" && (
+                    <Button
+                      variant="secondary"
+                      onClick={() => playVoice(voice)}
+                      className={voiceButton}
+                    >
+                      <RotateCcw />
+                      {voiceStatus === "failed" ? "Try the voice again" : "Play again"}
+                    </Button>
+                  )
+                )}
+              </div>
+            )}
           </div>
         )}
-        {board && <Smartboard board={board} />}
+        {board && (
+          <Smartboard board={board} voiceStatus={voiceStatus} voiceProgress={progress} />
+        )}
       </div>
 
       <div className="flex shrink-0 flex-col gap-3 md:flex-row md:gap-5">
@@ -151,6 +184,7 @@ export function DoubtPanel({ open, slideIndex, exitLabel, onExit }: Props) {
   );
 }
 
+const voiceButton = "h-12 rounded-xl px-5 text-lg font-semibold md:text-xl";
 const replyText = "max-w-[46ch] text-[clamp(1.25rem,min(2.1vw,3.3vh),2.25rem)] leading-snug font-medium text-pretty";
 
 function Reply({ reply }: { reply: DoubtReply }) {
@@ -170,9 +204,9 @@ function Reply({ reply }: { reply: DoubtReply }) {
       return (
         <>
           <p className={replyText}>
-            I&rsquo;m not sure about this one, so it should go to a subject teacher.
+            {reply.display}
           </p>
-          <p className="text-base text-muted-foreground md:text-xl">Demo: nothing is sent.</p>
+          <p className="text-base text-muted-foreground md:text-xl">Not sure, so a subject teacher should answer. Demo: nothing is sent.</p>
         </>
       );
     case "distress":

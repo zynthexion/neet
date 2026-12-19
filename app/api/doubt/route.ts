@@ -1,6 +1,11 @@
 import { z } from "zod";
 import { MAX_DOUBT_LENGTH, type DoubtReply } from "@/lib/doubt";
+import { toManglish } from "@/lib/manglish";
+import { offerVoice } from "@/lib/speech";
 import { askTutor, slideCount, sourceTitle, type TutorAnswer } from "@/lib/tutor";
+
+const NOT_SURE =
+  "ഇതിന്റെ ഉത്തരം എനിക്ക് ഉറപ്പില്ല. അതുകൊണ്ട് ഇത് ഒരു subject teacher-ന് വിടുന്നതാണ് നല്ലത്.";
 
 const TIMEOUT_MS = 8000; // covers both tries
 
@@ -32,10 +37,20 @@ function describe(error: unknown) {
   return error instanceof SyntaxError ? "reply was not JSON" : `${error.name}${status}: ${error.message}`;
 }
 
-/** Keeps `speech` on the server, and drops guesses the tutor was not sure about. */
+/** Keeps the `speech` text on the server (the browser gets an ID), and drops guesses the tutor was not sure about. */
 function toReply(a: TutorAnswer): DoubtReply {
   if (a.kind === "distress") return { kind: "distress" };
-  if (a.kind === "declined" && a.display) return { kind: "declined", display: a.display };
-  if (a.kind !== "answer" || a.confidence === "low" || !a.board) return { kind: "unsure" };
-  return { kind: "answer", display: a.display, source: sourceTitle(a.source), board: a.board };
+  if (a.kind === "declined" && a.display) {
+    return { kind: "declined", display: a.display, voice: offerVoice(a.speech) };
+  }
+  if (a.kind !== "answer" || a.confidence === "low" || !a.board) {
+    return { kind: "unsure", display: toManglish(NOT_SURE), voice: offerVoice(NOT_SURE) };
+  }
+  return {
+    kind: "answer",
+    display: a.display,
+    source: sourceTitle(a.source),
+    board: a.board,
+    voice: offerVoice(a.speech),
+  };
 }

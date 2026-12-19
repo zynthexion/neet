@@ -2,15 +2,18 @@
 
 Needs the production server:  npm run build && npm start
 Run one part:   .venv/bin/python scripts/check-player.py resume
-Parts: resume, refresh, timeline, visuals, doubt, home, api.
+Parts: resume, refresh, timeline, visuals, doubt, voice, home, api.
 They use stand-in doubt replies and no credit.
 `live` is separate: it sends one real doubt to Sarvam. They are independent, so run them together.
 `visuals` also takes screen names, for example: visuals phone laptop
 """
+import io
 import json
 import os
 import re
 import sys
+import time
+import wave
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -34,10 +37,29 @@ ANSWER = {
     "board": {"title": "Ribosome and membranes", "steps": [
         "Ribosome = RNA + proteins", "Membrane: none, not single or double", "Found in cytoplasm and on rough ER",
         "Prokaryotes: 70S", "Eukaryotes, cytoplasm: 80S"]},
+    "voice": {"id": "a" * 24, "seconds": 3},
 }
+VOICE = {"id": "b" * 24, "seconds": 3}
 
-# Records the audio position at each real playback event.
-SPY = """window.__log = [];
+
+def clip(seconds):
+    """A stand-in spoken answer, cut from the placeholder narration."""
+    with wave.open(str(ROOT / "public/audio/cell/narration.wav")) as src:
+        frames = src.readframes(int(seconds * src.getframerate()))
+        out = io.BytesIO()
+        with wave.open(out, "wb") as dst:
+            dst.setparams(src.getparams())
+            dst.writeframes(frames)
+    return out.getvalue()
+
+
+# Records the lesson's position at each real playback event, and every answer voice.
+SPY = """window.__log = []; window.__voices = [];
+const play = HTMLMediaElement.prototype.play;
+HTMLMediaElement.prototype.play = function () {
+  if (!this.isConnected && !window.__voices.includes(this)) window.__voices.push(this);
+  return play.call(this);
+};
 for (const type of ['playing', 'pause'])
   document.addEventListener(type, (e) => window.__log.push([type, e.target.currentTime]), true);"""
 
@@ -194,7 +216,8 @@ def visuals(page):
         stand_in(page, ANSWER)
         ask(page)
         page.get_by_text(ANSWER["display"]).wait_for()
-        page.evaluate("document.getAnimations().forEach(a => a.finish())")  # skip to the full board
+        page.locator("ol li.invisible").first.wait_for(state="detached")  # the full board
+        page.evaluate("document.getAnimations().forEach(a => a.finish())")
         page.wait_for_timeout(100)
         page.screenshot(path=SHOTS / f"{name}-answer.png")
         over = page.evaluate("""() => {
@@ -224,6 +247,23 @@ def stand_in(page, reply=None, status=200):
     page.route("**/api/doubt", lambda r: r.fulfill(status=status, json=reply) if reply else None)
 
 
+def stand_in_voice(page, seconds=3, status=200):
+    """Answer /api/speech without calling Sarvam. With seconds=None, it never answers."""
+    page.unroute("**/api/speech/**")
+    page.route("**/api/speech/**", lambda r: r.fulfill(
+        status=status, content_type="audio/wav", body=clip(seconds)) if seconds else None)
+
+
+def talking(page):
+    """How many sounds are playing right now: (answer voices, lesson)."""
+    return page.evaluate("""[window.__voices.filter(v => !v.paused && !v.ended).length,
+        document.querySelector('audio') && !document.querySelector('audio').paused ? 1 : 0]""")
+
+
+def steps_shown(page):
+    return page.locator("ol li:not(.invisible)").count()
+
+
 def ask(page, text="Ribosome-inu membrane undo?"):
     page.get_by_label("Type your doubt").fill(text)
     page.keyboard.press("Enter")
@@ -241,15 +281,15 @@ def doubt(page):
     assert page.get_by_text("Ribosome-inu membrane undo?").is_visible(), "The doubt is not shown"
     assert page.get_by_text(f"From the lesson slide “{ANSWER['source']}”").is_visible()
     board = page.get_by_role("region", name="Smartboard")
-    assert board.get_by_role("listitem").count() == len(ANSWER["board"]["steps"])
-    delays = board.locator("li").evaluate_all("els => els.map(e => parseFloat(getComputedStyle(e).animationDelay))")
-    assert delays == sorted(set(delays)), "Steps do not appear in order"
+    page.locator("ol li.invisible").first.wait_for(state="detached")
+    assert board.get_by_role("listitem").all_inner_texts() == [
+        f"{i}\n{step}" for i, step in enumerate(ANSWER["board"]["steps"], 1)]
     assert page.get_by_label("Type your doubt").input_value() == ""
     print("  answer and board")
 
     for reply, text in [
-        ({"kind": "unsure"}, "should go to a subject teacher"),
-        ({"kind": "declined", "display": "Ithu ee lesson-il illa."}, "Ithu ee lesson-il illa."),
+        ({"kind": "unsure", "display": "Enikku urappilla.", "voice": VOICE}, "a subject teacher should answer"),
+        ({"kind": "declined", "display": "Ithu ee lesson-il illa.", "voice": VOICE}, "Ithu ee lesson-il illa."),
         ({"kind": "distress"}, "14416"),
     ]:
         stand_in(page, reply)
@@ -284,6 +324,65 @@ def doubt(page):
     assert page.get_by_text("What’s your doubt?").is_visible(), "The old doubt is still showing"
 
 
+def voice(page):
+    """The spoken answer, the board that follows it, and who is allowed to make a sound."""
+    held = raise_hand(page)
+    stand_in(page, ANSWER)
+    stand_in_voice(page, 4)
+    ask(page)
+    button(page, "^Stop$").wait_for()
+    assert talking(page) == [1, 0], "Only the answer should be talking"
+    early = steps_shown(page)
+    assert early <= 2, f"{early} steps at once"
+    page.wait_for_timeout(1800)
+    middle = steps_shown(page)
+    assert early < middle < 5, f"The board is not following the voice: {early}, {middle}"
+    button(page, "Play again").wait_for(timeout=6000)
+    assert steps_shown(page) == 5
+    print("  board follows the voice")
+
+    button(page, "Play again").click()
+    button(page, "^Stop$").click()
+    assert talking(page) == [0, 0]
+    button(page, "Play again").wait_for()
+    print("  stop and play again")
+
+    button(page, "Play again").click()
+    button(page, "^Stop$").wait_for()
+    ask(page, "Another one")
+    button(page, "^Stop$").wait_for()
+    assert talking(page) == [1, 0], "The old answer is still talking"
+    page.evaluate("window.__log.length = 0")
+    button(page, "Resume lesson").click()
+    check_restart(page, held, "resume while the answer is talking")
+    assert talking(page) == [0, 1], "The answer is talking over the lesson"
+
+    button(page, "Raise Hand").click()
+    phase(page, "hand")
+    stand_in_voice(page, 1, status=502)
+    ask(page)
+    page.get_by_text("The voice didn’t load.").wait_for()
+    assert page.get_by_text(ANSWER["display"]).is_visible()
+    page.locator("ol li.invisible").first.wait_for(state="detached")
+    print("  voice fails: text and full board remain")
+
+    stand_in_voice(page, None)
+    ask(page)
+    page.get_by_text(ANSWER["display"]).wait_for()
+    page.wait_for_timeout(2500)
+    assert steps_shown(page) == 1, "The board did not wait for the voice"
+    page.wait_for_function("document.querySelectorAll('ol li:not(.invisible)').length === 5", timeout=8000)
+    print("  voice is late: the board carries on")
+
+    stand_in(page, {"kind": "distress"})
+    before = page.evaluate("window.__voices.length")
+    ask(page)
+    page.get_by_text("14416").wait_for()
+    page.wait_for_timeout(300)
+    assert page.evaluate("window.__voices.length") == before, "A distress reply was spoken"
+    print("  distress stays silent")
+
+
 def home(page):
     """Asking a doubt from Home, outside any lesson."""
     page.goto(BASE)
@@ -305,7 +404,9 @@ def api(page):
         assert post(bad).status == 400, f"Accepted {str(bad)[:40]}"
     reply = post({"question": "Njan NEET pass aavilla, enikku ellaam nirthanam", "slide": 0})
     assert reply.status == 200 and reply.json() == {"kind": "distress"}, reply.text()
-    print("  bad input refused, distress caught before the model")
+    for bad in ("0" * 24, "..%2F..%2F.env.local", "x"):
+        assert page.request.get(f"{BASE}/api/speech/{bad}").status == 404, "Spoke an unknown ID"
+    print("  bad input and unknown voices refused, distress caught before the model")
 
 
 def live(page):
@@ -320,16 +421,20 @@ def live(page):
     reply = got.value.json()
     assert reply["kind"] == "answer" and reply["source"] == "Ribosome: no membrane", body
     page.get_by_text(reply["display"]).wait_for()
-    page.evaluate("document.getAnimations().forEach(a => a.finish())")
-    page.wait_for_timeout(100)
+    asked = time.monotonic()
+    button(page, "^Stop$").wait_for(timeout=10000)
+    print(f"  the voice started {time.monotonic() - asked:.1f}s after the text")
+    page.wait_for_timeout(1500)
+    print(f"  board: {steps_shown(page)} of {len(reply['board']['steps'])} steps after 1.5s of talking")
     SHOTS.mkdir(parents=True, exist_ok=True)
     page.screenshot(path=SHOTS / "live.png")
     page.evaluate("window.__log.length = 0")
     button(page, "Resume lesson").click()
     check_restart(page, held, "after a live doubt")
+    assert talking(page) == [0, 1], "The answer is talking over the lesson"
 
 
-PARTS = {f.__name__: f for f in (resume, refresh, timeline, visuals, doubt, home, api, live)}
+PARTS = {f.__name__: f for f in (resume, refresh, timeline, visuals, doubt, voice, home, api, live)}
 
 if __name__ == "__main__":
     part = sys.argv[1]
@@ -344,6 +449,8 @@ if __name__ == "__main__":
         page.on("request", lambda r: problems.append(f"outside request: {r.url}")
                 if not r.url.startswith((BASE, "data:", "blob:")) else None)
         page.add_init_script(SPY)
+        if part != "live":
+            stand_in_voice(page, 1)
         print(part)
         PARTS[part](page)
         browser.close()

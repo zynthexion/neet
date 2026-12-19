@@ -36,3 +36,6 @@ playwright-report/
 # Python tools for browser checks
 .venv/
 __pycache__/
+
+# Voice answers already paid for
+.cache/
