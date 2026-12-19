@@ -103,8 +103,10 @@ Do NOT copy its `content/` folder or `.env`.
 - Slides, the Smartboard and all other interface text are in English.
 - Narration and spoken answers are in Malayalam (Manglish), keeping every science term
   in English. Never translate a science term into Malayalam.
-- The written answer (`display`) is the one exception on screen: Manglish in English
-  letters, matching what the voice says.
+- Two exceptions on screen, both Manglish in English letters:
+  - The written answer (`display`), matching what the voice says.
+  - The distress message, because it is easier to take in. It is fixed text, never
+    written by the model, and shows Tele-MANAS 14416 and 112 clearly.
 - The student's own doubt is shown in the words they used, so a misheard word or number
   is visible.
 
@@ -186,8 +188,8 @@ arithmetic.
 - Friendly for 16-18 year olds: warm and encouraging, not childish or corporate.
 - Mobile-first: design for phone width, then scale up for the projector.
 - Large type, high contrast and few words per slide, readable across a room.
-- On-screen text in English, except the written answer (Manglish in English letters).
-  Malayalam script is for speech only.
+- On-screen text in English, except the written answer and the distress message
+  (Manglish in English letters). Malayalam script is for speech only.
 - One accent colour, used mainly for Raise Hand, the most prominent control on the
   lesson screen. Everything else stays neutral.
 - Plain English in the interface; no AI jargon.
