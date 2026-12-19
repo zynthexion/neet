@@ -12,8 +12,9 @@ type Audio = ReadableStream<Uint8Array<ArrayBuffer>>;
 
 /** Who speaks. Change a voice or its provider here. */
 export const VOICES: Record<"narration" | "answer", Setting> = {
-  // The Mac's own voice: a free stand-in until the real narrator is ready.
-  narration: { provider: "mac", voice: "Rishi", model: "say" },
+  // Sarvam for now. ElevenLabs (voice QddF6FE7j4ZjMcrHQ2BK) is to be tried later.
+  // For a free stand-in: { provider: "mac", voice: "Rishi", model: "say" }
+  narration: { provider: "sarvam", voice: "gokul_ta_narration", model: "bulbul:v4-flash" },
   answer: { provider: "sarvam", voice: "gokul_ta_narration", model: "bulbul:v4-flash" },
 };
 
