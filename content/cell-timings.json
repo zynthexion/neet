@@ -1,0 +1,174 @@
+{
+  "voice": "placeholder",
+  "duration": 166.844,
+  "lines": [
+    {
+      "slide": 0,
+      "line": 0,
+      "start": 0,
+      "end": 4.234
+    },
+    {
+      "slide": 0,
+      "line": 1,
+      "start": 4.584,
+      "end": 7.888
+    },
+    {
+      "slide": 0,
+      "line": 2,
+      "start": 8.238,
+      "end": 13.173
+    },
+    {
+      "slide": 0,
+      "line": 3,
+      "start": 13.523,
+      "end": 15.346
+    },
+    {
+      "slide": 1,
+      "line": 0,
+      "start": 16.246,
+      "end": 20.575
+    },
+    {
+      "slide": 1,
+      "line": 1,
+      "start": 20.925,
+      "end": 28.983
+    },
+    {
+      "slide": 1,
+      "line": 2,
+      "start": 29.333,
+      "end": 37.717
+    },
+    {
+      "slide": 1,
+      "line": 3,
+      "start": 38.067,
+      "end": 40.549
+    },
+    {
+      "slide": 2,
+      "line": 0,
+      "start": 41.449,
+      "end": 44.65
+    },
+    {
+      "slide": 2,
+      "line": 1,
+      "start": 45,
+      "end": 51.36
+    },
+    {
+      "slide": 2,
+      "line": 2,
+      "start": 51.71,
+      "end": 56.528
+    },
+    {
+      "slide": 2,
+      "line": 3,
+      "start": 56.878,
+      "end": 63.841
+    },
+    {
+      "slide": 3,
+      "line": 0,
+      "start": 64.741,
+      "end": 69.428
+    },
+    {
+      "slide": 3,
+      "line": 1,
+      "start": 69.778,
+      "end": 75.684
+    },
+    {
+      "slide": 3,
+      "line": 2,
+      "start": 76.034,
+      "end": 81.024
+    },
+    {
+      "slide": 3,
+      "line": 3,
+      "start": 81.374,
+      "end": 87.803
+    },
+    {
+      "slide": 4,
+      "line": 0,
+      "start": 88.703,
+      "end": 95.202
+    },
+    {
+      "slide": 4,
+      "line": 1,
+      "start": 95.552,
+      "end": 101.842
+    },
+    {
+      "slide": 4,
+      "line": 2,
+      "start": 102.192,
+      "end": 106.843
+    },
+    {
+      "slide": 4,
+      "line": 3,
+      "start": 107.193,
+      "end": 114.644
+    },
+    {
+      "slide": 5,
+      "line": 0,
+      "start": 115.544,
+      "end": 120.778
+    },
+    {
+      "slide": 5,
+      "line": 1,
+      "start": 121.128,
+      "end": 125.072
+    },
+    {
+      "slide": 5,
+      "line": 2,
+      "start": 125.422,
+      "end": 130.844
+    },
+    {
+      "slide": 5,
+      "line": 3,
+      "start": 131.194,
+      "end": 139.04
+    },
+    {
+      "slide": 6,
+      "line": 0,
+      "start": 139.94,
+      "end": 145.836
+    },
+    {
+      "slide": 6,
+      "line": 1,
+      "start": 146.186,
+      "end": 150.794
+    },
+    {
+      "slide": 6,
+      "line": 2,
+      "start": 151.144,
+      "end": 158.041
+    },
+    {
+      "slide": 6,
+      "line": 3,
+      "start": 158.391,
+      "end": 165.944
+    }
+  ]
+}
