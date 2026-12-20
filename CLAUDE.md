@@ -30,7 +30,8 @@ from the same second.
 **Works for real**
 - Lesson player: 6-8 slides, 3-5 minutes, pre-generated narration, subtitles
 - Live annotation on the slides, and no skipping ahead (see Lesson player)
-- One quick check question at the end of the topic
+- Understanding check at the end of the topic, and "I know this" to unlock a slide
+- Progress screen, using real data from this laptop only
 - Raise Hand by push-to-talk and typing, spoken reply, Smartboard, Resume
 - "Ask a doubt" on Home: the same doubt screen, outside a lesson
 - Answers grounded in our own notes, with an "I'm not sure, sending this to a
@@ -119,7 +120,21 @@ Do NOT copy its `content/` folder or `.env`.
 - Pause, resume and seeking must redraw the marks correctly for the current time.
 - **No skipping ahead:** Next unlocks only after the slide's narration finishes. Students
   can rewind freely.
-- At the end of the topic, one quick check question must be answered before moving on.
+- **Understanding check:** each topic ends with one question from a pre-written,
+  teacher-reviewed bank (2-3 per topic, mostly multiple choice, `reviewed: false` until
+  checked). The AI never invents questions live.
+  - Correct: short praise, move on.
+  - Wrong: explain the mistake in Manglish, replay the slide that covers it, then ask a
+    different question from the bank.
+  - After 2 wrong answers the student may move on, and the topic is marked "Revise" on
+    the progress screen. Never lock a student out.
+- **"I know this":** on a locked slide the student can tap it, or say it with Raise Hand.
+  - One question about that slide from the bank, answered by voice, typing or tapping. It
+    is never the same question as the end-of-topic check.
+  - Correct: friendly Manglish praise and the slide unlocks. Wrong: a kind reply, a short
+    explanation, and the narration plays from where they were.
+  - Log every skip and its result for the progress screen.
+- **Presenter link:** `?presenter=1` unlocks every slide and shows a "Presenter" label.
 
 ## Answer format
 On-screen Manglish is always in English letters. Malayalam script is used only in
@@ -148,6 +163,8 @@ arithmetic.
 ## Voice
 - **Lesson narration:** ElevenLabs, generated in advance and saved in `public/audio/`.
   Never called during the demo.
+  - For now, narration also uses Sarvam (`gokul_ta_narration`). ElevenLabs voice
+    `QddF6FE7j4ZjMcrHQ2BK` is to be tried later.
 - **Live Raise Hand answers:** Sarvam Bulbul. Choose the narrator first, then a Sarvam
   speaker that matches the narrator's gender, pace and tone.
 - Raise Hand shows a "Doubt helper" label and plays a short chime before each spoken
