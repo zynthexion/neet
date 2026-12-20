@@ -126,7 +126,7 @@ def resume(page):
     button(page, "Play lesson").click()
     phase(page, "playing")
     slide_change = next(l["start"] for l in LINES if l["slide"] == 3 and l["line"] == 0)
-    for label, t in [("mid-slide", 21.3), ("before slide change", slide_change - 2), ("late", 140.2)]:
+    for label, t in [("mid-slide", 21.3), ("before slide change", slide_change - 4), ("late", 140.2)]:
         play_from(page, t)
         button(page, "Raise Hand").click()
         phase(page, "hand")
@@ -211,6 +211,15 @@ def next_button(page):
     return page.get_by_role("button", name=re.compile("^(Next|Question|Next question)$"))
 
 
+def know_this(page):
+    return page.get_by_role("button", name="I know this", exact=True)
+
+
+def is_locked(page):
+    """There is no Next. Its place is taken by "I know this", or it is greyed out after a wrong try."""
+    return know_this(page).is_visible() if not next_button(page).count() else next_button(page).is_disabled()
+
+
 def lock(page):
     """A student cannot get past a slide that has not been heard. Rewinding is free."""
     count = len(LESSON["slides"])
@@ -220,7 +229,7 @@ def lock(page):
     button(page, "Play lesson").click()
     phase(page, "playing")
     page.wait_for_timeout(500)
-    assert next_button(page).is_disabled(), "Next is open before the slide has been heard"
+    assert is_locked(page), "Next is open before the slide has been heard"
     # Headphone keys or the browser could still move the audio. It must not get past the end.
     seek(page, stop_of(3))
     phase(page, "paused")
@@ -229,7 +238,7 @@ def lock(page):
     assert next_button(page).is_enabled()
     next_button(page).click()
     phase(page, "playing")
-    assert shown_slide(page) == 1 and next_button(page).is_disabled()
+    assert shown_slide(page) == 1 and is_locked(page)
     print("  Next opens only after the slide is heard")
 
     hear_out(page, 1)
@@ -355,6 +364,159 @@ def check(page):
         assert box["y"] + box["height"] <= height, f"{name}: the way on is off the screen"
         over = page.get_by_test_id("question").evaluate("e => [e.scrollWidth - e.clientWidth, e.scrollHeight - e.clientHeight]")
         assert over[0] <= 1 and (width < 1000 or over[1] <= 1), f"{name}: the question is cut off {over}"
+    print("  fits every screen")
+
+
+SKIPS = json.loads((ROOT / "content/cell-questions.json").read_text())["skip"]
+
+
+def skip_answer(page, slide, right):
+    q = SKIPS[slide]
+    assert page.get_by_test_id("question").get_attribute("data-question") == q["id"], "Not this slide's question"
+    pick = q["answer"] if right else (q["answer"] + 1) % len(q["options"])
+    page.get_by_role("button", name=q["options"][pick], exact=True).click()
+    page.get_by_role("heading", name="Doubt helper").wait_for()
+
+
+def stored(page):
+    return page.evaluate("JSON.parse(localStorage.getItem('progress:cell') ?? '{}')")
+
+
+def start_with(page, progress):
+    """The student's own view of the lesson, with this progress already saved."""
+    page.goto(BASE)
+    page.evaluate("p => { localStorage.clear(); localStorage.setItem('progress:cell', JSON.stringify(p)) }", progress)
+    open_lesson(page, presenter=False)
+
+
+def skip(page):
+    """ "I know this", by tapping: right, wrong, closed by mistake, and at both ends of the lesson."""
+    last = len(LESSON["slides"]) - 1
+    locked = lambda: page.get_by_role("button", name=re.compile("locked")).count()
+    open_lesson(page, presenter=False)
+    know_this(page).dblclick()  # a double tap must not answer the question
+    phase(page, "skip")
+    assert page.get_by_role("heading", name="Doubt helper").count() == 0, "A double tap chose an answer"
+    button(page, "Back to the slide").click()
+    phase(page, "paused")
+    assert "skips" not in stored(page) or not stored(page)["skips"], "Closing the question counted as a try"
+    know_this(page).click()
+    skip_answer(page, 0, right=True)
+    page.wait_for_function("window.__sounds.some(([n, k]) => n === 'voice' && k === 'playing')")
+    button(page, "Next slide").dblclick()  # nor skip two slides
+    phase(page, "playing")
+    page.wait_for_timeout(300)
+    assert shown_slide(page) == 1 and page.locator("main[data-phase=playing]").count(), "Two slides were skipped"
+    assert stored(page)["known"] == [0] and locked() == last - 1
+    print("  first slide, right: the next one opens, and double taps do nothing more")
+
+    page.wait_for_timeout(700)
+    know_this(page).click()
+    phase(page, "skip")
+    held = now(page)
+    skip_answer(page, 1, right=False)
+    page.evaluate("window.__log.length = 0")
+    button(page, "Keep watching").click()
+    check_restart(page, held, "wrong")
+    assert talking(page)[0] == 0, "The explanation is talking over the lesson"
+    assert know_this(page).count() == 0 and is_locked(page), "A second try is offered"
+    page.reload()
+    phase(page, "paused")
+    assert know_this(page).count() == 0 and is_locked(page) and locked() == last - 1, "A refresh gave a second try"
+    button(page, "Resume from").click()
+    phase(page, "playing")
+    hear_out(page, 1)
+    assert next_button(page).is_enabled()
+    assert stored(page)["skips"] == [{"slide": 0, "right": True, "how": "tapped"}, {"slide": 1, "right": False, "how": "tapped"}]
+    print("  wrong: carries on from the same second, one try only, also after a refresh")
+
+    start_with(page, {"heard": list(range(last)), "known": []})  # saved by an older version
+    button(page, f"Go to slide {last + 1}:").click()
+    know_this(page).click()
+    skip_answer(page, last, right=True)
+    button(page, "^Question$").click()
+    phase(page, "check")
+    answer(page, right=True)
+    print("  last slide: on to the question at the end")
+
+    open_lesson(page)
+    button(page, "Play lesson|Resume from").click()
+    phase(page, "playing")
+    assert know_this(page).count() == 0, "Shown with the presenter link"
+
+    for name, (width, height) in SCREENS.items():
+        page.set_viewport_size({"width": width, "height": height})
+        for i in range(last + 1):
+            start_with(page, {"heard": list(range(i)), "known": []})
+            button(page, f"Go to slide {i + 1}:").click()
+            if i == 2:
+                page.screenshot(path=SHOTS / f"{name}-know.png")
+            over = page.evaluate("[document.documentElement.scrollWidth - innerWidth, document.documentElement.scrollHeight - innerHeight]")
+            assert max(over) <= 0, f"{name}: the lesson screen is cut off {over}"
+            know_this(page).click()
+            box = button(page, "Back to the slide").bounding_box()
+            assert width < 1000 or box["y"] + box["height"] <= height, f"{name}, {i}: Back is off the screen"
+            if i == 4:
+                page.screenshot(path=SHOTS / f"{name}-skip.png")
+            skip_answer(page, i, right=False)
+            page.wait_for_timeout(150)
+            box = button(page, "Keep watching").bounding_box()
+            assert box["y"] + box["height"] <= height, f"{name}, {i}: the way on is off the screen"
+            over = page.get_by_test_id("question").evaluate("e => [e.scrollWidth - e.clientWidth, e.scrollHeight - e.clientHeight]")
+            assert over[0] <= 1 and (width < 1000 or over[1] <= 1), f"{name}, {i}: cut off {over}"
+    print("  all seven fit every screen")
+
+
+def progress(page):
+    """The Progress screen shows what was really done, and nothing else."""
+    rows = lambda: page.get_by_role("list", name=LESSON["title"]).get_by_role("listitem").locator("p:last-child").all_inner_texts()
+    empty = {"asked": [], "wrong": 0, "replay": None, "result": None}
+
+    def show(saved):
+        page.goto(BASE)
+        page.evaluate("p => { localStorage.clear(); if (p) localStorage.setItem('progress:cell', JSON.stringify(p)) }", saved)
+        page.get_by_role("link", name="My progress").click()
+        page.get_by_text("From this laptop").wait_for()
+
+    show(None)
+    page.get_by_role("heading", name="Nothing here yet").wait_for()
+    assert rows() == ["Not yet"] * 8 and button(page, "Start over").count() == 0
+    page.get_by_role("link", name="Open the lesson").click()
+    phase(page, "paused")
+
+    show({"heard": [0, 2], "known": [1], "skips": [
+        {"slide": 1, "right": True, "how": "tapped"}, {"slide": 2, "right": False, "how": "tapped"},
+        {"slide": 3, "right": False, "how": "tapped"}], "check": empty})
+    page.get_by_role("heading", name="You have finished 3 of 7 parts.").wait_for()
+    assert rows() == ["Heard", "Knew it already", "Tried to skip, then heard", "Tried to skip, not heard yet",
+                      "Not yet", "Not yet", "Not yet", "Not yet"], rows()
+    everything = {"heard": list(range(7)), "known": []}
+    for check_, text in ((None, "Not yet"), ({**empty, "wrong": 1, "replay": 2}, "Not finished"),
+                         ({**empty, "wrong": 2, "result": "revise"}, "Revise"), ({**empty, "result": "done"}, "Done")):
+        show({**everything, **({"check": check_} if check_ else {})})
+        assert rows()[-1] == text, f"{rows()[-1]}, not {text}"
+        assert page.get_by_text("marked “Revise”").count() == (text == "Revise")
+    print("  every state, also progress saved by an older version")
+
+    page.evaluate("localStorage.setItem('resume:cell:1', '5'); localStorage.setItem('progress:other', 'keep')")
+    button(page, "Start over").click()
+    button(page, "Keep it").click()
+    assert page.evaluate("localStorage.getItem('progress:cell')"), "Cleared without a yes"
+    button(page, "Start over").click()
+    button(page, "Clear it").click()
+    page.get_by_role("heading", name="Nothing here yet").wait_for()
+    assert page.evaluate("Object.keys(localStorage)") == ["progress:other"], "Cleared too much, or too little"
+    print("  Start over asks first, and clears only this lesson")
+
+    for name, (width, height) in SCREENS.items():
+        page.set_viewport_size({"width": width, "height": height})
+        show({"heard": [0, 2, 4], "known": [1, 3], "skips": [
+            {"slide": 1, "right": True, "how": "tapped"}, {"slide": 2, "right": False, "how": "tapped"},
+            {"slide": 3, "right": True, "how": "tapped"}]})
+        page.screenshot(path=SHOTS / f"{name}-progress.png", full_page=True)
+        button(page, "Start over").click()
+        over = page.evaluate("[document.documentElement.scrollWidth - innerWidth, document.documentElement.scrollHeight - innerHeight]")
+        assert over[0] <= 0 and (width < 1000 or over[1] <= 0), f"{name}: cut off {over}"
     print("  fits every screen")
 
 
@@ -890,7 +1052,8 @@ def script(page):
     button(page, "Play lesson").click()
     page.wait_for_function("document.querySelector('audio').currentTime > 3")
     button(page, "Raise Hand").click()
-    held = page.evaluate("document.querySelector('audio').currentTime")
+    phase(page, "hand")
+    held = now(page)
     page.get_by_role("button", name=cell["doubt"], exact=True).click()
     saved_answer(page, cell)
     page.evaluate("window.__log.length = 0")
@@ -1117,7 +1280,7 @@ def slow(page):
         print(f"  {then}: after {took:.1f}s")
 
 
-PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, script)}
+PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, script, skip, progress)}
 
 if __name__ == "__main__":
     part = sys.argv[1]

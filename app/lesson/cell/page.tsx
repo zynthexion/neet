@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LessonPlayer } from "@/components/lesson-player";
 import { resolveMarks } from "@/lib/marks";
-import { praise, topicQuestions } from "@/lib/questions";
+import { praise, skipQuestions, topicQuestions } from "@/lib/questions";
 import { rehearsedDoubts } from "@/lib/saved";
 import lesson from "@/content/cell-lesson.json";
 import timings from "@/content/cell-timings.json";
@@ -26,6 +26,7 @@ export default async function CellLessonPage({ searchParams }: PageProps<"/lesso
       slides={slides}
       timings={timings}
       questions={topicQuestions}
+      skipQuestions={skipQuestions}
       praise={praise}
       rehearsed={rehearsedDoubts("lesson")}
       presenter={presenter === "1"}

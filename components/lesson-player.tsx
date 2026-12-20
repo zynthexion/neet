@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import {
   formatTime,
   isOpen,
+  isPassed,
   loadProgress,
   loadResumePoint,
   NO_PROGRESS,
@@ -20,13 +21,14 @@ import {
   stopTime,
   type PlayerSlide,
   type Progress,
+  type Skip,
   type Timings,
 } from "@/lib/lesson";
 import type { Line } from "@/lib/line";
 import type { Question } from "@/lib/questions";
 import { cn } from "@/lib/utils";
 
-type Phase = "loading" | "paused" | "playing" | "hand" | "check" | "done" | "error";
+type Phase = "loading" | "paused" | "playing" | "hand" | "check" | "skip" | "done" | "error";
 
 type Props = {
   lessonId: string;
@@ -35,6 +37,8 @@ type Props = {
   timings: Timings;
   audioSrc: string;
   questions: Question[];
+  /** "I know this": one for each slide. */
+  skipQuestions: Question[];
   rehearsed: string[];
   praise: Line[];
   /** Opens every slide and saves no progress. */
@@ -48,6 +52,7 @@ export function LessonPlayer({
   timings,
   audioSrc,
   questions,
+  skipQuestions,
   rehearsed,
   praise,
   presenter,
@@ -57,6 +62,8 @@ export function LessonPlayer({
   const heldAt = useRef(0);
   // The slide being played. Playback may not run past its end.
   const playing = useRef({ slide: 0, at: 0 });
+
+  const lastTapped = useRef<Element>(null);
 
   const [phase, setPhase] = useState<Phase>("loading");
   // Seconds into the narration. The slide and subtitle both come from this.
@@ -216,6 +223,34 @@ export function LessonPlayer({
     });
   }
 
+  /** "I know this": one question, to open the next slide without hearing this one. */
+  function knowThis() {
+    const audio = audioRef.current!;
+    audio.pause();
+    heldAt.current = audio.currentTime;
+    setTime(heldAt.current);
+    save(heldAt.current);
+    setQuestion(skipQuestions[slideIndex]);
+    setPhase("skip");
+  }
+
+  function recordSkip(right: boolean, how: Skip["how"]) {
+    setProgress((p) => ({
+      ...p,
+      known: right ? [...p.known, slideIndex] : p.known,
+      skips: [...p.skips, { slide: slideIndex, right, how }],
+    }));
+  }
+
+  function afterSkip() {
+    setQuestion(null);
+    if (!progress.known.includes(slideIndex)) {
+      audioRef.current!.currentTime = heldAt.current;
+      play();
+    } else if (isLast) askQuestion();
+    else playSlide(slideIndex + 1);
+  }
+
   function afterAnswer() {
     const { replay } = progress.check;
     setQuestion(null);
@@ -248,16 +283,30 @@ export function LessonPlayer({
   const nextReady = replaying
     ? slideEnded
     : isLast
-      ? presenter || progress.heard.includes(slideIndex)
+      ? presenter || isPassed(progress, slideIndex)
       : canOpen(slideIndex + 1);
+
+  const triedSkip = progress.skips.some((s) => s.slide === slideIndex);
+  const canSkip = !nextReady && !replaying && !triedSkip;
 
   function goNext() {
     if (replaying || isLast) askQuestion();
     else playSlide(slideIndex + 1);
   }
 
+  /** When a tap changes the screen, the second half of a double tap must not hit whatever is there now. */
+  function dropStrayTap(event: React.MouseEvent) {
+    const tapped = (event.target as Element).closest("button, a");
+    if (event.detail > 1 && tapped !== lastTapped.current) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    lastTapped.current = tapped;
+  }
+
   return (
     <main
+      onClickCapture={dropStrayTap}
       data-phase={phase}
       data-slide={slideIndex}
       className="mx-auto flex h-dvh max-w-[110rem] flex-col gap-3 overflow-hidden p-4 md:gap-5 md:p-8"
@@ -302,6 +351,19 @@ export function LessonPlayer({
                 : "Finish"
           }
           onContinue={afterAnswer}
+        />
+      ) : phase === "skip" && question ? (
+        <QuestionPanel
+          key={question.id}
+          question={question}
+          praise={praise[slideIndex % praise.length]}
+          onAnswer={(right) => recordSkip(right, "tapped")}
+          continueLabel={!progress.known.includes(slideIndex) ? "Keep watching" : isLast ? "Question" : "Next slide"}
+          onContinue={afterSkip}
+          onBack={() => {
+            setQuestion(null);
+            setPhase("paused");
+          }}
         />
       ) : phase === "done" ? (
         <TopicResult
@@ -453,13 +515,16 @@ export function LessonPlayer({
               {playLabel}
             </Button>
 
+            {/* One place for moving on: "I know this" until the slide has been heard, then Next. */}
             <Button
-              disabled={controlsOff || !nextReady}
-              onClick={goNext}
+              variant={canSkip ? "secondary" : "default"}
+              disabled={controlsOff || (!nextReady && !canSkip)}
+              // Same button, but after a double tap on Next it already says "I know this".
+              onClick={(e) => e.detail < 2 && (canSkip ? knowThis() : goNext())}
               className="ml-auto h-16 rounded-2xl px-5 text-lg font-semibold md:order-3 md:ml-0 md:h-20 md:px-7 md:text-2xl [&_svg:not([class*='size-'])]:size-6"
             >
-              {nextLabel}
-              <ArrowRight className="max-md:hidden" />
+              {canSkip ? "I know this" : nextLabel}
+              {!canSkip && <ArrowRight className="max-md:hidden" />}
             </Button>
 
             <Button

@@ -2,10 +2,12 @@ import { cn } from "@/lib/utils";
 
 const pen = { fill: "none", stroke: "var(--ink)", strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
+export type StopState = "done" | "now" | "next";
+
 /** Where a stop is on the day's path, drawn with the same pen as the marks on the slides. */
-export function Stop({ state }: { state: "done" | "now" | "next" }) {
+export function Stop({ state, className }: { state: StopState; className?: string }) {
   return (
-    <svg viewBox="0 0 48 48" aria-hidden className="size-12 shrink-0">
+    <svg viewBox="0 0 48 48" aria-hidden className={cn("size-12 shrink-0", className)}>
       {state === "now" ? (
         <>
           <path d="M24 4C36 3 45 12 44 24S35 45 23 44 3 35 4 23 13 4 26 5" {...pen} strokeWidth={3.5} />

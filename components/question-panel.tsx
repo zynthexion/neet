@@ -18,10 +18,12 @@ type Props = {
   onAnswer: (right: boolean) => void;
   continueLabel: string;
   onContinue: () => void;
+  /** Closes the question before it is answered. */
+  onBack?: () => void;
 };
 
 /** One question from the bank. Every reply is written in advance, so it works offline. */
-export function QuestionPanel({ question, praise, onAnswer, continueLabel, onContinue }: Props) {
+export function QuestionPanel({ question, praise, onAnswer, continueLabel, onContinue, onBack }: Props) {
   const [chosen, setChosen] = useState<number | null>(null);
   // Kept from the moment of the answer: the lesson's progress changes straight after.
   const [reply, setReply] = useState<Line | null>(null);
@@ -51,7 +53,7 @@ export function QuestionPanel({ question, praise, onAnswer, continueLabel, onCon
       aria-label="Quick question"
       data-testid="question"
       data-question={question.id}
-      className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto rounded-3xl bg-card p-5 md:gap-[3.5vh] md:px-14 md:py-[5vh]"
+      className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto rounded-3xl bg-card p-5 md:gap-[3vh] md:px-14 md:py-[4vh]"
     >
       <h2
         ref={headingRef}
@@ -89,6 +91,11 @@ export function QuestionPanel({ question, praise, onAnswer, continueLabel, onCon
           );
         })}
       </ul>
+      {!reply && onBack && (
+        <Button variant="secondary" onClick={onBack} className={cn(bigButton, "mt-auto self-start")}>
+          Back to the slide
+        </Button>
+      )}
       {reply && (
         <div aria-live="polite" className="mt-auto flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-10">
           <div className="flex flex-col gap-2 md:gap-[1.5vh]">
@@ -140,6 +147,9 @@ export function TopicResult({ topic, revise, onWatchAgain }: ResultProps) {
       <div className="flex flex-col gap-3 md:flex-row md:gap-5">
         <Link href="/" className={cn(buttonVariants(), bigButton)}>
           Back to Home
+        </Link>
+        <Link href="/progress" className={cn(buttonVariants({ variant: "secondary" }), bigButton)}>
+          My progress
         </Link>
         <Button variant="secondary" onClick={onWatchAgain} className={bigButton}>
           Watch again

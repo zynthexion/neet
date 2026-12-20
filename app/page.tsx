@@ -9,6 +9,10 @@ import timings from "@/content/cell-timings.json";
 
 const { student, today } = sample;
 const detail = "text-lg text-muted-foreground md:text-2xl";
+const footerLink = cn(
+  buttonVariants({ variant: "secondary" }),
+  "h-14 flex-1 rounded-2xl px-4 text-xl md:h-18 md:flex-none md:px-8 md:text-3xl",
+);
 const stop = "relative grid grid-cols-[3rem_1fr] gap-x-4 pb-7 last:pb-0 lg:grid-cols-1 lg:grid-rows-[3rem_auto] lg:gap-y-5 lg:pb-0";
 
 export default function HomePage() {
@@ -81,12 +85,14 @@ export default function HomePage() {
 
       <footer className="flex flex-col-reverse gap-4 md:flex-row md:items-center md:justify-between">
         <p className={detail}>Tomorrow: {today.tomorrow}</p>
-        <Link
-          href="/doubt"
-          className={cn(buttonVariants({ variant: "secondary" }), "h-14 rounded-2xl px-8 text-xl md:h-18 md:text-3xl")}
-        >
-          Ask a doubt
-        </Link>
+        <nav aria-label="More" className="flex gap-3 md:gap-5">
+          <Link href="/progress" className={footerLink}>
+            My progress
+          </Link>
+          <Link href="/doubt" className={footerLink}>
+            Ask a doubt
+          </Link>
+        </nav>
       </footer>
     </main>
   );
