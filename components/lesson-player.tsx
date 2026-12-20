@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Hand, Pause, Play } from "lucide-react";
 import { DoubtPanel } from "@/components/doubt-panel";
+import { MarkedPoints } from "@/components/slide-marks";
 import { Button } from "@/components/ui/button";
 import {
   formatTime,
@@ -196,18 +197,14 @@ export function LessonPlayer({ lessonId, title, slides, timings, audioSrc }: Pro
         <div
           aria-hidden={handRaised}
           className={cn(
-            "absolute inset-0 flex flex-col justify-between gap-6 overflow-hidden p-6 transition-opacity duration-200 motion-reduce:transition-none md:px-14 md:py-[5vh]",
+            "absolute inset-0 flex flex-col justify-between gap-6 overflow-hidden p-6 transition-opacity max-md:[@media(max-height:700px)]:gap-2 max-md:[@media(max-height:700px)]:p-5 duration-200 motion-reduce:transition-none md:px-14 md:py-[5vh]",
             handRaised && "opacity-0",
           )}
         >
-          <h2 className="max-w-[16ch] font-heading md:max-w-[24ch] text-[clamp(2.5rem,min(7vw,10.5vh),7.5rem)] leading-[0.98] max-md:[@media(max-height:700px)]:text-[2rem] font-bold text-balance">
+          <h2 className="max-w-[16ch] font-heading md:max-w-[24ch] text-[clamp(2.5rem,min(7vw,10.5vh),7.5rem)] leading-[0.98] max-md:[@media(max-height:700px)]:max-w-none max-md:[@media(max-height:700px)]:text-[1.75rem] font-bold text-balance">
             {slide.title}
           </h2>
-          <ul className="flex flex-col gap-3 text-[clamp(1.375rem,min(2.9vw,4.4vh),3.25rem)] leading-tight font-medium md:gap-[1.3vh]">
-            {slide.points.map((point) => (
-              <li key={point}>{point}</li>
-            ))}
-          </ul>
+          <MarkedPoints key={slide.id} points={slide.points} marks={slide.marks} time={time} />
         </div>
         <div
           aria-hidden={!handRaised}

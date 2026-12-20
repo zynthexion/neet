@@ -11,6 +11,10 @@
         "New cells come from existing cells"
       ],
       "diagram": "one bacterium beside a many-celled organism",
+      "marks": [
+        { "type": "underline", "on": "One cell or trillions", "line": 2, "word": "cell" },
+        { "type": "highlight", "on": "existing cells", "line": 3, "word": "cells" }
+      ],
       "narration": [
         {
           "speech": "ഒരു bacterium മുതൽ ഒരു ആന വരെ, എല്ലാ ജീവികളും cells കൊണ്ടാണ് ഉണ്ടായിരിക്കുന്നത്.",
@@ -41,6 +45,13 @@
         "Both have ribosomes"
       ],
       "diagram": "the two cell types side by side, DNA highlighted",
+      "marks": [
+        { "type": "underline", "on": "no true nucleus", "line": 2, "word": "nucleus" },
+        { "type": "write", "text": "DNA in the nucleoid", "line": 2, "word": "nucleoid" },
+        { "type": "arrow", "to": "no true nucleus", "line": 2, "word": "nucleoid", "nudge": 0.8 },
+        { "type": "box", "on": "true nucleus", "point": 2, "line": 3, "word": "nucleus" },
+        { "type": "underline", "on": "ribosomes", "line": 4, "word": "ribosomes" }
+      ],
       "narration": [
         {
           "speech": "Cells പ്രധാനമായും രണ്ടു തരമുണ്ട്: prokaryotic, eukaryotic.",
@@ -71,6 +82,12 @@
         "Fluid + mosaic"
       ],
       "diagram": "lipid bilayer, heads on both faces, tails in the middle, scattered proteins",
+      "marks": [
+        { "type": "underline", "on": "Two layers", "line": 2, "word": "lipids" },
+        { "type": "circle", "on": "Proteins", "line": 3, "word": "Proteins" },
+        { "type": "write", "text": "fluid = moves sideways", "line": 4, "word": "fluid" },
+        { "type": "highlight", "on": "Fluid + mosaic", "line": 4, "word": "fluid mosaic" }
+      ],
       "narration": [
         {
           "speech": "ഓരോ cell-നെയും പൊതിയുന്ന നേർത്ത പാളിയാണ് plasma membrane.",
@@ -102,6 +119,13 @@
         "Vacuole stores"
       ],
       "diagram": "ER to Golgi to lysosome and plasma membrane, with arrows",
+      "marks": [
+        { "type": "underline", "on": "ER", "line": 2, "word": "ER" },
+        { "type": "underline", "on": "Golgi", "line": 3, "word": "Golgi" },
+        { "type": "write", "text": "ER first, then Golgi", "line": 3, "word": "pack" },
+        { "type": "underline", "on": "Lysosome", "line": 4, "word": "Lysosome" },
+        { "type": "underline", "on": "Vacuole", "line": 4, "word": "Vacuole" }
+      ],
       "narration": [
         {
           "speech": "ചില organelles ഒരു team പോലെ ഒരുമിച്ചു പ്രവർത്തിക്കുന്നു. ഇതാണ് endomembrane system.",
@@ -132,6 +156,13 @@
         "Own DNA, still need the nucleus"
       ],
       "diagram": "both organelles cut open, two membranes coloured; cristae and thylakoids labelled",
+      "marks": [
+        { "type": "circle", "on": "ATP", "line": 1, "word": "ATP" },
+        { "type": "write", "text": "cristae = more surface", "line": 2, "word": "cristae" },
+        { "type": "arrow", "to": "ATP", "line": 2, "word": "surface" },
+        { "type": "underline", "on": "photosynthesis", "line": 3, "word": "photosynthesis" },
+        { "type": "box", "on": "Own DNA,", "line": 4, "word": "DNA" }
+      ],
       "narration": [
         {
           "speech": "Mitochondria-യെ cell-ന്റെ powerhouse എന്നു വിളിക്കുന്നു. Aerobic respiration വഴി കൂടുതൽ ATP-യും ഉണ്ടാകുന്നത് ഇവിടെയാണ്.",
@@ -162,6 +193,13 @@
         "70S and 80S"
       ],
       "diagram": "large and small subunits; 50S + 30S = 70S and 60S + 40S = 80S",
+      "marks": [
+        { "type": "underline", "on": "Makes proteins", "line": 1, "word": "protein" },
+        { "type": "circle", "on": "No membrane", "line": 2, "word": "membrane" },
+        { "type": "underline", "on": "70S and 80S", "line": 3, "word": "70S" },
+        { "type": "write", "text": "50S + 30S = 70S", "line": 4, "word": "50S" },
+        { "type": "arrow", "to": "70S and 80S", "line": 4, "word": "70S" }
+      ],
       "narration": [
         {
           "speech": "Cell-ന്റെ protein factory ആണ് ribosome. RNA-യും proteins-ഉം ചേർന്നതാണ് ഇത്.",
@@ -192,6 +230,11 @@
         "Plant cell: wall, plastids, large vacuole"
       ],
       "diagram": "plant and animal cell side by side, differences highlighted",
+      "marks": [
+        { "type": "box", "on": "Two membranes:", "line": 1, "word": "membranes" },
+        { "type": "underline", "on": "wall, plastids, large vacuole", "line": 2, "word": "cell wall" },
+        { "type": "circle", "on": "No membrane:", "line": 4, "word": "membrane" }
+      ],
       "narration": [
         {
           "speech": "Eukaryotic cell-ലെ ഭൂരിഭാഗം DNA-യും nucleus-ലാണ്. ഇതിനു ചുറ്റും രണ്ടു membranes ഉണ്ട്.",

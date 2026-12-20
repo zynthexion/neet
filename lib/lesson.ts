@@ -1,3 +1,5 @@
+import type { Mark } from "./marks.ts";
+
 export type Timings = {
   voice: string;
   duration: number;
@@ -9,6 +11,7 @@ export type PlayerSlide = {
   id: string;
   title: string;
   points: string[];
+  marks: Mark[];
   subtitles: string[];
 };
 

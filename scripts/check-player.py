@@ -2,7 +2,7 @@
 
 Needs the production server:  npm run build && npm start
 Run one part:   .venv/bin/python scripts/check-player.py resume
-Parts: resume, refresh, timeline, visuals, doubt, voice, mic, home, api.
+Parts: resume, refresh, timeline, marks, visuals, doubt, voice, mic, home, api.
 They use stand-in doubt replies and no credit.
 `live` (typed) and `livemic` (spoken) are separate: each sends one real doubt to Sarvam. They are independent, so run them together.
 `visuals` also takes screen names, for example: visuals phone laptop
@@ -213,6 +213,11 @@ def visuals(page):
               return [box.scrollHeight - box.clientHeight, sub.scrollWidth - sub.clientWidth,
                       document.documentElement.scrollHeight - innerHeight]; }""")
             assert max(over) <= 1, f"{name}, slide {i + 1}: content is cut off {over}"
+            # And with every mark drawn.
+            seek(page, mark_times(i)[-1] + 0.4)
+            page.wait_for_timeout(900)
+            assert page.evaluate(DRAWN) == len(LESSON["slides"][i]["marks"]), f"{name}, slide {i + 1}: marks missing"
+            assert not page.evaluate(MISPLACED), f"{name}, slide {i + 1}: {page.evaluate(MISPLACED)}"
             if i in (4, 5):
                 page.screenshot(path=SHOTS / f"{name}-slide{i + 1}.png")
         button(page, "Raise Hand").click()
@@ -246,6 +251,96 @@ def visuals(page):
         button(page, "Resume lesson").click()
         page.wait_for_timeout(100)
         print(f"  {name}: nothing cut off")
+
+
+def mark_times(i):
+    """When each mark of a slide should appear, worked out here separately from the app."""
+    slide = LESSON["slides"][i]
+    times = []
+    for m in slide["marks"]:
+        cue = next(l for l in LINES if l["slide"] == i and l["line"] == m["line"] - 1)
+        speech = slide["narration"][m["line"] - 1]["speech"]
+        times.append(cue["start"] + speech.index(m["word"]) / len(speech) * (cue["end"] - cue["start"]) + m.get("nudge", 0))
+    return times
+
+
+# What is really drawn: rough marks with ink in them, visible handwriting, and the arrow.
+DRAWN = """() => {
+  const root = document.querySelector('[data-testid=marks]');
+  const rough = [...root.querySelectorAll('svg.rough-annotation')].filter(s => s.childElementCount).length;
+  return rough + root.querySelectorAll('.font-hand > span:not(.invisible)').length
+    + root.querySelectorAll('[data-testid=arrow]').length; }"""
+
+# Marks must sit on their words and inside the slide. Text must fit too.
+MISPLACED = """() => {
+  const card = document.querySelector('main section').getBoundingClientRect(), bad = [];
+  for (const svg of document.querySelectorAll('svg.rough-annotation')) {
+    const word = svg.parentElement.querySelector('[data-words]');
+    const a = word.getBoundingClientRect(), size = parseFloat(getComputedStyle(word).fontSize);
+    const ink = [...svg.children].map(p => p.getBoundingClientRect());
+    const l = Math.min(...ink.map(r => r.left)), r = Math.max(...ink.map(r => r.right));
+    const b = Math.max(...ink.map(r => r.bottom));
+    if (Math.abs(l - a.left) > size || Math.abs(r - a.right) > size || Math.abs(b - a.bottom) > size)
+      bad.push(word.textContent + ' is off its words');
+    if (l < card.left || r > card.right || b > card.bottom + 1) bad.push(word.textContent + ' leaves the slide');
+  }
+  return bad; }"""
+
+
+def marks(page):
+    """The marks shown must match the narration time, however that time was reached."""
+    open_lesson(page)
+    button(page, "Play lesson|Resume from").click()
+    phase(page, "playing")
+    total = 0
+    for i in range(len(LESSON["slides"])):
+        times = sorted(mark_times(i))
+        # Just before the first mark, between marks, and after the last. Then back again.
+        stops = [times[0] - 0.5, (times[len(times) // 2 - 1] + times[len(times) // 2]) / 2, times[-1] + 0.3]
+        for t in stops + stops[::-1]:
+            seek(page, t)
+            page.wait_for_timeout(150)
+            at = now(page)
+            want = sum(m <= at for m in times)
+            if any(abs(m - at) < 0.1 for m in times):
+                continue  # too close to a mark to call
+            assert page.evaluate(DRAWN) == want, f"slide {i + 1} at {at:.2f}s: {page.evaluate(DRAWN)} drawn, not {want}"
+            total += 1
+    print(f"  right marks after {total} seeks, forwards and back")
+
+    # Played past, a mark is drawn. Jumped past, it is already finished.
+    first = mark_times(5)[0]
+    moving = "document.getAnimations().filter(a => /rough|ink/.test(a.animationName)).length"
+    seek(page, first - 0.3)
+    page.wait_for_function(f"{moving} > 0", timeout=2000)
+    seek(page, first - 3)  # clear the slide, then jump over two marks
+    page.wait_for_timeout(100)
+    seek(page, mark_times(5)[1] + 1)
+    page.wait_for_timeout(100)
+    assert page.evaluate(moving) == 0, "A mark already passed was drawn again"
+    print("  drawn when played, finished when jumped to")
+
+    button(page, "Raise Hand").click()
+    phase(page, "hand")
+    held = now(page)
+    want = sum(m <= held for m in mark_times(5))
+    page.wait_for_timeout(600)
+    button(page, "Resume lesson").click()
+    phase(page, "playing")
+    button(page, "^Pause").click()
+    page.wait_for_timeout(600)
+    assert page.evaluate(DRAWN) == sum(m <= now(page) for m in mark_times(5)) >= want
+    assert not page.evaluate(MISPLACED), page.evaluate(MISPLACED)
+    page.reload()
+    phase(page, "paused")
+    page.wait_for_timeout(300)
+    assert page.evaluate(DRAWN) == sum(m <= now(page) for m in mark_times(5)), "Wrong marks after a refresh"
+    seek(page, mark_times(5)[-1] + 0.5)
+    for width, height in [*SCREENS.values(), (390, 844)]:
+        page.set_viewport_size({"width": width, "height": height})
+        page.wait_for_timeout(700)  # the library waits 0.4s before redrawing
+        assert not page.evaluate(MISPLACED), f"{width}: {page.evaluate(MISPLACED)}"
+    print("  right after Raise Hand, a refresh and four screen sizes")
 
 
 def raise_hand(page):
@@ -634,7 +729,7 @@ def livemic(page):
     assert talking(page) == [0, 1]
 
 
-PARTS = {f.__name__: f for f in (resume, refresh, timeline, visuals, doubt, voice, mic, home, api, live, livemic)}
+PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, visuals, doubt, voice, mic, home, api, live, livemic)}
 
 if __name__ == "__main__":
     part = sys.argv[1]
