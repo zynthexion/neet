@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Path, Stop } from "@/components/roadmap-line";
 import { SampleLabel } from "@/components/sample-label";
+import { textLink } from "@/components/sample-screen";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import lesson from "@/content/cell-lesson.json";
@@ -11,7 +12,7 @@ const { student, today } = sample;
 const detail = "text-lg text-muted-foreground md:text-2xl";
 const footerLink = cn(
   buttonVariants({ variant: "secondary" }),
-  "h-14 flex-1 rounded-2xl px-4 text-xl md:h-18 md:flex-none md:px-8 md:text-3xl",
+  "h-14 flex-auto rounded-2xl px-2 text-lg min-[380px]:text-xl md:h-18 md:flex-none md:px-8 md:text-3xl",
 );
 const stop = "relative grid grid-cols-[3rem_1fr] gap-x-4 pb-7 last:pb-0 lg:grid-cols-1 lg:grid-rows-[3rem_auto] lg:gap-y-5 lg:pb-0";
 
@@ -37,7 +38,10 @@ export default function HomePage() {
             <SampleLabel />
           </div>
           <p className={detail}>
-            {student.name}, {student.class}, {student.exam}
+            {student.name}, {student.class}, {student.exam}.{" "}
+            <Link href="/diagnostic/result" className={textLink}>
+              Why this plan?
+            </Link>
           </p>
         </div>
 
@@ -85,12 +89,15 @@ export default function HomePage() {
 
       <footer className="flex flex-col-reverse gap-4 md:flex-row md:items-center md:justify-between">
         <p className={detail}>Tomorrow: {today.tomorrow}</p>
-        <nav aria-label="More" className="flex gap-3 md:gap-5">
+        <nav aria-label="More" className="flex gap-2 md:gap-5">
           <Link href="/progress" className={footerLink}>
             My progress
           </Link>
           <Link href="/doubt" className={footerLink}>
             Ask a doubt
+          </Link>
+          <Link href="/menu" className={footerLink}>
+            Menu
           </Link>
         </nav>
       </footer>

@@ -38,10 +38,13 @@ from the same second.
   subject teacher" path (the hand-off itself is mocked)
 - Calculator check for numericals
 
-**Mock screens, sample data only:** diagnostic result, roadmap, parent report.
+**Mock screens, sample data only:** welcome, login, sign-up, first test (diagnostic)
+and its result, roadmap, subjects, practice and tests, profile, parent report. They show
+how the full app will look: fields are filled in and read-only, and nothing is saved or
+sent. Menu on Home lists every screen. They are not part of the demo script.
 
-**Do not build:** login, payments, pricing pages, database, group rooms, mock-test
-engine, student offline app (downloading lessons to a phone), Android app, admin
+**Do not build:** real login or accounts, payments, pricing pages, database, group rooms,
+a working mock-test engine, student offline app (downloading lessons to a phone), Android app, admin
 tools, real-time interruptible voice, KEAM or JEE content. Ask before adding
 anything not listed as in scope.
 

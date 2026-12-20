@@ -2,7 +2,7 @@
 
 Needs the production server:  npm run build && npm start
 Run one part:   .venv/bin/python scripts/check-player.py resume
-Parts: resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api.
+Parts: resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, mock, screens, api.
 They use stand-in doubt replies and no credit.
 `live` (typed) and `livemic` (spoken) are separate: each sends one real doubt to Sarvam. They are independent, so run them together.
 `offline`, `boards`, `script` and `slow` need their own servers: scripts/start-offline.sh, and scripts/slow-internet.mjs.
@@ -1180,6 +1180,60 @@ def mock(page):
     print("  both fit every screen")
 
 
+NEW_SCREENS = ("welcome", "login", "signup", "diagnostic", "diagnostic/result", "roadmap", "subjects", "practice", "profile", "menu")
+
+
+def screens(page):
+    """The sample screens: labelled, nothing to type into, every link works, and they fit every screen."""
+    reached = set()
+    for path in NEW_SCREENS:
+        page.goto(f"{BASE}/{path}")
+        assert page.get_by_text("Sample data", exact=True).is_visible(), f"{path}: no Sample data label"
+        text = page.locator("main").inner_text()
+        assert not re.search("[\u0d00-\u0d7f]|₹|rank|guarantee|predict|720", text, re.I), f"{path}: {text}"
+        assert page.locator("main button, main form, main input:not([readonly])").count() == 0, path
+        for href in page.locator("main a").evaluate_all("all => all.map(a => a.href)"):
+            assert page.request.get(href).ok, f"{path}: {href}"
+            if path == "menu":
+                reached.add(href.removeprefix(BASE).strip("/"))
+    missing = {*NEW_SCREENS, "", "lesson/cell", "doubt", "progress", "report"} - {"menu"} - reached
+    assert not missing, f"Not in the menu: {missing}"
+
+    # The same student, with the same plan, on every screen.
+    first, later = SAMPLE["diagnostic"]["first"], SAMPLE["diagnostic"]["later"]
+    today, plan = SAMPLE["today"], [t for week in SAMPLE["roadmap"] for t in week["topics"]]
+    assert [t["topic"] for t in first] == [LESSON["title"], today["tomorrow"], today["before"]["title"]]
+    assert {t["topic"] for t in first + later} <= {t["title"] for t in plan}
+    assert {t["topic"] for t in first + later} == set(SAMPLE["subjects"][0]["chapters"])
+    assert max(t["correct"] for t in first) < min(t["correct"] for t in later)
+    assert SAMPLE["practice"]["sets"][0]["title"] == today["after"]["title"]
+    page.goto(f"{BASE}/diagnostic/result")
+    total = sum(t["correct"] for t in first + later)
+    assert f"{total} of {len(first + later) * SAMPLE['diagnostic']['each']} Biology" in page.locator("main").inner_text()
+
+    # A new student, from the first screen to the lesson.
+    page.goto(f"{BASE}/welcome")
+    for name in ("Create account", "Create account", "Go to the result", "See today’s roadmap", "Menu", "Full roadmap", "Open Cell"):
+        before = page.url
+        page.get_by_role("link", name=name).click()
+        page.wait_for_function("before => location.href !== before", arg=before)
+    page.wait_for_url("**/lesson/cell")
+    print("  labelled, consistent, and every link works")
+
+    tall = []
+    for name, (width, height) in SCREENS.items():
+        page.set_viewport_size({"width": width, "height": height})
+        for path in NEW_SCREENS:
+            page.goto(f"{BASE}/{path}")
+            page.wait_for_timeout(1000)
+            page.screenshot(path=SHOTS / f"{name}-{path.replace('/', '-')}.png", full_page=True)
+            size = page.evaluate("[document.documentElement.scrollWidth, document.documentElement.scrollHeight]")
+            if size[0] > width or (width >= 1000 and size[1] > height):
+                tall.append(f"{name} {path}: {size}")
+    assert not tall, tall
+    print("  all fit every screen")
+
+
 def script(page):
     """The demo script in order, by tapping only, with no internet. Needs scripts/start-offline.sh."""
     page.set_viewport_size({"width": 1920, "height": 1080})
@@ -1454,7 +1508,7 @@ def slow(page):
         print(f"  {then}: after {took:.1f}s")
 
 
-PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, script, skip, progress, say, liveknow, liveanswer)}
+PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, script, skip, progress, say, liveknow, liveanswer)}
 
 if __name__ == "__main__":
     part = sys.argv[1]
