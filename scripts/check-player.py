@@ -367,6 +367,11 @@ def check(page):
     print("  fits every screen")
 
 
+def mic_is_off_now(page):
+    """The button is back to rest, so the recording has ended."""
+    return page.get_by_test_id("mic-level").count() == 0
+
+
 SKIPS = json.loads((ROOT / "content/cell-questions.json").read_text())["skip"]
 
 
@@ -465,6 +470,138 @@ def skip(page):
             over = page.get_by_test_id("question").evaluate("e => [e.scrollWidth - e.clientWidth, e.scrollHeight - e.clientHeight]")
             assert over[0] <= 1 and (width < 1000 or over[1] <= 1), f"{name}, {i}: cut off {over}"
     print("  all seven fit every screen")
+
+
+def say(page):
+    """ "I know this" by voice and typing. Needs no AI: the words used here are clear, or the reply is made up."""
+    page.context.grant_permissions(["microphone"], origin=BASE)
+    box = lambda: page.get_by_label("Type your answer")
+    tries = lambda: stored(page).get("skips", [])
+    asked = []
+    page.on("request", lambda q: "/api/doubt" in q.url and asked.append(q.url))
+
+    def type_answer(text):
+        box().fill(text)
+        page.keyboard.press("Enter")
+
+    def match_with(option=None, status=200):
+        page.unroute("**/api/match")
+        page.route("**/api/match", lambda q: q.fulfill(status=status, json={"option": option}))
+
+    # Asking to skip, after Raise Hand.
+    open_lesson(page, presenter=False)
+    button(page, "Play lesson").click()
+    phase(page, "playing")
+    page.wait_for_timeout(700)
+    button(page, "Raise Hand").click()
+    phase(page, "hand")
+    held = now(page)
+    ask(page, "ithu enikku ariyaam")
+    phase(page, "skip")
+    button(page, "Back to the slide").click()
+    phase(page, "paused")
+    assert now(page) == held and not tries(), "Going back moved the lesson or used up the try"
+    button(page, "Raise Hand").click()
+    heard(page, "I know this")
+    hold(page, 700)
+    phase(page, "skip")
+    assert not asked, "It was sent as a doubt"
+    print("  asked by typing and by voice; going back costs nothing")
+
+    # Unclear answers never count.
+    match_with(None)
+    type_answer("enthaanu ithu")
+    page.get_by_text("did not match one of the answers").wait_for()
+    match_with(status=502)
+    type_answer("enthaanu ithu")
+    page.get_by_text("did not match one of the answers").wait_for()
+    heard(page, "")
+    hold(page, 700)
+    page.get_by_text("No words came through").wait_for()
+    heard(page, status=502)
+    hold(page, 700)
+    page.get_by_text("Tap your answer instead").wait_for()
+    assert not tries() and page.get_by_role("heading", name="Doubt helper").count() == 0, "An unclear answer counted"
+    # A late match must not answer after the student has tapped.
+    page.unroute("**/api/match")
+    late = []
+    page.route("**/api/match", late.append)
+    type_answer("water")
+    page.wait_for_timeout(200)
+    skip_answer(page, 0, right=True)
+    page.wait_for_timeout(100)
+    assert len(late) == 1 and tries() == [{"slide": 0, "right": True, "how": "tapped"}]
+    print("  unclear, silent and failed answers are not a try; a tap beats a late reply")
+
+    # The real route, with words that code can match alone.
+    page.unroute("**/api/match")
+    button(page, "Next slide").click()
+    phase(page, "playing")
+    page.wait_for_timeout(700)
+    know_this(page).click()
+    phase(page, "skip")
+    held = now(page)
+    heard(page, "Nucleus-il")
+    hold(page, 700)
+    page.get_by_role("heading", name="Doubt helper").wait_for()
+    assert page.get_by_text("We heard: Nucleus-il").is_visible(), "What was heard is not shown"
+    assert mic_is_off_now(page), "The microphone is still on"
+    page.evaluate("window.__log.length = 0")
+    button(page, "Keep watching").click()
+    check_restart(page, held, "wrong, by voice")
+    assert tries()[-1] == {"slide": 1, "right": False, "how": "spoken"}
+
+    def by_hand(text, reply):
+        button(page, "Raise Hand").click()
+        phase(page, "hand")
+        ask(page, text)
+        page.get_by_text(reply).wait_for()
+        assert page.locator("main[data-phase=hand]").count(), "A question opened"
+        button(page, "Resume lesson").click()
+        phase(page, "playing")
+
+    by_hand("I know this", "This one needs a listen first")
+    button(page, "Go to slide 1:").click()
+    by_hand("I already know this", "This slide is already open")
+    assert not asked
+    stand_in(page, ANSWER)
+    by_hand("I know this has DNA, but why?", ANSWER["display"])
+    assert len(asked) == 1, "A real doubt was not asked"
+    print("  wrong by voice: same second, no second try; a real doubt is still a doubt")
+
+    start_with(page, {"heard": [0, 1], "known": []})
+    button(page, "Go to slide 3:").click()
+    know_this(page).click()
+    type_answer("lipids and many proteins can move sideways aanu")
+    button(page, "Next slide").wait_for()
+    assert tries() == [{"slide": 2, "right": True, "how": "typed"}] and stored(page)["known"] == [2]
+
+    for name, (width, height) in SCREENS.items():
+        page.set_viewport_size({"width": width, "height": height})
+        start_with(page, {"heard": list(range(4)), "known": []})
+        button(page, "Go to slide 5:").click()
+        know_this(page).click()
+        match_with(None)
+        heard(page, "Avaykku swantham DNA undu, pakshe nucleus-um venam ennu thonnunnu")
+        hold(page, 700)
+        page.get_by_text("did not match one of the answers").wait_for()
+        back = button(page, "Back").last.bounding_box()
+        page.screenshot(path=SHOTS / f"{name}-say.png")
+        over = page.get_by_test_id("question").evaluate("e => [e.scrollWidth - e.clientWidth, e.scrollHeight - e.clientHeight]")
+        print(f"  {name}: overflow {over}, Back ends at {back['y'] + back['height']:.0f} of {height}")
+        assert over[0] <= 1 and (width < 1000 or over[1] <= 1), f"{name}: cut off {over}"
+        page.unroute("**/api/match")
+        type_answer("Njan NEET pass aavilla, enikku ellaam nirthanam")
+        page.get_by_text("14416").wait_for()
+        page.wait_for_timeout(300)
+        page.screenshot(path=SHOTS / f"{name}-say-help.png")
+        for number in ("14416", "112"):
+            b = page.get_by_text(number, exact=True).bounding_box()
+            assert b["y"] >= 0 and b["y"] + b["height"] <= height, f"{name}: {number} is off the screen"
+        assert talking(page) == [0, 0] and not tries(), "Distress was spoken over, or counted as a try"
+        button(page, "Back to the slide").click()
+        phase(page, "paused")
+    print("  distress shows the help numbers, silently, on every screen")
 
 
 def progress(page):
@@ -1083,6 +1220,11 @@ def api(page):
         assert r.status == 400, "Accepted a bad recording"
     for bad in ("0" * 24, "..%2F..%2F.env.local", "x"):
         assert page.request.get(f"{BASE}/api/speech/{bad}").status == 404, "Spoke an unknown ID"
+    match = lambda data: page.request.post(f"{BASE}/api/match", data=data)
+    for bad in ({}, {"id": "skip-1", "said": " "}, {"id": "topic-1", "said": "x"}, {"id": "skip-1", "said": "x" * 501}):
+        assert match(bad).status == 400, f"Accepted {str(bad)[:40]}"
+    assert match({"id": "skip-1", "said": "Njan NEET pass aavilla, enikku ellaam nirthanam"}).json() == {"distress": True}
+    assert match({"id": "skip-2", "said": "Nucleus"}).json() == {"option": 0}, "It must not say what is right"
     print("  bad input and unknown voices refused, distress caught before the model")
 
 
@@ -1113,6 +1255,8 @@ def live(page):
 
 SPOKEN = ROOT / "test-results/spoken-doubt.wav"
 SPOKEN_PHYSICS = ROOT / "test-results/spoken-physics.wav"
+SPOKEN_KNOW = ROOT / "test-results/spoken-know.wav"  # "ithu enikku ariyaam"
+SPOKEN_ANSWER = ROOT / "test-results/spoken-answer.wav"  # "nucleoid-il aanu"
 
 
 def livemic(page):
@@ -1149,6 +1293,36 @@ def worked_out(page, *texts):
         assert board.get_by_text(text, exact=True).is_visible(), f"{text} is not on the board"
     assert page.get_by_text("Saved answer").count() == 0, "A live answer is labelled saved"
     assert page.get_by_text("From our Physics notes").count() == 1
+
+
+def speak(page, recording):
+    with wave.open(str(recording)) as w:
+        length = w.getnframes() / w.getframerate()
+    hold(page, int(length * 1000) + 500)
+    return time.monotonic()
+
+
+def liveknow(page):
+    """ "I know this", really spoken after Raise Hand, opens the question."""
+    page.context.grant_permissions(["microphone"])
+    open_lesson(page, presenter=False)
+    button(page, "Raise Hand").click()
+    phase(page, "hand")
+    let_go = speak(page, SPOKEN_KNOW)
+    phase(page, "skip")
+    print(f"  question open after {time.monotonic() - let_go:.1f}s")
+
+
+def liveanswer(page):
+    """A really spoken answer is heard, matched and praised."""
+    page.context.grant_permissions(["microphone"])
+    start_with(page, {"heard": [0], "known": []})
+    button(page, "Go to slide 2:").click()
+    know_this(page).click()
+    let_go = speak(page, SPOKEN_ANSWER)
+    page.get_by_role("heading", name="Doubt helper").wait_for()
+    print(f"  {page.get_by_text('We heard:').inner_text()} ({time.monotonic() - let_go:.1f}s)")
+    assert stored(page)["skips"] == [{"slide": 1, "right": True, "how": "spoken"}]
 
 
 def livephysics(page):
@@ -1280,16 +1454,17 @@ def slow(page):
         print(f"  {then}: after {took:.1f}s")
 
 
-PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, script, skip, progress)}
+PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, script, skip, progress, say, liveknow, liveanswer)}
 
 if __name__ == "__main__":
     part = sys.argv[1]
     with sync_playwright() as p:
         # The full browser: the lighter headless one has no microphone support.
-        full = {"channel": "chromium"} if part in ("mic", "livemic", "livephysicsmic", "offline") else {}
+        full = {"channel": "chromium"} if part in ("mic", "say", "livemic", "livephysicsmic", "liveknow", "liveanswer", "offline") else {}
         flags = ["--use-fake-device-for-media-stream"]
-        if part in ("livemic", "livephysicsmic"):
-            flags.append(f"--use-file-for-fake-audio-capture={SPOKEN if part == 'livemic' else SPOKEN_PHYSICS}")
+        recording = {"livemic": SPOKEN, "livephysicsmic": SPOKEN_PHYSICS, "liveknow": SPOKEN_KNOW, "liveanswer": SPOKEN_ANSWER}.get(part)
+        if recording:
+            flags.append(f"--use-file-for-fake-audio-capture={recording}")
         browser = p.chromium.launch(args=flags, **full)
         page = browser.new_page(viewport={"width": 390, "height": 844})
         page.set_default_timeout(10_000)

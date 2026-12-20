@@ -289,6 +289,15 @@ export function LessonPlayer({
   const triedSkip = progress.skips.some((s) => s.slide === slideIndex);
   const canSkip = !nextReady && !replaying && !triedSkip;
 
+  /** "I know this", said or typed after Raise Hand. Returns why not, if it cannot be skipped. */
+  function knowThisByHand() {
+    if (nextReady) return "This slide is already open. Resume the lesson, then tap Next.";
+    if (!canSkip) return "This one needs a listen first. Next opens when the slide ends.";
+    setQuestion(skipQuestions[slideIndex]);
+    setPhase("skip");
+    return null;
+  }
+
   function goNext() {
     if (replaying || isLast) askQuestion();
     else playSlide(slideIndex + 1);
@@ -357,7 +366,7 @@ export function LessonPlayer({
           key={question.id}
           question={question}
           praise={praise[slideIndex % praise.length]}
-          onAnswer={(right) => recordSkip(right, "tapped")}
+          onAnswer={recordSkip}
           continueLabel={!progress.known.includes(slideIndex) ? "Keep watching" : isLast ? "Question" : "Next slide"}
           onContinue={afterSkip}
           onBack={() => {
@@ -422,6 +431,7 @@ export function LessonPlayer({
           open={handRaised}
           slideIndex={slideIndex}
           rehearsed={rehearsed}
+          onKnowThis={knowThisByHand}
           onExit={resumeLesson}
           exitLabel={
             <>

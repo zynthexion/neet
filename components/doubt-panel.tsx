@@ -1,13 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { Mic } from "lucide-react";
+import { Distress } from "@/components/distress";
 import { HelperVoice } from "@/components/helper-voice";
 import { Smartboard } from "@/components/smartboard";
+import { MIC_MESSAGES, TalkButton, TextBox } from "@/components/talk-or-type";
 import { Button } from "@/components/ui/button";
-import { usePushToTalk, type MicStatus } from "@/components/use-push-to-talk";
+import { usePushToTalk } from "@/components/use-push-to-talk";
 import { useVoice } from "@/components/use-voice";
-import { MAX_DOUBT_LENGTH, type DoubtReply } from "@/lib/doubt";
+import type { DoubtReply } from "@/lib/doubt";
+import { listen } from "@/lib/hear";
+import { wantsToSkip } from "@/lib/know";
 import { cn } from "@/lib/utils";
 
 // A little longer than the server's own limit, in case the server never replies.
@@ -17,6 +20,7 @@ type State =
   | { step: "empty" }
   | { step: "hearing" }
   | { step: "unheard"; message: string }
+  | { step: "note"; message: string }
   // `spoken` is true when the question came from the microphone.
   | { step: "waiting"; question: string; spoken: boolean }
   | { step: "failed"; question: string; spoken: boolean }
@@ -29,12 +33,14 @@ type Props = {
   slideIndex: number | null;
   /** Doubts to tap. They have saved answers, so they work without the internet. */
   rehearsed: string[];
+  /** The student said "I know this". Opens its question, or returns why it cannot. */
+  onKnowThis?: () => string | null;
   /** The way out: back to the lesson, or Home. */
   exitLabel: ReactNode;
   onExit: () => void;
 };
 
-export function DoubtPanel({ open, slideIndex, rehearsed, exitLabel, onExit }: Props) {
+export function DoubtPanel({ open, slideIndex, rehearsed, onKnowThis, exitLabel, onExit }: Props) {
   const [text, setText] = useState("");
   const [state, setState] = useState<State>({ step: "empty" });
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -53,6 +59,12 @@ export function DoubtPanel({ open, slideIndex, rehearsed, exitLabel, onExit }: P
   const ask = useCallback(
     async (question: string, spoken: boolean) => {
       const { signal } = begin();
+      if (onKnowThis && wantsToSkip(question)) {
+        setText("");
+        const message = onKnowThis();
+        setState(message ? { step: "note", message } : { step: "empty" });
+        return;
+      }
       setState({ step: "waiting", question, spoken });
       try {
         const response = await fetch("/api/doubt", {
@@ -74,7 +86,7 @@ export function DoubtPanel({ open, slideIndex, rehearsed, exitLabel, onExit }: P
         setText(question);
       }
     },
-    [begin, playVoice, slideIndex],
+    [begin, onKnowThis, playVoice, slideIndex],
   );
 
   const hear = useCallback(
@@ -82,14 +94,7 @@ export function DoubtPanel({ open, slideIndex, rehearsed, exitLabel, onExit }: P
       const { signal } = begin();
       setState({ step: "hearing" });
       try {
-        const response = await fetch("/api/transcribe", {
-          method: "POST",
-          headers: { "Content-Type": recording.type },
-          body: recording,
-          signal: AbortSignal.any([signal, AbortSignal.timeout(GIVE_UP_MS)]),
-        });
-        if (!response.ok) throw new Error("Not heard");
-        const { heard } = (await response.json()) as { heard: string };
+        const heard = await listen(recording, signal);
         if (signal.aborted) return;
         if (heard) await ask(heard, true);
         else setState({ step: "unheard", message: "No words came through. Hold and speak again." });
@@ -169,7 +174,7 @@ export function DoubtPanel({ open, slideIndex, rehearsed, exitLabel, onExit }: P
               </p>
             )}
             {state.step === "hearing" && <p className={statusText}>Listening back&hellip;</p>}
-            {state.step === "unheard" && (
+            {(state.step === "unheard" || state.step === "note") && (
               <p role="alert" className={statusText}>
                 {state.message}
               </p>
@@ -216,39 +221,15 @@ export function DoubtPanel({ open, slideIndex, rehearsed, exitLabel, onExit }: P
           onHold={holdMic}
           onRelease={mic.release}
         />
-        <form
-          className="flex flex-1 gap-2 rounded-2xl bg-card p-2 focus-within:outline-3 focus-within:-outline-offset-3 focus-within:outline-ring"
-          onSubmit={(e) => {
-            e.preventDefault();
-            askTyped();
-          }}
-        >
-          <textarea
-            ref={inputRef}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => {
-              // isComposing: Enter can also confirm a word on a Malayalam keyboard.
-              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                e.preventDefault();
-                askTyped();
-              }
-            }}
-            rows={1}
-            maxLength={MAX_DOUBT_LENGTH}
-            aria-label="Type your doubt"
-            placeholder={state.step === "replied" ? "Another doubt?" : "Type your doubt"}
-            className="field-sizing-content max-h-28 min-h-12 flex-1 resize-none bg-transparent px-3 py-2.5 text-xl leading-snug outline-none placeholder:text-muted-foreground md:min-h-16 md:px-5 md:py-4 md:text-2xl"
-          />
-          <Button
-            type="submit"
-            variant="secondary"
-            disabled={!text.trim() || busy}
-            className="h-12 self-end rounded-xl px-5 text-lg font-semibold md:h-16 md:px-8 md:text-2xl"
-          >
-            Ask
-          </Button>
-        </form>
+        <TextBox
+          ref={inputRef}
+          value={text}
+          onChange={setText}
+          onSubmit={askTyped}
+          busy={busy}
+          label="Type your doubt"
+          placeholder={state.step === "replied" ? "Another doubt?" : "Type your doubt"}
+        />
         <Button
           onClick={() => {
             // Now, not when the lesson starts: the two must never talk at once.
@@ -263,13 +244,6 @@ export function DoubtPanel({ open, slideIndex, rehearsed, exitLabel, onExit }: P
     </>
   );
 }
-
-const MIC_MESSAGES: Partial<Record<MicStatus, string>> = {
-  ready: "Microphone ready. Hold the button while you speak.",
-  "too-short": "Keep holding the button while you speak.",
-  blocked: "The microphone is blocked. Allow it in the browser, or type your doubt.",
-  "no-mic": "No microphone found. Type your doubt instead.",
-};
 
 const statusText = "text-[clamp(1.25rem,2.1vw,2.25rem)] font-medium";
 
@@ -288,62 +262,6 @@ function Rehearsed({ doubts, onPick }: { doubts: string[]; onPick: (doubt: strin
         </li>
       ))}
     </ul>
-  );
-}
-
-type TalkButtonProps = {
-  status: MicStatus;
-  level: number;
-  onHold: () => void;
-  onRelease: () => void;
-};
-
-function TalkButton({ status, level, onHold, onRelease }: TalkButtonProps) {
-  const listening = status === "listening";
-  const label = listening ? "Listening…" : status === "starting" ? "Starting…" : "Hold to speak";
-  return (
-    <button
-      type="button"
-      onPointerDown={(e) => {
-        if (e.button !== 0) return;
-        // Keeps the hold going if the finger slides off the button.
-        e.currentTarget.setPointerCapture(e.pointerId);
-        onHold();
-      }}
-      onPointerUp={onRelease}
-      onPointerCancel={onRelease}
-      onKeyDown={(e) => {
-        if (e.key !== " " && e.key !== "Enter") return;
-        e.preventDefault();
-        if (!e.repeat) onHold();
-      }}
-      onKeyUp={(e) => {
-        if (e.key === " " || e.key === "Enter") onRelease();
-      }}
-      onBlur={onRelease}
-      // A long press on a phone would otherwise open a menu.
-      onContextMenu={(e) => e.preventDefault()}
-      className="relative flex h-16 shrink-0 touch-none items-center justify-center gap-3 rounded-2xl bg-hand px-6 text-xl font-bold text-foreground select-none focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring md:h-20 md:px-8 md:text-3xl"
-    >
-      <span className="relative flex size-9 items-center justify-center md:size-12">
-        {/* Grows with the real sound level, so you can see the microphone working. */}
-        {listening && (
-          <span
-            data-testid="mic-level"
-            className="absolute inset-0 rounded-full bg-foreground/25"
-            style={{ transform: `scale(${0.8 + level * 0.8})` }}
-          />
-        )}
-        <Mic strokeWidth={2.5} className="relative size-7 md:size-9" />
-      </span>
-      {/* The longest label sets the width, so the button does not jump. */}
-      <span className="grid text-left">
-        <span aria-hidden className="invisible col-start-1 row-start-1">
-          Hold to speak
-        </span>
-        <span className="col-start-1 row-start-1">{label}</span>
-      </span>
-    </button>
   );
 }
 
@@ -377,36 +295,7 @@ function Reply({ reply }: { reply: DoubtReply }) {
         </>
       );
     case "distress":
-      // Fixed words, never written by the model.
-      return (
-        <>
-          <p className={replyText}>
-            Ningal ippol valare budhimuttiyulla oru samayathiloode aanu kadannu pokunnathennu
-            manassilakunnu. Ningal ottaykkalla. Ippol thanne ningalude mentor-odo vishwasamulla oru
-            muthirnna aalodo samsarikkoo.
-          </p>
-          {/* First on a phone, so the numbers never need scrolling to. */}
-          <ul className="grid max-w-5xl grid-cols-2 gap-3 max-md:order-first md:gap-5">
-            <HelpLine number="14416" name="Tele-MANAS, free support" />
-            <HelpLine number="112" name="Emergency" />
-          </ul>
-        </>
-      );
+      return <Distress />;
   }
 }
 
-function HelpLine({ number, name }: { number: string; name: string }) {
-  return (
-    <li>
-      <a
-        href={`tel:${number}`}
-        className="flex h-full flex-col gap-1 rounded-2xl bg-card px-4 py-3 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring md:px-8 md:py-6"
-      >
-        <span className="font-heading text-[clamp(2.5rem,min(6vw,11vh),6.5rem)] leading-none font-bold">
-          {number}
-        </span>
-        <span className="text-base leading-tight md:text-2xl">{name}</span>
-      </a>
-    </li>
-  );
-}

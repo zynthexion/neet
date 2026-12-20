@@ -1,11 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { Distress } from "@/components/distress";
 import { HelperVoice } from "@/components/helper-voice";
 import { Rough } from "@/components/slide-marks";
+import { MIC_MESSAGES, TalkButton, TextBox } from "@/components/talk-or-type";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { usePushToTalk } from "@/components/use-push-to-talk";
 import { useVoice } from "@/components/use-voice";
+import { listen } from "@/lib/hear";
+import type { Skip } from "@/lib/lesson";
 import type { Line } from "@/lib/line";
 import type { Question } from "@/lib/questions";
 import { cn } from "@/lib/utils";
@@ -15,10 +20,10 @@ const bigButton = "h-16 rounded-2xl px-8 text-xl font-semibold md:h-20 md:px-10 
 type Props = {
   question: Question;
   praise: Line;
-  onAnswer: (right: boolean) => void;
+  onAnswer: (right: boolean, how: Skip["how"]) => void;
   continueLabel: string;
   onContinue: () => void;
-  /** Closes the question before it is answered. */
+  /** Closes the question before it is answered. With this, it can also be answered by voice or typing. */
   onBack?: () => void;
 };
 
@@ -32,6 +37,10 @@ export function QuestionPanel({ question, praise, onAnswer, continueLabel, onCon
   const continueRef = useRef<HTMLButtonElement>(null);
   const voice = useVoice();
 
+  const [distress, setDistress] = useState(false);
+  // Stays on screen, so a misheard word is easy to spot.
+  const [heard, setHeard] = useState("");
+
   useEffect(() => headingRef.current?.focus({ preventScroll: true }), []);
 
   // On a small phone the reply pushes this button off the screen.
@@ -39,13 +48,25 @@ export function QuestionPanel({ question, praise, onAnswer, continueLabel, onCon
     if (reply) continueRef.current?.scrollIntoView({ block: "nearest" });
   }, [reply]);
 
-  function choose(option: number) {
+  function choose(option: number, how: Skip["how"] = "tapped", said = "") {
     if (chosen !== null) return;
+    if (how === "spoken") setHeard(said);
     const line = question.explain[option] ?? praise;
     setChosen(option);
     setReply(line);
     voice.play(line, { chime: true });
-    onAnswer(option === question.answer);
+    onAnswer(option === question.answer, how);
+  }
+
+  if (distress) {
+    return (
+      <section aria-label="Help" className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto md:gap-[4vh] md:px-14 md:py-[4vh]">
+        <Distress />
+        <Button variant="secondary" onClick={onBack} className={cn(bigButton, "mt-auto self-start")}>
+          Back to the slide
+        </Button>
+      </section>
+    );
   }
 
   return (
@@ -92,13 +113,17 @@ export function QuestionPanel({ question, praise, onAnswer, continueLabel, onCon
         })}
       </ul>
       {!reply && onBack && (
-        <Button variant="secondary" onClick={onBack} className={cn(bigButton, "mt-auto self-start")}>
-          Back to the slide
-        </Button>
+        <SayAnswer
+          questionId={question.id}
+          onMatch={choose}
+          onDistress={() => setDistress(true)}
+          onBack={onBack}
+        />
       )}
       {reply && (
         <div aria-live="polite" className="mt-auto flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-10">
           <div className="flex flex-col gap-2 md:gap-[1.5vh]">
+            {heard && <p className="text-base break-words text-muted-foreground md:text-xl">We heard: {heard}</p>}
             <HelperVoice status={voice.status} onStop={voice.stop} onPlay={() => voice.play(reply)} />
             <p className="max-w-[52ch] text-[clamp(1.125rem,min(2vw,3.2vh),2.125rem)] leading-snug font-medium text-pretty">
               {reply.display}
@@ -117,6 +142,119 @@ export function QuestionPanel({ question, praise, onAnswer, continueLabel, onCon
         </div>
       )}
     </section>
+  );
+}
+
+type SayProps = {
+  questionId: string;
+  onMatch: (option: number, how: Skip["how"], said: string) => void;
+  onDistress: () => void;
+  onBack: () => void;
+};
+
+const NO_MATCH = "That did not match one of the answers. Tap the one you mean.";
+const GIVE_UP_MS = 6000; // a little longer than the server's own limit
+
+/** Answering by voice or typing. Unclear words never count as an answer. */
+function SayAnswer({ questionId, onMatch, onDistress, onBack }: SayProps) {
+  const [text, setText] = useState("");
+  const [heard, setHeard] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const request = useRef<AbortController>(null);
+  // Leaving, or tapping an answer, drops whatever is still on its way.
+  useEffect(() => () => request.current?.abort(), []);
+
+  const begin = useCallback(() => {
+    request.current?.abort();
+    setHeard("");
+    setMessage("");
+    return (request.current = new AbortController()).signal;
+  }, []);
+
+  const match = useCallback(
+    async (said: string, how: "typed" | "spoken", signal: AbortSignal) => {
+      const response = await fetch("/api/match", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: questionId, said }),
+        signal: AbortSignal.any([signal, AbortSignal.timeout(GIVE_UP_MS)]),
+      });
+      if (!response.ok) throw new Error("Not matched");
+      const reply = (await response.json()) as { option: number | null; distress?: true };
+      if (signal.aborted) return;
+      if (reply.distress) onDistress();
+      else if (reply.option === null) setMessage(NO_MATCH);
+      else onMatch(reply.option, how, said);
+    },
+    [questionId, onMatch, onDistress],
+  );
+
+  const attempt = useCallback(
+    async (run: (signal: AbortSignal) => Promise<void>, problem: string) => {
+      const signal = begin();
+      setBusy(true);
+      try {
+        await run(signal);
+      } catch {
+        if (!signal.aborted) setMessage(problem);
+      } finally {
+        if (!signal.aborted) setBusy(false);
+      }
+    },
+    [begin],
+  );
+
+  const hear = useCallback(
+    (recording: Blob) =>
+      attempt(async (signal) => {
+        const words = await listen(recording, signal);
+        if (signal.aborted) return;
+        setHeard(words);
+        if (words) await match(words, "spoken", signal);
+        else setMessage("No words came through. Hold and speak again.");
+      }, "That didn\u2019t go through. Tap your answer instead."),
+    [attempt, match],
+  );
+  const mic = usePushToTalk(hear);
+
+  const note = MIC_MESSAGES[mic.status] ?? (busy && !heard ? "One moment\u2026" : message);
+  return (
+    <div className="mt-auto flex flex-col gap-3">
+      <div role="status" className="text-base md:text-2xl">
+        {heard && <p className="break-words text-muted-foreground">We heard: {heard}</p>}
+        {note && <p className="font-medium">{note}</p>}
+      </div>
+      <div className="flex flex-wrap gap-3 lg:flex-nowrap lg:gap-5">
+        <TalkButton
+          status={mic.status}
+          level={mic.level}
+          onHold={() => {
+            begin();
+            setBusy(false);
+            void mic.press();
+          }}
+          onRelease={mic.release}
+          className="max-md:gap-2 max-md:px-3 max-md:text-lg"
+        />
+        <TextBox
+          value={text}
+          onChange={setText}
+          onSubmit={() => {
+            const said = text.trim();
+            if (said && !busy) void attempt((signal) => match(said, "typed", signal), NO_MATCH);
+          }}
+          busy={busy}
+          label="Type your answer"
+          placeholder="Type your answer"
+          action="Answer"
+          className="bg-background max-lg:order-last max-lg:basis-full"
+        />
+        <Button variant="secondary" onClick={onBack} className="h-16 flex-1 rounded-2xl px-3 text-lg font-semibold md:h-20 md:px-8 md:text-3xl lg:flex-none">
+          Back<span className="max-md:sr-only"> to the slide</span>
+        </Button>
+      </div>
+    </div>
   );
 }
 
