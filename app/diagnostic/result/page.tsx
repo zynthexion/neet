@@ -1,0 +1,44 @@
+import { GoTo, heading, lead, SampleScreen, Score } from "@/components/sample-screen";
+import sample from "@/content/sample.json";
+
+const { student, diagnostic } = sample;
+const { each, first, later } = diagnostic;
+const all = [...first, ...later];
+const correct = all.reduce((sum, t) => sum + t.correct, 0);
+const list = "flex flex-col gap-4 md:gap-[1.5vh]";
+const listTitle = "text-xl font-semibold md:text-3xl";
+
+/** Why today's roadmap looks the way it does. */
+export default function DiagnosticResultPage() {
+  return (
+    <SampleScreen title="First test result">
+      <div className="grid flex-1 gap-8 lg:grid-cols-2 lg:items-center lg:gap-16">
+        <section className="flex flex-col gap-5 md:gap-8">
+          <h1 className={heading}>Start with the cell.</h1>
+          <p className={lead}>
+            {student.name} got {correct} of {all.length * each} Biology questions right. The topics with the fewest right answers come first.
+          </p>
+          <GoTo href="/">See today&rsquo;s roadmap</GoTo>
+        </section>
+        <div className="flex flex-col gap-7 md:gap-[3vh]">
+          <section className={list}>
+            <h2 className={listTitle}>These come first</h2>
+            <ul className={list}>
+              {first.map((t) => (
+                <Score key={t.topic} name={t.topic} correct={t.correct} questions={each} note={t.plan} />
+              ))}
+            </ul>
+          </section>
+          <section className={list}>
+            <h2 className={listTitle}>A good start, so these come later</h2>
+            <ul className={list}>
+              {later.map((t) => (
+                <Score key={t.topic} name={t.topic} correct={t.correct} questions={each} />
+              ))}
+            </ul>
+          </section>
+        </div>
+      </div>
+    </SampleScreen>
+  );
+}
