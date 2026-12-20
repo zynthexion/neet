@@ -23,5 +23,54 @@
     "needsTime": "Ribosomes, where the cell makes proteins",
     "ask": { "question": "Does a ribosome have a membrane?", "answer": "No. It is made of only RNA and proteins." },
     "next": "Cell cycle and cell division"
+  },
+  "account": { "phone": "90000 00000", "code": "123456", "parentPhone": "90000 00001", "voice": "Manglish", "screen": "English" },
+  "diagnostic": {
+    "each": 10,
+    "question": {
+      "reviewed": false,
+      "text": "Which group of plants has seeds but no fruits?",
+      "options": ["Mosses", "Ferns", "Gymnosperms", "Angiosperms"],
+      "chosen": 2
+    },
+    "first": [
+      { "topic": "Cell: The Unit of Life", "correct": 3, "plan": "Today’s lesson" },
+      { "topic": "Cell cycle and cell division", "correct": 4, "plan": "Tomorrow’s lesson" },
+      { "topic": "Biological classification", "correct": 5, "plan": "Learned last week, revised today" }
+    ],
+    "later": [
+      { "topic": "Plant kingdom", "correct": 7 },
+      { "topic": "Animal kingdom", "correct": 8 },
+      { "topic": "The living world", "correct": 9 }
+    ]
+  },
+  "roadmap": [
+    { "week": "Last week", "state": "done", "topics": [{ "title": "Biological classification", "when": "Done" }] },
+    {
+      "week": "This week", "state": "now",
+      "topics": [
+        { "title": "Cell: The Unit of Life", "when": "Today" },
+        { "title": "Cell cycle and cell division", "when": "Tomorrow" }
+      ]
+    },
+    { "week": "Next week", "state": "next", "topics": [{ "title": "Plant kingdom", "when": "Lesson" }, { "title": "Animal kingdom", "when": "Lesson" }] },
+    { "week": "In two weeks", "state": "next", "topics": [{ "title": "The living world", "when": "Lesson" }, { "title": "Biology practice test", "when": "Test" }] }
+  ],
+  "subjects": [
+    { "name": "Biology", "chapters": ["The living world", "Biological classification", "Plant kingdom", "Animal kingdom", "Cell: The Unit of Life", "Cell cycle and cell division"] },
+    { "name": "Physics", "chapters": ["Units and measurements", "Motion in a straight line", "Motion in a plane", "Laws of motion"] },
+    { "name": "Chemistry", "chapters": ["Some basic concepts of chemistry", "Structure of atom", "Chemical bonding", "Thermodynamics"] }
+  ],
+  "practice": {
+    "sets": [
+      { "title": "10 questions on the cell", "status": "Today, 15 min" },
+      { "title": "10 questions on classification", "status": "Done, 8 of 10 correct" },
+      { "title": "10 questions on motion", "status": "This week, 20 min" }
+    ],
+    "mock": [
+      { "subject": "Biology", "correct": 63, "questions": 90 },
+      { "subject": "Physics", "correct": 24, "questions": 45 },
+      { "subject": "Chemistry", "correct": 27, "questions": 45 }
+    ]
   }
 }
