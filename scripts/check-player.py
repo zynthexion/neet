@@ -733,9 +733,9 @@ def mic(page):
         if (window.__micError) throw new DOMException("", window.__micError);
         if (window.__slowMic) await new Promise(r => setTimeout(r, 600));
         const s = await get(c); window.__mics.push(s); return s; };
-      // The 25-second limit, sped up.
+      // The 25-second limit, sped up when asked.
       const later = window.setTimeout;
-      window.setTimeout = (f, ms, ...a) => later(f, ms === 25000 ? 1500 : ms, ...a);""")
+      window.setTimeout = (f, ms, ...a) => later(f, ms === 25000 && window.__shortLimit ? 1500 : ms, ...a);""")
     held = raise_hand(page)
     for error, text in (("NotAllowedError", "The microphone is blocked"), ("NotFoundError", "No microphone found")):
         page.evaluate("e => { window.__micError = e }", error)
@@ -789,6 +789,7 @@ def mic(page):
     print("  nothing heard, and no connection")
 
     heard(page, "Cell entha?")
+    page.evaluate("window.__shortLimit = true")
     page.mouse.down()
     page.get_by_text("We heard: Cell entha?").wait_for(timeout=5000)  # without letting go
     page.mouse.up()

@@ -7,16 +7,29 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 
-type Setting = { provider: keyof typeof PROVIDERS; voice: string; model: string };
+type Setting = {
+  provider: keyof typeof PROVIDERS;
+  voice: string;
+  model: string;
+  /** Sarvam only. Normal is pace 1, pitch 0, loudness 1. */
+  tone?: { pace: number; pitch: number; loudness: number };
+};
 type Format = "mp3" | "pcm";
 type Audio = ReadableStream<Uint8Array<ArrayBuffer>>;
+
+const ISHITA: Setting = {
+  provider: "sarvam",
+  voice: "ishita_hi_edtech",
+  model: "bulbul:v4-flash",
+  tone: { pace: 1.2, pitch: 0.1, loudness: 1.6 },
+};
 
 /** Who speaks. Change a voice or its provider here. */
 export const VOICES: Record<"narration" | "answer", Setting> = {
   // Sarvam for now. ElevenLabs (voice QddF6FE7j4ZjMcrHQ2BK) is to be tried later.
   // For a free stand-in: { provider: "mac", voice: "Rishi", model: "say" }
-  narration: { provider: "sarvam", voice: "gokul_ta_narration", model: "bulbul:v4-flash" },
-  answer: { provider: "sarvam", voice: "gokul_ta_narration", model: "bulbul:v4-flash" },
+  narration: ISHITA,
+  answer: ISHITA,
 };
 
 /** Samples per second for "pcm", which is raw 16-bit mono. */
@@ -30,14 +43,14 @@ export function synthesize(use: keyof typeof VOICES, text: string, format: Forma
   return PROVIDERS[setting.provider](setting, text, format);
 }
 
-/** Names saved audio. The voice is part of it, so changing the voice never replays the old one. */
+/** Names saved audio. The voice and its tone are part of it, so changing them never replays the old one. */
 export function audioId(use: keyof typeof VOICES, text: string) {
-  const { provider, model, voice } = VOICES[use];
-  return createHash("sha256").update([provider, model, voice, text].join("|")).digest("hex").slice(0, 24);
+  const { provider, model, voice, tone } = VOICES[use];
+  return createHash("sha256").update([provider, model, voice, JSON.stringify(tone), text].join("|")).digest("hex").slice(0, 24);
 }
 
 /** The streaming version starts in under a second. The plain one took over 6. */
-async function sarvam({ voice, model }: Setting, text: string, format: Format): Promise<Audio> {
+async function sarvam({ voice, model, tone }: Setting, text: string, format: Format): Promise<Audio> {
   const response = await fetch("https://api.sarvam.ai/text-to-speech/stream", {
     method: "POST",
     headers: {
@@ -49,6 +62,7 @@ async function sarvam({ voice, model }: Setting, text: string, format: Format): 
       language_code: "ml-IN",
       model,
       speaker: voice,
+      ...tone,
       output_audio_codec: format === "pcm" ? "linear16" : "mp3",
       speech_sample_rate: format === "pcm" ? PCM_RATE : 24000,
     }),

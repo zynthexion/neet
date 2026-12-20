@@ -12,7 +12,7 @@ export type Spoken = { src: string; seconds: number };
 export type Line = Spoken & { display: string };
 
 // Measured with the current answer voice.
-export const secondsToSay = (speech: string) => speech.length * 0.079;
+export const secondsToSay = (speech: string) => speech.length * 0.06;
 
 export const toLine = (set: keyof typeof AUDIO, speech: string): Line => ({
   display: toManglish(speech),

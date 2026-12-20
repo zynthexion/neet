@@ -1,174 +1,174 @@
 {
-  "voice": "gokul_ta_narration",
-  "duration": 204.29,
+  "voice": "ishita_hi_edtech",
+  "duration": 166.686,
   "lines": [
     {
       "slide": 0,
       "line": 0,
       "start": 0,
-      "end": 5.84
+      "end": 4.458
     },
     {
       "slide": 0,
       "line": 1,
-      "start": 6.19,
-      "end": 12.67
+      "start": 4.808,
+      "end": 10.227
     },
     {
       "slide": 0,
       "line": 2,
-      "start": 13.02,
-      "end": 19.58
+      "start": 10.577,
+      "end": 16.134
     },
     {
       "slide": 0,
       "line": 3,
-      "start": 19.93,
-      "end": 23.05
+      "start": 16.484,
+      "end": 18.566
     },
     {
       "slide": 1,
       "line": 0,
-      "start": 23.95,
-      "end": 28.83
+      "start": 19.466,
+      "end": 22.95
     },
     {
       "slide": 1,
       "line": 1,
-      "start": 29.18,
-      "end": 38.62
+      "start": 23.3,
+      "end": 31.032
     },
     {
       "slide": 1,
       "line": 2,
-      "start": 38.97,
-      "end": 49.37
+      "start": 31.382,
+      "end": 39.266
     },
     {
       "slide": 1,
       "line": 3,
-      "start": 49.72,
-      "end": 53
+      "start": 39.616,
+      "end": 42.451
     },
     {
       "slide": 2,
       "line": 0,
-      "start": 53.9,
-      "end": 58.14
+      "start": 43.351,
+      "end": 46.63
     },
     {
       "slide": 2,
       "line": 1,
-      "start": 58.49,
-      "end": 67.21
+      "start": 46.98,
+      "end": 54.215
     },
     {
       "slide": 2,
       "line": 2,
-      "start": 67.56,
-      "end": 74.44
+      "start": 54.565,
+      "end": 59.974
     },
     {
       "slide": 2,
       "line": 3,
-      "start": 74.79,
-      "end": 82.79
+      "start": 60.324,
+      "end": 66.497
     },
     {
       "slide": 3,
       "line": 0,
-      "start": 83.69,
-      "end": 89.93
+      "start": 67.397,
+      "end": 71.62
     },
     {
       "slide": 3,
       "line": 1,
-      "start": 90.28,
-      "end": 98.12
+      "start": 71.97,
+      "end": 77.793
     },
     {
       "slide": 3,
       "line": 2,
-      "start": 98.47,
-      "end": 104.39
+      "start": 78.143,
+      "end": 83.133
     },
     {
       "slide": 3,
       "line": 3,
-      "start": 104.74,
-      "end": 111.14
+      "start": 83.483,
+      "end": 88.774
     },
     {
       "slide": 4,
       "line": 0,
-      "start": 112.04,
-      "end": 119.96
+      "start": 89.674,
+      "end": 96.608
     },
     {
       "slide": 4,
       "line": 1,
-      "start": 120.31,
-      "end": 127.35
+      "start": 96.958,
+      "end": 102.852
     },
     {
       "slide": 4,
       "line": 2,
-      "start": 127.7,
-      "end": 132.82
+      "start": 103.202,
+      "end": 107.08
     },
     {
       "slide": 4,
       "line": 3,
-      "start": 133.17,
-      "end": 141.89
+      "start": 107.43,
+      "end": 115.075
     },
     {
       "slide": 5,
       "line": 0,
-      "start": 142.79,
-      "end": 148.47
+      "start": 115.975,
+      "end": 120.876
     },
     {
       "slide": 5,
       "line": 1,
-      "start": 148.82,
-      "end": 152.9
+      "start": 121.226,
+      "end": 124.335
     },
     {
       "slide": 5,
       "line": 2,
-      "start": 153.25,
-      "end": 161.33
+      "start": 124.685,
+      "end": 130.608
     },
     {
       "slide": 5,
       "line": 3,
-      "start": 161.68,
-      "end": 173.04
+      "start": 130.958,
+      "end": 140.677
     },
     {
       "slide": 6,
       "line": 0,
-      "start": 173.94,
-      "end": 180.66
+      "start": 141.577,
+      "end": 147.101
     },
     {
       "slide": 6,
       "line": 1,
-      "start": 181.01,
-      "end": 186.61
+      "start": 147.451,
+      "end": 151.874
     },
     {
       "slide": 6,
       "line": 2,
-      "start": 186.96,
-      "end": 194.72
+      "start": 152.224,
+      "end": 158.027
     },
     {
       "slide": 6,
       "line": 3,
-      "start": 195.07,
-      "end": 203.39
+      "start": 158.377,
+      "end": 165.786
     }
   ]
 }

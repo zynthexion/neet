@@ -163,7 +163,7 @@ arithmetic.
 ## Voice
 - **Lesson narration:** ElevenLabs, generated in advance and saved in `public/audio/`.
   Never called during the demo.
-  - For now, narration also uses Sarvam (`gokul_ta_narration`). ElevenLabs voice
+  - For now, narration and answers both use Sarvam (`ishita_hi_edtech`). ElevenLabs voice
     `QddF6FE7j4ZjMcrHQ2BK` is to be tried later.
 - **Live Raise Hand answers:** Sarvam Bulbul. Choose the narrator first, then a Sarvam
   speaker that matches the narrator's gender, pace and tone.
