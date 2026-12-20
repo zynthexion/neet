@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "narration": "node scripts/build-narration.mts",
+    "question-audio": "node scripts/build-question-audio.mts",
     "doubts": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-doubts.mts"
   },
   "dependencies": {

@@ -111,15 +111,15 @@ function Marked({ words, roomy, children }: MarkedProps) {
 }
 
 type RoughProps = {
-  target: RefObject<HTMLSpanElement | null>;
+  target: RefObject<HTMLElement | null>;
   type: "underline" | "circle" | "box" | "highlight";
   animate: boolean;
 };
 
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Draws when it mounts and rubs out when it unmounts. It redraws itself on a resize. */
-function Rough({ target, type, animate }: RoughProps) {
+/** Pen on `target`. Draws when it mounts and rubs out when it unmounts. It redraws itself on a resize. */
+export function Rough({ target, type, animate }: RoughProps) {
   const [animated] = useState(animate); // decided once, when the mark appears
   useEffect(() => {
     const words = target.current!;
@@ -159,10 +159,13 @@ function Arrow({ root, from, to, animate }: ArrowProps) {
   // Not a layout effect: when a whole new slide appears, the slide around this one is not
   // ready to measure until after those have run.
   useEffect(() => {
+    // Held here, not read from the refs later: those are emptied as the slide closes, when
+    // one last measurement can still arrive.
     const box = root.current!;
+    const note = from.current!;
     const measure = () => {
       const o = box.getBoundingClientRect();
-      const a = from.current!.getBoundingClientRect();
+      const a = note.getBoundingClientRect();
       const target = [...box.querySelectorAll<HTMLElement>("[data-words]")].find((e) => e.dataset.words === to)!;
       const b = target.getBoundingClientRect();
       const size = parseFloat(getComputedStyle(target).fontSize);
@@ -193,7 +196,7 @@ function Arrow({ root, from, to, animate }: ArrowProps) {
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(box);
-    observer.observe(from.current!);
+    observer.observe(note);
     return () => observer.disconnect();
   }, [root, from, to]);
 

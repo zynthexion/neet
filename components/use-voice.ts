@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Voice } from "@/lib/doubt";
+
+/** `seconds` is an estimate, used until the real length is known. */
+export type Spoken = { src: string; seconds: number };
 
 const GIVE_UP_MS = 10_000;
 const CHIME_LIMIT_MS = 1500; // it lasts half a second
@@ -45,9 +47,9 @@ export function useVoice() {
 
   /** With `chime`, a short sound comes first, while the voice is still loading. */
   const play = useCallback(
-    (voice: Voice, { chime = false } = {}) => {
+    (voice: Spoken, { chime = false } = {}) => {
       release();
-      const audio = new Audio(`/api/speech/${voice.id}`);
+      const audio = new Audio(voice.src);
       audioRef.current = audio;
       estimate.current = voice.seconds;
       setStatus("preparing");

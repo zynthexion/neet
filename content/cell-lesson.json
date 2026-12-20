@@ -233,7 +233,7 @@
       "marks": [
         { "type": "box", "on": "Two membranes:", "line": 1, "word": "membranes" },
         { "type": "underline", "on": "wall, plastids, large vacuole", "line": 2, "word": "cell wall" },
-        { "type": "circle", "on": "No membrane:", "line": 4, "word": "membrane" }
+        { "type": "circle", "on": "ribosome", "line": 4, "word": "ribosome" }
       ],
       "narration": [
         {

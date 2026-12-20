@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { LessonPlayer } from "@/components/lesson-player";
 import { resolveMarks } from "@/lib/marks";
+import { praise, topicQuestions } from "@/lib/questions";
 import lesson from "@/content/cell-lesson.json";
 import timings from "@/content/cell-timings.json";
 
 export const metadata: Metadata = { title: `${lesson.title} | LearnWithAI` };
 
-export default function CellLessonPage() {
+export default async function CellLessonPage({ searchParams }: PageProps<"/lesson/cell">) {
+  const { presenter } = await searchParams;
   // Pick fields by hand: `speech` and `notes` must not reach the browser.
   const slides = lesson.slides.map((slide, i) => ({
     id: slide.id,
@@ -22,6 +24,9 @@ export default function CellLessonPage() {
       title={lesson.title}
       slides={slides}
       timings={timings}
+      questions={topicQuestions}
+      praise={praise}
+      presenter={presenter === "1"}
       audioSrc="/audio/cell/narration.wav"
     />
   );

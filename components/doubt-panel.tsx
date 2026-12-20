@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { Mic, RotateCcw, Square } from "lucide-react";
+import { Mic } from "lucide-react";
+import { HelperVoice } from "@/components/helper-voice";
 import { Smartboard } from "@/components/smartboard";
 import { Button } from "@/components/ui/button";
 import { usePushToTalk, type MicStatus } from "@/components/use-push-to-talk";
 import { useVoice } from "@/components/use-voice";
-import { MAX_DOUBT_LENGTH, type DoubtReply } from "@/lib/doubt";
+import { MAX_DOUBT_LENGTH, type DoubtReply, type Voice } from "@/lib/doubt";
 import { cn } from "@/lib/utils";
 
 // A little longer than the server's own limit, in case the server never replies.
@@ -63,7 +64,7 @@ export function DoubtPanel({ open, slideIndex, exitLabel, onExit }: Props) {
         if (signal.aborted) return;
         setState({ step: "replied", question, spoken, reply });
         setText("");
-        if (reply.kind !== "distress") playVoice(reply.voice, { chime: true });
+        if (reply.kind !== "distress") playVoice(toSpoken(reply.voice), { chime: true });
       } catch {
         if (signal.aborted) return;
         setState({ step: "failed", question, spoken });
@@ -173,26 +174,7 @@ export function DoubtPanel({ open, slideIndex, exitLabel, onExit }: Props) {
               </p>
             )}
             {voice && (
-              <div className="flex min-h-12 flex-wrap items-center gap-x-4 gap-y-2 text-base md:text-xl">
-                {/* A different voice from the lesson, so say who is talking. */}
-                <h2 className="font-heading text-xl font-bold md:text-3xl">Doubt helper</h2>
-                {voiceStatus === "speaking" || voiceStatus === "preparing" ? (
-                  <Button variant="secondary" onClick={stopVoice} className={voiceButton}>
-                    <Square fill="currentColor" />
-                    Stop
-                  </Button>
-                ) : (
-                  <Button
-                    variant="secondary"
-                    onClick={() => playVoice(voice)}
-                    className={voiceButton}
-                  >
-                    <RotateCcw />
-                    {voiceStatus === "failed" ? "Try the voice again" : "Play again"}
-                  </Button>
-                )}
-                {voiceStatus === "failed" && <p>The voice didn&rsquo;t load.</p>}
-              </div>
+              <HelperVoice status={voiceStatus} onStop={stopVoice} onPlay={() => playVoice(toSpoken(voice))} />
             )}
             {state.step === "replied" && <Reply reply={state.reply} />}
           </div>
@@ -271,7 +253,9 @@ const MIC_MESSAGES: Partial<Record<MicStatus, string>> = {
 };
 
 const statusText = "text-[clamp(1.25rem,2.1vw,2.25rem)] font-medium";
-const voiceButton = "h-12 rounded-xl px-5 text-lg font-semibold md:text-xl";
+
+const toSpoken = ({ id, seconds }: Voice) => ({ src: `/api/speech/${id}`, seconds });
+
 type TalkButtonProps = {
   status: MicStatus;
   level: number;

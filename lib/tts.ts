@@ -1,6 +1,7 @@
 // Server only: all text-to-speech. The narration script also imports this file, so it
 // uses no "@/" paths.
 import { execFile } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -27,6 +28,12 @@ const PROVIDERS = { mac, sarvam };
 export function synthesize(use: keyof typeof VOICES, text: string, format: Format): Promise<Audio> {
   const setting = VOICES[use];
   return PROVIDERS[setting.provider](setting, text, format);
+}
+
+/** Names saved audio. The voice is part of it, so changing the voice never replays the old one. */
+export function audioId(use: keyof typeof VOICES, text: string) {
+  const { provider, model, voice } = VOICES[use];
+  return createHash("sha256").update([provider, model, voice, text].join("|")).digest("hex").slice(0, 24);
 }
 
 /** The streaming version starts in under a second. The plain one took over 6. */

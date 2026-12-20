@@ -2,7 +2,7 @@
 
 Needs the production server:  npm run build && npm start
 Run one part:   .venv/bin/python scripts/check-player.py resume
-Parts: resume, refresh, timeline, marks, visuals, doubt, voice, mic, home, api.
+Parts: resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api.
 They use stand-in doubt replies and no credit.
 `live` (typed) and `livemic` (spoken) are separate: each sends one real doubt to Sarvam. They are independent, so run them together.
 `visuals` also takes screen names, for example: visuals phone laptop
@@ -103,8 +103,9 @@ def phase(page, name):
     page.locator(f"main[data-phase={name}]").wait_for(timeout=5000)
 
 
-def open_lesson(page):
-    page.goto(URL)
+def open_lesson(page, presenter=True):
+    """Most checks jump around, so they use the presenter link."""
+    page.goto(f"{URL}?presenter=1" if presenter else URL)
     phase(page, "paused")
 
 
@@ -123,7 +124,7 @@ def resume(page):
     button(page, "Play lesson").click()
     phase(page, "playing")
     slide_change = next(l["start"] for l in LINES if l["slide"] == 3 and l["line"] == 0)
-    for label, t in [("mid-slide", 21.3), ("before slide change", slide_change - 0.7), ("late", 140.2)]:
+    for label, t in [("mid-slide", 21.3), ("before slide change", slide_change - 2), ("late", 140.2)]:
         play_from(page, t)
         button(page, "Raise Hand").click()
         phase(page, "hand")
@@ -143,7 +144,7 @@ def refresh(page):
     button(page, "Play lesson").click()
     phase(page, "playing")
     for label, raise_hand in [("refresh, hand raised", True), ("refresh, still playing", False)]:
-        play_from(page, 83.4)
+        play_from(page, 85.4)
         if raise_hand:
             button(page, "Raise Hand").click()
             phase(page, "hand")
@@ -152,7 +153,7 @@ def refresh(page):
         phase(page, "paused")
         if not raise_hand:
             held = now(page)
-            assert 83.4 <= held < 85.5, f"{label}: came back at {held}"
+            assert 85.4 <= held < 87.5, f"{label}: came back at {held}"
         assert shown(page) == expected(held), f"{label}: wrong slide or subtitle"
         button(page, "Resume from 1:2").click()
         check_restart(page, held, label)
@@ -177,12 +178,6 @@ def timeline(page):
     page.evaluate("() => { const a = document.querySelector('audio'); a.play().catch(() => {}); a.pause() }")
     page.wait_for_timeout(200)
     button(page, "Resume from").click()
-    seek(page, TIMINGS["duration"] - 0.6)
-    phase(page, "finished")
-    button(page, "Watch again").click()
-    phase(page, "playing")
-    assert now(page) < 1, "Watch again did not start from 0"
-    print("  finish and watch again work")
     # A failed download gives a message, and Try again recovers.
     page.route("**/narration.wav", lambda r: r.abort())
     page.evaluate("document.querySelector('audio').load()")
@@ -191,6 +186,174 @@ def timeline(page):
     button(page, "Try again").click()
     phase(page, "paused")
     print("  audio error and Try again work")
+
+
+def stop_of(i):
+    """Where the narration stops and waits: in the silence after slide i."""
+    nexts = [l["start"] for l in LINES if l["slide"] == i + 1]
+    return (nexts[0] if nexts else TIMINGS["duration"]) - 0.35
+
+
+def shown_slide(page):
+    return int(page.locator("main").get_attribute("data-slide"))
+
+
+def hear_out(page, i):
+    """Play the end of slide i, then wait for it to stop by itself."""
+    seek(page, stop_of(i) - 0.6)
+    phase(page, "paused")
+    assert shown_slide(page) == i and abs(now(page) - stop_of(i)) < 0.05, f"Slide {i + 1} did not stop at its end"
+
+
+def next_button(page):
+    return page.get_by_role("button", name=re.compile("^(Next|Question|Next question)$"))
+
+
+def lock(page):
+    """A student cannot get past a slide that has not been heard. Rewinding is free."""
+    count = len(LESSON["slides"])
+    open_lesson(page, presenter=False)
+    assert page.get_by_text("Presenter").count() == 0
+    assert page.get_by_role("button", name=re.compile("locked")).count() == count - 1
+    button(page, "Play lesson").click()
+    phase(page, "playing")
+    page.wait_for_timeout(500)
+    assert next_button(page).is_disabled(), "Next is open before the slide has been heard"
+    # Headphone keys or the browser could still move the audio. It must not get past the end.
+    seek(page, stop_of(3))
+    phase(page, "paused")
+    assert shown_slide(page) == 0 and abs(now(page) - stop_of(0)) < 0.05, "The audio got past a locked slide"
+    page.keyboard.press("Tab")
+    assert next_button(page).is_enabled()
+    next_button(page).click()
+    phase(page, "playing")
+    assert shown_slide(page) == 1 and next_button(page).is_disabled()
+    print("  Next opens only after the slide is heard")
+
+    hear_out(page, 1)
+    button(page, "Go to slide 1:").click()
+    button(page, "Resume from|Play").click()
+    phase(page, "playing")
+    assert shown_slide(page) == 0 and next_button(page).is_enabled(), "Rewinding closed a slide"
+    page.reload()
+    phase(page, "paused")
+    assert page.get_by_role("button", name=re.compile("locked")).count() == count - 3, "A refresh changed what is open"
+    print("  rewinding and refreshing keep slides open")
+
+    button(page, "Go to slide 3:").click()
+    button(page, "Resume from").click()
+    phase(page, "playing")
+    hear_out(page, 2)
+    page.reload()
+    phase(page, "paused")
+    assert abs(now(page) - stop_of(2)) < 0.05 and next_button(page).is_enabled()
+    button(page, "Raise Hand").click()
+    phase(page, "hand")
+    button(page, "Resume lesson").click()
+    phase(page, "paused")
+    assert abs(now(page) - stop_of(2)) < 0.05, "Raise Hand at the end of a slide lost the place"
+    button(page, "Play again").click()
+    phase(page, "playing")
+    assert shown_slide(page) == 2
+    print("  right after a refresh or Raise Hand at the end of a slide")
+
+    saved = page.evaluate("localStorage.getItem('progress:cell')")
+    open_lesson(page)
+    page.get_by_text("Presenter").wait_for()
+    assert page.get_by_role("button", name=re.compile("locked")).count() == 0
+    button(page, "Go to slide 7:").click()
+    button(page, "Resume from").click()
+    phase(page, "playing")
+    hear_out(page, 6)
+    assert page.evaluate("localStorage.getItem('progress:cell')") == saved, "The presenter link saved progress"
+    print("  the presenter link opens everything and saves nothing")
+
+
+BANK = json.loads((ROOT / "content/cell-questions.json").read_text())["topic"]
+
+
+def answer(page, right):
+    """Answers the question on screen. Returns its ID."""
+    qid = page.get_by_test_id("question").get_attribute("data-question")
+    q = next(q for q in BANK if q["id"] == qid)
+    pick = q["answer"] if right else (q["answer"] + 1) % len(q["options"])
+    page.get_by_role("button", name=q["options"][pick], exact=True).click()
+    page.get_by_role("heading", name="Doubt helper").wait_for()
+    return q
+
+
+def check(page):
+    """The question at the end of the topic, for every way it can go."""
+    everything = {"heard": list(range(len(LESSON["slides"]))), "known": []}
+
+    def to_question(progress=everything):
+        page.goto(BASE)
+        page.evaluate("p => { localStorage.clear(); localStorage.setItem('progress:cell', JSON.stringify(p)) }", progress)
+        open_lesson(page, presenter=False)
+        button(page, "Go to slide 7:").click()
+        next_button(page).click()
+        phase(page, "check")
+
+    saved = lambda: page.evaluate("JSON.parse(localStorage.getItem('progress:cell')).check")
+    to_question()
+    answer(page, right=True)
+    page.wait_for_function("window.__sounds.some(([n, k]) => n === 'voice' && k === 'playing')")
+    assert page.evaluate("window.__voices.at(-1).src").endswith(".mp3"), "The saved voice was not used"
+    button(page, "Finish").click()
+    page.get_by_role("heading", name="Topic done").wait_for()
+    assert talking(page)[0] == 0 and saved()["result"] == "done"
+    print("  right first time")
+
+    to_question()
+    first = answer(page, right=False)
+    button(page, "Watch that part again").click()
+    phase(page, "playing")
+    covers = next(i for i, s in enumerate(LESSON["slides"]) if s["id"] == first["slide"])
+    assert shown_slide(page) == covers and next_button(page).is_disabled(), "The wrong slide, or it can be skipped"
+    page.reload()
+    phase(page, "paused")
+    button(page, "Resume from|Play").click()
+    phase(page, "playing")
+    hear_out(page, covers)
+    button(page, "Next question").click()
+    second = answer(page, right=True)
+    assert second["id"] != first["id"], "The same question came twice"
+    button(page, "Finish").click()
+    page.get_by_role("heading", name="Topic done").wait_for()
+    assert saved()["result"] == "done"
+    print("  wrong, that slide again (with a refresh), then right")
+
+    to_question()
+    first = answer(page, right=False)
+    button(page, "Watch that part again").click()
+    phase(page, "playing")
+    hear_out(page, covers)
+    button(page, "Next question").click()
+    second = answer(page, right=False)
+    button(page, "Move on").click()
+    page.get_by_role("heading", name="Worth another look").wait_for()
+    assert saved()["result"] == "revise"
+    button(page, "Watch again").click()
+    phase(page, "playing")
+    assert shown_slide(page) == 0 and page.get_by_role("button", name=re.compile("locked")).count() == 0
+    button(page, "Go to slide 7:").click()
+    next_button(page).click()
+    third = answer(page, right=True)
+    assert len({first["id"], second["id"], third["id"]}) == 3, "A question was repeated too soon"
+    assert saved()["result"] == "done"
+    print("  wrong twice: marked Revise, never locked out, and it can be cleared later")
+
+    for name, (width, height) in SCREENS.items():
+        page.set_viewport_size({"width": width, "height": height})
+        to_question()
+        answer(page, right=False)
+        page.wait_for_timeout(900)
+        page.screenshot(path=SHOTS / f"{name}-question.png")
+        box = button(page, "Watch that part again").bounding_box()
+        assert box["y"] + box["height"] <= height, f"{name}: the way on is off the screen"
+        over = page.get_by_test_id("question").evaluate("e => [e.scrollWidth - e.clientWidth, e.scrollHeight - e.clientHeight]")
+        assert over[0] <= 1 and (width < 1000 or over[1] <= 1), f"{name}: the question is cut off {over}"
+    print("  fits every screen")
 
 
 def visuals(page):
@@ -206,6 +369,8 @@ def visuals(page):
         button(page, "Play lesson|Resume from").click()
         for i in range(len(LESSON["slides"])):
             page.get_by_role("button", name=f"Go to slide {i + 1}:").click()
+            if i and page.locator("main[data-phase=paused]").count():  # the last slide had ended
+                button(page, "Resume from|Play").click()
             page.wait_for_timeout(120)
             over = page.evaluate("""() => {
               const box = document.querySelector('main section > div');
@@ -729,7 +894,7 @@ def livemic(page):
     assert talking(page) == [0, 1]
 
 
-PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, visuals, doubt, voice, mic, home, api, live, livemic)}
+PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic)}
 
 if __name__ == "__main__":
     part = sys.argv[1]

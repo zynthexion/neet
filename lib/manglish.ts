@@ -35,7 +35,7 @@ export function fixEndings(text: string) {
 export function toManglish(text: string) {
   const s = fixEndings(text)
     // Endings joined to an English word are said with an "i": "cell-il", "cell-inte", "cell-inu".
-    .replace(/([A-Za-z0-9])-?(?=(ൽ|ലും|ലെ|ന്റെ|നും|നെ|ന്)(?![\u0d00-\u0d7f]))/g, "$1-i");
+    .replace(/([A-Za-z0-9])-?(?=(ൽ|ലും|ലെ|ലാണ്|ന്റെ|നും|നെ|നാണ്|ന്)(?![\u0d00-\u0d7f]))/g, "$1-i");
 
   let out = "";
   for (let i = 0; i < s.length; ) {

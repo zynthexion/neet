@@ -2,22 +2,30 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Hand, Pause, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight, Hand, Pause, Play, RotateCcw } from "lucide-react";
 import { DoubtPanel } from "@/components/doubt-panel";
+import { QuestionPanel, TopicResult } from "@/components/question-panel";
 import { MarkedPoints } from "@/components/slide-marks";
 import { Button } from "@/components/ui/button";
 import {
   formatTime,
+  isOpen,
+  loadProgress,
   loadResumePoint,
+  NO_PROGRESS,
   positionAt,
+  saveProgress,
   saveResumePoint,
   slideRanges,
+  stopTime,
   type PlayerSlide,
+  type Progress,
   type Timings,
 } from "@/lib/lesson";
+import type { Line, Question } from "@/lib/questions";
 import { cn } from "@/lib/utils";
 
-type Phase = "loading" | "paused" | "playing" | "hand" | "finished" | "error";
+type Phase = "loading" | "paused" | "playing" | "hand" | "check" | "done" | "error";
 
 type Props = {
   lessonId: string;
@@ -25,17 +33,34 @@ type Props = {
   slides: PlayerSlide[];
   timings: Timings;
   audioSrc: string;
+  questions: Question[];
+  praise: Line[];
+  /** Opens every slide and saves no progress. */
+  presenter: boolean;
 };
 
-export function LessonPlayer({ lessonId, title, slides, timings, audioSrc }: Props) {
+export function LessonPlayer({
+  lessonId,
+  title,
+  slides,
+  timings,
+  audioSrc,
+  questions,
+  praise,
+  presenter,
+}: Props) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const raiseRef = useRef<HTMLButtonElement>(null);
   const heldAt = useRef(0);
+  // The slide being played. Playback may not run past its end.
+  const playing = useRef({ slide: 0, at: 0 });
 
   const [phase, setPhase] = useState<Phase>("loading");
   // Seconds into the narration. The slide and subtitle both come from this.
   const [time, setTime] = useState(0);
   const [handCount, setHandCount] = useState(0);
+  const [progress, setProgress] = useState<Progress>(NO_PROGRESS);
+  const [question, setQuestion] = useState<Question | null>(null);
 
   const ranges = useMemo(() => slideRanges(timings), [timings]);
   const { slide: slideIndex, line } = positionAt(timings, time);
@@ -54,6 +79,7 @@ export function LessonPlayer({ lessonId, title, slides, timings, audioSrc }: Pro
       const saved = loadResumePoint(lessonId, timings);
       audio.currentTime = saved;
       setTime(saved);
+      if (!presenter) setProgress(loadProgress(lessonId));
       setPhase("paused");
     };
     const failed = () => setPhase("error");
@@ -68,34 +94,54 @@ export function LessonPlayer({ lessonId, title, slides, timings, audioSrc }: Pro
       audio.removeEventListener("loadedmetadata", ready);
       audio.removeEventListener("error", failed);
     };
-  }, [lessonId, timings]);
+  }, [lessonId, timings, presenter]);
 
-  // While playing, follow the audio clock and save at each slide change.
+  // Nothing is saved before it has been loaded, or in presenter mode.
+  useEffect(() => {
+    if (!presenter && progress !== NO_PROGRESS) saveProgress(lessonId, progress);
+  }, [lessonId, presenter, progress]);
+
+  // While playing, follow the audio clock, and stop at the end of the slide.
   useEffect(() => {
     if (phase !== "playing") return;
     const audio = audioRef.current!;
     let frame = 0;
-    let lastSlide = -1;
-    const tick = () => {
+    playing.current = { slide: positionAt(timings, audio.currentTime).slide, at: audio.currentTime };
+    save(audio.currentTime);
+    const follow = () => {
       const now = audio.currentTime;
-      setTime(now);
-      const current = positionAt(timings, now).slide;
-      if (current !== lastSlide) {
-        lastSlide = current;
-        save(now);
-      }
+      const current = playing.current;
+      // The presenter may move the audio anywhere.
+      if (presenter && Math.abs(now - current.at) > 1) current.slide = positionAt(timings, now).slide;
+      current.at = now;
+      const stop = stopTime(ranges[current.slide]);
+      if (now < stop) return setTime(now);
+
+      audio.pause();
+      audio.currentTime = stop;
+      current.at = stop;
+      setTime(stop);
+      setProgress((p) =>
+        p.heard.includes(current.slide) ? p : { ...p, heard: [...p.heard, current.slide] },
+      );
+    };
+    const tick = () => {
+      follow();
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
+    // Frames stop in a background tab. The audio and this event do not.
+    audio.addEventListener("timeupdate", follow);
     const leaving = () => save(audio.currentTime);
     window.addEventListener("pagehide", leaving);
     return () => {
       cancelAnimationFrame(frame);
+      audio.removeEventListener("timeupdate", follow);
       window.removeEventListener("pagehide", leaving);
-      // Also covers leaving through an in-app link. At the end there is nothing to keep.
-      save(audio.ended ? 0 : audio.currentTime);
+      // Also covers leaving through an in-app link.
+      save(audio.currentTime);
     };
-  }, [phase, save, timings]);
+  }, [phase, save, timings, ranges, presenter]);
 
   // Keep keyboard focus on the control that matters after the layout changes.
   const wasRaised = useRef(false);
@@ -124,19 +170,55 @@ export function LessonPlayer({ lessonId, title, slides, timings, audioSrc }: Pro
 
   function resumeLesson() {
     audioRef.current!.currentTime = heldAt.current;
-    play();
+    if (slideEnded) setPhase("paused");
+    else play();
   }
 
   function jumpTo(seconds: number) {
     audioRef.current!.currentTime = seconds;
+    playing.current = { slide: positionAt(timings, seconds).slide, at: seconds };
     setTime(seconds);
     save(seconds);
-    if (phase === "finished") setPhase("paused");
   }
 
-  function watchAgain() {
-    jumpTo(0);
+  function playSlide(index: number) {
+    jumpTo(ranges[index].start);
     play();
+  }
+
+  function askQuestion() {
+    const { asked, result } = progress.check;
+    // One not asked yet, or else the one asked longest ago.
+    const next = questions.find((q) => !asked.includes(q.id)) ?? questions.find((q) => q.id === asked[0])!;
+    audioRef.current!.pause();
+    setQuestion(next);
+    // Asking again after a result starts a new attempt.
+    setProgress((p) => ({ ...p, check: { ...p.check, replay: null, wrong: result ? 0 : p.check.wrong } }));
+    setPhase("check");
+  }
+
+  function recordAnswer({ id, slide: covers }: Question, right: boolean) {
+    setProgress((p) => {
+      const wrong = p.check.wrong + (right ? 0 : 1);
+      const again = !right && wrong < 2;
+      return {
+        ...p,
+        check: {
+          asked: [...p.check.asked.filter((a) => a !== id), id],
+          wrong,
+          replay: again ? covers : null,
+          result: again ? null : right ? "done" : "revise",
+        },
+      };
+    });
+  }
+
+  function afterAnswer() {
+    const { replay } = progress.check;
+    setQuestion(null);
+    if (replay !== null) return playSlide(replay);
+    jumpTo(0); // next time, the lesson starts from the beginning
+    setPhase("done");
   }
 
   function retry() {
@@ -144,15 +226,32 @@ export function LessonPlayer({ lessonId, title, slides, timings, audioSrc }: Pro
     audioRef.current!.load();
   }
 
+  const slideEnded = time >= stopTime(ranges[slideIndex]) - 0.01;
   const playLabel =
     phase === "playing"
       ? "Pause"
-      : phase === "finished"
-        ? "Watch again"
+      : slideEnded
+        ? "Play again"
         : time > 0
           ? `Resume from ${formatTime(time)}`
           : "Play lesson";
   const controlsOff = phase === "loading" || phase === "error";
+  const canOpen = (index: number) => presenter || isOpen(progress, index);
+
+  // After a wrong answer, the slide that covers it is heard before the next question.
+  const replaying = progress.check.replay === slideIndex;
+  const isLast = slideIndex === slides.length - 1;
+  const nextLabel = replaying ? "Next question" : isLast ? "Question" : "Next";
+  const nextReady = replaying
+    ? slideEnded
+    : isLast
+      ? presenter || progress.heard.includes(slideIndex)
+      : canOpen(slideIndex + 1);
+
+  function goNext() {
+    if (replaying || isLast) askQuestion();
+    else playSlide(slideIndex + 1);
+  }
 
   return (
     <main
@@ -167,7 +266,6 @@ export function LessonPlayer({ lessonId, title, slides, timings, audioSrc }: Pro
         onPlay={() => setPhase("playing")}
         // Headphone buttons can pause too, so follow the audio itself.
         onPause={() => setPhase((p) => (p === "playing" ? "paused" : p))}
-        onEnded={() => setPhase("finished")}
       />
 
       <header className="flex items-center gap-3 text-base md:text-2xl">
@@ -179,13 +277,37 @@ export function LessonPlayer({ lessonId, title, slides, timings, audioSrc }: Pro
           <ArrowLeft className="size-6 md:size-8" />
         </Link>
         <h1 className="truncate font-semibold">{title}</h1>
-        {timings.voice === "placeholder" && (
+        {(presenter || timings.voice === "placeholder") && (
           <span className="ml-auto shrink-0 text-sm text-muted-foreground md:text-xl">
-            Placeholder voice
+            {presenter ? "Presenter" : "Placeholder voice"}
           </span>
         )}
       </header>
 
+      {phase === "check" && question ? (
+        <QuestionPanel
+          key={question.id}
+          question={question}
+          // A different one each time, without being random.
+          praise={praise[progress.check.asked.length % praise.length]}
+          onAnswer={(right) => recordAnswer(question, right)}
+          continueLabel={
+            progress.check.replay !== null
+              ? "Watch that part again"
+              : progress.check.result === "revise"
+                ? "Move on"
+                : "Finish"
+          }
+          onContinue={afterAnswer}
+        />
+      ) : phase === "done" ? (
+        <TopicResult
+          topic={title}
+          revise={progress.check.result === "revise"}
+          onWatchAgain={() => playSlide(0)}
+        />
+      ) : (
+        <>
       {/* The slide. It shrinks to a strip while the hand is raised. */}
       <section
         aria-label={`Slide ${slideIndex + 1} of ${slides.length}`}
@@ -264,24 +386,33 @@ export function LessonPlayer({ lessonId, title, slides, timings, audioSrc }: Pro
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-3 md:flex-nowrap md:gap-x-8">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-3 md:flex-nowrap md:gap-x-8">
             <div className="flex w-full items-center gap-3 md:order-2 md:gap-5">
               <nav aria-label="Slides" className="flex flex-1 gap-1.5">
                 {slides.map((s, i) => {
                   const { start, end } = ranges[i];
                   const filled = Math.min(1, Math.max(0, (time - start) / (end - start)));
+                  const open = canOpen(i);
                   return (
                     <button
                       key={s.id}
                       type="button"
-                      disabled={controlsOff}
+                      disabled={controlsOff || !open}
                       onClick={() => jumpTo(start)}
-                      aria-label={`Go to slide ${i + 1}: ${s.title}`}
+                      aria-label={open ? `Go to slide ${i + 1}: ${s.title}` : `Slide ${i + 1}, locked`}
                       aria-current={i === slideIndex ? "step" : undefined}
                       style={{ flexGrow: end - start }}
-                      className="group basis-0 cursor-pointer rounded py-4 focus-visible:outline-3 focus-visible:outline-ring"
+                      className="group basis-0 cursor-pointer rounded py-4 focus-visible:outline-3 focus-visible:outline-ring disabled:cursor-not-allowed"
                     >
-                      <span className="block h-2 overflow-hidden rounded-full bg-[#C4BFD6] transition-[height] group-hover:h-3 md:h-3 md:group-hover:h-4">
+                      <span
+                        className={cn(
+                          "block h-2 overflow-hidden rounded-full transition-[height] md:h-3",
+                          // A locked slide is only an outline.
+                          open
+                            ? "bg-[#C4BFD6] group-hover:h-3 md:group-hover:h-4"
+                            : "border-2 border-[#C4BFD6]",
+                        )}
+                      >
                         <span
                           className="block h-full origin-left bg-primary"
                           style={{ transform: `scaleX(${filled})` }}
@@ -302,26 +433,43 @@ export function LessonPlayer({ lessonId, title, slides, timings, audioSrc }: Pro
               onClick={
                 phase === "playing"
                   ? () => audioRef.current!.pause()
-                  : phase === "finished"
-                    ? watchAgain
+                  : slideEnded
+                    ? () => playSlide(slideIndex)
                     : play
               }
               className="h-16 rounded-2xl px-3 text-lg font-semibold md:order-1 md:h-20 md:px-5 md:text-2xl [&_svg:not([class*='size-'])]:size-7"
             >
-              {phase === "playing" ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
+              {phase === "playing" ? (
+                <Pause fill="currentColor" />
+              ) : slideEnded ? (
+                <RotateCcw />
+              ) : (
+                <Play fill="currentColor" />
+              )}
               {playLabel}
+            </Button>
+
+            <Button
+              disabled={controlsOff || !nextReady}
+              onClick={goNext}
+              className="ml-auto h-16 rounded-2xl px-5 text-lg font-semibold md:order-3 md:ml-0 md:h-20 md:px-7 md:text-2xl [&_svg:not([class*='size-'])]:size-6"
+            >
+              {nextLabel}
+              <ArrowRight className="max-md:hidden" />
             </Button>
 
             <Button
               ref={raiseRef}
               disabled={controlsOff}
               onClick={raiseHand}
-              className="h-16 flex-1 rounded-2xl bg-hand px-6 text-xl font-bold text-foreground hover:bg-hand/85 md:order-3 md:h-20 md:flex-none md:px-10 md:text-3xl [&_svg:not([class*='size-'])]:size-7 md:[&_svg:not([class*='size-'])]:size-9"
+              className="h-16 flex-1 rounded-2xl bg-hand px-6 text-xl font-bold text-foreground hover:bg-hand/85 md:order-4 md:h-20 md:flex-none md:px-10 md:text-3xl [&_svg:not([class*='size-'])]:size-7 md:[&_svg:not([class*='size-'])]:size-9"
             >
               <Hand strokeWidth={2.5} />
               Raise Hand
             </Button>
           </div>
+        </>
+      )}
         </>
       )}
     </main>

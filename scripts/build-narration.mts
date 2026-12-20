@@ -3,9 +3,8 @@
 //
 // The voice is set in lib/tts.ts. Each line is saved in .cache/narration, so only new or
 // changed lines use credit.
-import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { PCM_RATE, synthesize, VOICES } from "../lib/tts.ts";
+import { audioId, PCM_RATE, synthesize, VOICES } from "../lib/tts.ts";
 import { toWav } from "./wav.mts";
 
 const LINE_GAP = 0.35; // seconds
@@ -15,7 +14,7 @@ type Line = { speech: string; subtitle: string };
 type Lesson = { slides: { narration: Line[] }[] };
 
 // The Mac voice cannot read Malayalam, so it reads the English subtitles.
-const { provider, model, voice } = VOICES.narration;
+const { provider, voice } = VOICES.narration;
 const standIn = provider === "mac";
 const CACHE = ".cache/narration";
 const AT_ONCE = 4;
@@ -23,8 +22,7 @@ if (provider === "sarvam") process.loadEnvFile(".env.local");
 
 async function makeClip(line: Line): Promise<Buffer> {
   const text = standIn ? line.subtitle : line.speech;
-  const key = [provider, model, voice, text].join("|");
-  const file = `${CACHE}/${createHash("sha256").update(key).digest("hex").slice(0, 24)}.pcm`;
+  const file = `${CACHE}/${audioId("narration", text)}.pcm`;
   if (existsSync(file)) return readFileSync(file);
   const clip = Buffer.from(await new Response(await synthesize("narration", text, "pcm")).arrayBuffer());
   if (!clip.length || clip.length % 2) throw new Error(`Bad audio for: ${text}`);

@@ -1,9 +1,8 @@
 // Server only: the spoken version of an answer. Paid audio is saved and reused.
-import { createHash } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Voice } from "@/lib/doubt";
-import { synthesize, VOICES } from "@/lib/tts";
+import { audioId, synthesize } from "@/lib/tts";
 
 // Measured with the current answer voice. Used until the real length is known.
 const SECONDS_PER_CHARACTER = 0.079;
@@ -18,10 +17,7 @@ const texts = (store.speechTexts ??= new Map());
 
 /** Makes `speech` available at /api/speech/[id]. Nothing is paid for until it is played. */
 export function offerVoice(speech: string): Voice {
-  // The voice is part of the ID, so changing it never replays the old one.
-  const { provider, model, voice } = VOICES.answer;
-  const key = [provider, model, voice, speech].join("|");
-  const id = createHash("sha256").update(key).digest("hex").slice(0, 24);
+  const id = audioId("answer", speech);
   texts.set(id, speech);
   return { id, seconds: speech.length * SECONDS_PER_CHARACTER };
 }

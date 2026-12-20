@@ -42,6 +42,7 @@ console.log("Distress phrases: ok");
 
 const spellings: [string, string][] = [
   ["Ribosome-ന് membrane ഇല്ല", "Ribosome-inu membrane illa"],
+  ["ഇല്ലാത്തത് ribosome-നാണ്, nucleus-ലാണ്", "Illaathathu ribosome-inaanu, nucleus-ilaanu"],
   ["Membrane-ിൽ 70S ribosomes ഉണ്ട്.", "Membrane-il 70S ribosomes undu."],
   ["Cell-ന്റെ ഉള്ളിൽ അവിടെ ഒരു വലിയ vacuole ആണ്", "Cell-inte ullil avide oru valiya vacuole aanu"],
   ["Lesson-ലെ lipids-നും chloroplasts-ലും പഠനം", "Lesson-ile lipids-inum chloroplasts-ilum padanam"],
