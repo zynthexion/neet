@@ -874,6 +874,7 @@ def live(page):
 
 
 SPOKEN = ROOT / "test-results/spoken-doubt.wav"
+SPOKEN_PHYSICS = ROOT / "test-results/spoken-physics.wav"
 
 
 def livemic(page):
@@ -897,6 +898,52 @@ def livemic(page):
     button(page, "Resume lesson").click()
     check_restart(page, held, "after a live spoken doubt")
     assert talking(page) == [0, 1]
+
+
+CAR = "{} km/h-il pokunna oru car brake cheythu {} s kondu nilkkunnu. Acceleration-um distance-um ethra?"
+
+
+def worked_out(page, *texts):
+    """A numerical worked out just now: the whole board, and no "Saved answer" label."""
+    board = page.get_by_role("region", name="Smartboard")
+    board.get_by_text("Checked by calculator").wait_for(timeout=30_000)  # written last, as the voice ends
+    for text in texts:
+        assert board.get_by_text(text, exact=True).is_visible(), f"{text} is not on the board"
+    assert page.get_by_text("Saved answer").count() == 0, "A live answer is labelled saved"
+    assert page.get_by_text("From our Physics notes").count() == 1
+
+
+def livephysics(page):
+    """Real numericals with the numbers changed, on every screen. Uses a little credit."""
+    page.emulate_media(reduced_motion="reduce")
+    for name, (width, height) in SCREENS.items():
+        page.set_viewport_size({"width": width, "height": height})
+        page.goto(f"{BASE}/doubt")
+        ask(page, CAR.format("67.5", "3.7"))
+        worked_out(page, "u = 67.5 km/h", "a = (0 - 18.75) ÷ 3.7 ≈ -5.07 m/s²", "Acceleration ≈ -5.07 m/s², distance ≈ 34.69 m")
+        wait_for_voice(page)
+        button(page, "^Stop$").click()
+        page.screenshot(path=SHOTS / f"{name}-live-physics.png")
+        over = page.get_by_test_id("doubt-scroll").evaluate("e => [e.scrollWidth - e.clientWidth, e.scrollHeight - e.clientHeight]")
+        assert over[0] <= 1 and (width < 1000 or over[1] <= 1), f"{name}: cut off by {over}"
+    ask(page, CAR.format("72", "5").replace("5 s kondu ", ""))
+    page.get_by_text("so a subject teacher should answer").wait_for()
+    print("  changed numbers fit every screen; missing time goes to the teacher")
+
+
+def livephysicsmic(page):
+    """A numerical asked aloud, with the numbers changed to 90 and 6."""
+    page.context.grant_permissions(["microphone"])
+    page.goto(f"{BASE}/doubt")
+    with wave.open(str(SPOKEN_PHYSICS)) as w:
+        length = w.getnframes() / w.getframerate()
+    hold(page, int(length * 1000) + 500)
+    let_go = time.monotonic()
+    page.get_by_text("We heard:").wait_for()
+    print(f"  {page.get_by_text('We heard:').inner_text()} ({time.monotonic() - let_go:.1f}s)")
+    wait_for_voice(page)
+    print(f"  talking after {time.monotonic() - let_go:.1f}s")
+    worked_out(page, "u = 90 km/h", "t = 6 s", "Acceleration ≈ -4.17 m/s², distance 75 m")
 
 
 SAVED = json.loads((ROOT / "content/saved-answers.json").read_text())
@@ -959,6 +1006,9 @@ def offline(page):
     page.get_by_role("button", name=physics["doubt"], exact=True).click()
     saved_answer(page, physics)
     assert page.get_by_text("Prepared Physics example").is_visible()
+    ask(page, CAR.format(90, 5))
+    page.get_by_text("Please try again").wait_for()
+    assert page.get_by_text("Saved answer").count() == 0, "Changed numbers got the saved answer"
     print("  end question, then the Physics numerical from Home")
 
 
@@ -981,7 +1031,7 @@ def boards(page):
 def slow(page):
     """Sarvam never replies. Needs a server with scripts/slow-internet.mjs."""
     raise_hand(page)
-    for text, limit, then in ((SAVED[0]["doubt"], 4, "Saved answer"), ("Nucleolus entha?", 8, "Please try again")):
+    for text, limit, then in ((SAVED[0]["doubt"], 4, "Saved answer"), (SAVED[-1]["doubt"], 4, "Saved answer"), (CAR.format(90, 5), 8, "Please try again"), ("Nucleolus entha?", 8, "Please try again")):
         with page.expect_response("**/api/doubt", timeout=11000) as response:
             ask(page, text)
         # The server's own time, so a busy laptop running other checks does not count.
@@ -992,16 +1042,16 @@ def slow(page):
         print(f"  {then}: after {took:.1f}s")
 
 
-PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, offline, boards, slow)}
+PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow)}
 
 if __name__ == "__main__":
     part = sys.argv[1]
     with sync_playwright() as p:
         # The full browser: the lighter headless one has no microphone support.
-        full = {"channel": "chromium"} if part in ("mic", "livemic", "offline") else {}
+        full = {"channel": "chromium"} if part in ("mic", "livemic", "livephysicsmic", "offline") else {}
         flags = ["--use-fake-device-for-media-stream"]
-        if part == "livemic":
-            flags.append(f"--use-file-for-fake-audio-capture={SPOKEN}")
+        if part in ("livemic", "livephysicsmic"):
+            flags.append(f"--use-file-for-fake-audio-capture={SPOKEN if part == 'livemic' else SPOKEN_PHYSICS}")
         browser = p.chromium.launch(args=flags, **full)
         page = browser.new_page(viewport={"width": 390, "height": 844})
         page.set_default_timeout(10_000)

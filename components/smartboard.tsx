@@ -99,7 +99,8 @@ export function Smartboard({ board, saved, voiceStatus, voiceProgress }: Props) 
       {result && (
         <div className={cn("mt-auto flex flex-col gap-1", shown === total ? "board-step" : "invisible")}>
           <p className="font-heading text-[clamp(1.375rem,min(2.6vw,4.4vh),2.75rem)] leading-tight font-bold">
-            {result}
+            {/* Never split "≈ 34.69 m" across two lines. */}
+            {result.replace(/(≈ )?(-?[\d.]+) /g, (value) => value.replaceAll(" ", "\u00a0"))}
           </p>
           <p className="flex items-center gap-2 text-base md:text-xl">
             <Calculator aria-hidden className="size-5 md:size-6" />

@@ -1,13 +1,10 @@
 // Server only: this file uses the Sarvam key and the `speech` text, which is never shown.
 // The doubt checks (scripts/check-doubts.mts) also import it, so it uses relative paths.
-import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { generateText } from "ai";
 import { z } from "zod";
 import { fixEndings, hasManglish, toManglish } from "./manglish.ts";
+import { chatModel } from "./sarvam.ts";
 import lesson from "../content/cell-lesson.json" with { type: "json" };
-
-// Sarvam says this model always runs with reasoning off.
-const MODEL = "sarvam-105b-conversations";
 
 const RULES = `You are the LearnWithAI tutor for Kerala students preparing for NEET. A student watching a lesson has raised their hand with a doubt.
 
@@ -161,22 +158,14 @@ export async function askTutor(
     };
   }
 
-  const apiKey = process.env.SARVAM_API_KEY;
-  if (!apiKey) throw new Error("SARVAM_API_KEY is not set in .env.local");
-  const sarvam = createOpenAICompatible({
-    name: "sarvam",
-    baseURL: "https://api.sarvam.ai/v2",
-    apiKey,
-    headers: { "api-subscription-key": apiKey },
-  });
-
+  const model = chatModel();
   const slide = slideIndex === null ? null : lesson.slides[slideIndex];
   const place = slide
     ? `The lesson is paused at part "${slide.id}" (${slide.title}).`
     : "The student is asking from the home page, not during a lesson.";
   const ask = (extra = "") =>
     generateText({
-      model: sarvam(MODEL),
+      model,
       system: `${RULES}\n\n<lesson>\n${NOTES}\n</lesson>`,
       prompt: `${place}\n<doubt>\n${question}\n</doubt>${extra}`,
       temperature: 0.2,

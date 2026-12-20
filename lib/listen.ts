@@ -2,13 +2,14 @@
 
 // Words it might otherwise mishear. Sarvam takes up to 50.
 const KEY_TERMS = [
-  "cell", "ribosome", "membrane", "double membrane", "mitochondria", "chloroplast", "nucleus",
+  "cell", "ribosome", "membrane", "mitochondria", "chloroplast", "nucleus",
   "nucleoid", "nuclear envelope", "prokaryotic", "eukaryotic", "lysosome", "suicidal bag",
   "vacuole", "tonoplast", "Golgi apparatus", "endoplasmic reticulum", "rough ER", "smooth ER",
   "endomembrane system", "plasma membrane", "fluid mosaic model", "phospholipid bilayer",
   "plastid", "centriole", "centrosome", "cell wall", "cellulose", "cristae", "matrix", "stroma",
   "thylakoid", "ATP", "DNA", "RNA", "rRNA", "70S", "80S", "50S", "30S", "60S", "40S",
   "Svedberg unit", "semi-autonomous", "organelle", "powerhouse",
+  "km/h", "acceleration", "velocity", "distance", "brake",
 ];
 
 /** Turns a recording into text: Malayalam in Malayalam script, English in English letters. */

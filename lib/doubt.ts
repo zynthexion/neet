@@ -15,7 +15,7 @@ export type DoubtReply =
       kind: "answer";
       saved: boolean; // true: written and recorded in advance, and labelled so
       display: string;
-      source: string | null; // the lesson slide, if it came from one
+      source: string | null; // the lesson slide, or null for a Physics numerical
       board: Board;
       voice: Spoken;
     }

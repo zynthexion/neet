@@ -11,6 +11,7 @@
     "narration": "node scripts/build-narration.mts",
     "saved-audio": "node scripts/build-saved-audio.mts",
     "saved": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-saved.mts",
+    "numerical": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-numerical.mts",
     "doubts": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-doubts.mts"
   },
   "dependencies": {

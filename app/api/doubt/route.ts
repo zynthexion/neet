@@ -2,8 +2,9 @@ import { z } from "zod";
 import { MAX_DOUBT_LENGTH, type DoubtReply } from "@/lib/doubt";
 import { toManglish } from "@/lib/manglish";
 import { offerVoice } from "@/lib/answer-voice";
+import { askNumerical, isNumerical, Misread } from "@/lib/numerical";
 import { findSaved, savedReply } from "@/lib/saved";
-import { askTutor, slideCount, sourceTitle, type TutorAnswer } from "@/lib/tutor";
+import { askTutor, slideCount, soundsDistressed, sourceTitle, type TutorAnswer } from "@/lib/tutor";
 
 const NOT_SURE =
   "ഇതിന്റെ ഉത്തരം എനിക്ക് ഉറപ്പില്ല. അതുകൊണ്ട് ഇത് ഒരു subject teacher-ന് വിടുന്നതാണ് നല്ലത്.";
@@ -24,12 +25,14 @@ export async function POST(request: Request) {
 
   // Only ever the same doubt in the same words, so it cannot be an answer to something else.
   const saved = findSaved(body.data.question);
-  // The tutor has no notes for a doubt that is not from a lesson (the Physics numerical).
-  if (saved && !saved.slide) return Response.json(savedReply(saved));
 
   try {
     const timeout = AbortSignal.timeout(saved ? REHEARSED_TIMEOUT_MS : TIMEOUT_MS);
     const signal = AbortSignal.any([request.signal, timeout]);
+    // The tutor checks for distress itself. A numerical does not go through it.
+    if (isNumerical(body.data.question) && !soundsDistressed(body.data.question)) {
+      return Response.json(await numericalReply(body.data.question, signal));
+    }
     const answer = await askTutor(body.data.question, body.data.slide, signal);
     return Response.json(toReply(answer));
   } catch (error) {
@@ -37,6 +40,7 @@ export async function POST(request: Request) {
     const cause = error instanceof z.ZodError ? "reply broke a rule" : describe(error);
     console.error(`Doubt failed: ${cause}`);
     if (saved) return Response.json(savedReply(saved));
+    if (error instanceof Misread) return Response.json(unsure());
     return Response.json({ error: "No answer" }, { status: 502 });
   }
 }
@@ -48,6 +52,19 @@ function describe(error: unknown) {
   return error instanceof SyntaxError ? "reply was not JSON" : `${error.name}${status}: ${error.message}`;
 }
 
+const unsure = (): DoubtReply => ({
+  kind: "unsure",
+  display: toManglish(NOT_SURE),
+  voice: offerVoice(NOT_SURE),
+});
+
+async function numericalReply(question: string, signal: AbortSignal): Promise<DoubtReply> {
+  const solved = await askNumerical(question, signal);
+  if (!solved) return unsure();
+  const { board, speech } = solved;
+  return { kind: "answer", saved: false, display: toManglish(speech), source: null, board, voice: offerVoice(speech) };
+}
+
 /** Keeps the `speech` text on the server (the browser gets an ID), and drops guesses the tutor was not sure about. */
 function toReply(a: TutorAnswer): DoubtReply {
   if (a.kind === "distress") return { kind: "distress" };
@@ -55,7 +72,7 @@ function toReply(a: TutorAnswer): DoubtReply {
     return { kind: "declined", display: a.display, voice: offerVoice(a.speech) };
   }
   if (a.kind !== "answer" || a.confidence === "low" || !a.board) {
-    return { kind: "unsure", display: toManglish(NOT_SURE), voice: offerVoice(NOT_SURE) };
+    return unsure();
   }
   return {
     kind: "answer",

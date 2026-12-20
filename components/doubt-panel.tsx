@@ -359,7 +359,8 @@ function Reply({ reply }: { reply: DoubtReply }) {
             {reply.source ? (
               <>From the lesson slide &ldquo;{reply.source}&rdquo;</>
             ) : (
-              "Prepared Physics example"
+              // A numerical: from the prepared example, or worked out just now.
+              reply.saved ? "Prepared Physics example" : "From our Physics notes"
             )}
           </p>
         </>

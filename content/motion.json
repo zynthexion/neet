@@ -1,0 +1,25 @@
+{
+  "reviewed": false,
+  "title": "Motion in a straight line",
+  "notes": "When something moves in a straight line and its acceleration does not change, five quantities describe it: initial velocity u, final velocity v, acceleration a, distance s and time t. Any three give the other two. Change every unit to metres and seconds first. A negative acceleration means the speed is falling. Here the object never turns back, so distance and displacement are the same.",
+  "names": {
+    "u": "Initial velocity",
+    "v": "Final velocity",
+    "a": "Acceleration",
+    "s": "Distance",
+    "t": "Time"
+  },
+  "speech": {
+    "convert": "{from} എന്നാൽ {to}.",
+    "rest": "തുടക്കത്തിൽ അനങ്ങാതെ നിൽക്കുന്നതിനാൽ initial velocity പൂജ്യം ആണ്.",
+    "stop": "അവസാനം നിൽക്കുന്നതിനാൽ final velocity പൂജ്യം ആണ്.",
+    "assume": "Acceleration മാറുന്നില്ല എന്ന് കരുതാം.",
+    "about": "ഏകദേശം {value}",
+    "u": "Initial velocity {value} ആണ്.",
+    "v": "Final velocity {value} ആണ്.",
+    "a": "Acceleration {value} ആണ്.",
+    "falling": "Minus എന്നാൽ speed കുറയുന്നു എന്നാണ്.",
+    "s": "നീങ്ങിയ distance {value} ആണ്.",
+    "t": "എടുത്ത time {value} ആണ്."
+  }
+}

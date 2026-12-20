@@ -52,12 +52,12 @@
       "72 km/h-il pokunna oru car brake cheythu 5 s-il nilkkunnu. Acceleration-um distance-um ethra?",
       "A car moving at 72 km/h brakes and stops in 5 s. Find its acceleration and distance."
     ],
-    "speech": "ആദ്യം speed, metre per second ആക്കി മാറ്റണം. 72 kilometre per hour എന്നാൽ 20 metre per second. Car നിൽക്കുന്നതിനാൽ final velocity പൂജ്യം ആണ്. അതുകൊണ്ട് acceleration, minus 4 metre per second squared ആണ്. Minus എന്നാൽ speed കുറയുന്നു എന്നാണ്. ഈ 5 second-ൽ car 50 metre നീങ്ങും.",
+    "speech": "72 kilometre per hour എന്നാൽ 20 metre per second. അവസാനം നിൽക്കുന്നതിനാൽ final velocity പൂജ്യം ആണ്. Acceleration മാറുന്നില്ല എന്ന് കരുതാം. Acceleration minus 4 metre per second squared ആണ്. Minus എന്നാൽ speed കുറയുന്നു എന്നാണ്. നീങ്ങിയ distance 50 metre ആണ്.",
     "board": {
-      "title": "A car braking to a stop",
+      "title": "Braking to a stop",
       "given": ["u = 72 km/h", "v = 0 m/s", "t = 5 s"],
-      "formula": ["v = u + at", "s = ut + ½at²"],
-      "steps": ["u = 72 × 1000 ÷ 3600 = 20 m/s", "a = (0 - 20) ÷ 5 = -4 m/s²", "s = 20 × 5 + ½ × (-4) × 5² = 50 m"],
+      "formula": ["v = u + at", "s = ½(u + v)t"],
+      "steps": ["u = 72 × 1000 ÷ 3600 = 20 m/s", "a = (0 - 20) ÷ 5 = -4 m/s²", "s = ½ × (20 + 0) × 5 = 50 m"],
       "result": "Acceleration -4 m/s², distance 50 m"
     }
   }
