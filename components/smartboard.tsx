@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Calculator } from "lucide-react";
 import type { VoiceStatus } from "@/components/use-voice";
 import type { Board } from "@/lib/doubt";
 import { cn } from "@/lib/utils";
@@ -10,6 +11,8 @@ const VOICE_WAIT_MS = 4000;
 
 type Props = {
   board: Board;
+  /** The answer was prepared in advance, not made just now. */
+  saved: boolean;
   voiceStatus: VoiceStatus;
   voiceProgress: () => number;
 };
@@ -18,8 +21,9 @@ type Props = {
  * The steps are written on one after another, the way a teacher would. The first one
  * comes at once. The rest are spread evenly across the spoken answer.
  */
-export function Smartboard({ board, voiceStatus, voiceProgress }: Props) {
-  const total = board.steps.length;
+export function Smartboard({ board, saved, voiceStatus, voiceProgress }: Props) {
+  const { given, formula, steps, result } = board;
+  const total = steps.length + (result ? 1 : 0); // the result comes last
   const [shown, setShown] = useState(1);
 
   useEffect(() => {
@@ -56,17 +60,53 @@ export function Smartboard({ board, voiceStatus, voiceProgress }: Props) {
       // First on a phone, where the answer text would push it off the screen.
       className="flex flex-col gap-4 rounded-3xl bg-primary p-5 text-primary-foreground max-lg:order-first md:gap-[2.5vh] md:p-10"
     >
+      {saved && (
+        <p className="self-start rounded-full border-2 border-current px-3 text-base font-semibold md:text-xl lg:hidden">
+          Saved answer
+        </p>
+      )}
       <h3 className="font-heading text-[clamp(1.5rem,min(3vw,5vh),3.25rem)] leading-tight font-bold">
         {board.title}
       </h3>
+      {given && formula && (
+        // What was heard and the rule to use, up first, so a wrong number is seen at once.
+        <dl className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-1.5 border-b-2 border-primary-foreground/25 pb-3 text-[clamp(1.125rem,min(2vw,3.4vh),2.125rem)] leading-tight font-medium md:gap-x-8 md:gap-y-[1vh] md:pb-[2vh]">
+          {[
+            { name: "Given", values: given },
+            { name: "Formula", values: formula },
+          ].map(({ name, values }) => (
+            <div key={name} className="contents">
+              <dt className="text-primary-foreground/75">{name}</dt>
+              <dd className="flex flex-wrap gap-x-[1.5em] gap-y-1">
+                {values.map((value) => (
+                  <span key={value} className="whitespace-nowrap">
+                    {value}
+                  </span>
+                ))}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
       <ol className="flex flex-col gap-3 text-[clamp(1.25rem,min(2.4vw,4vh),2.5rem)] leading-tight font-medium md:gap-[2vh]">
-        {board.steps.map((step, i) => (
+        {steps.map((step, i) => (
           <li key={i} className={cn("flex gap-4", i < shown ? "board-step" : "invisible")}>
             <span className="w-[1ch] shrink-0 font-heading font-bold">{i + 1}</span>
             <span>{step}</span>
           </li>
         ))}
       </ol>
+      {result && (
+        <div className={cn("mt-auto flex flex-col gap-1", shown === total ? "board-step" : "invisible")}>
+          <p className="font-heading text-[clamp(1.375rem,min(2.6vw,4.4vh),2.75rem)] leading-tight font-bold">
+            {result}
+          </p>
+          <p className="flex items-center gap-2 text-base md:text-xl">
+            <Calculator aria-hidden className="size-5 md:size-6" />
+            Checked by calculator
+          </p>
+        </div>
+      )}
     </section>
   );
 }

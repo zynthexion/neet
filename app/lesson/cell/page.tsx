@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { LessonPlayer } from "@/components/lesson-player";
 import { resolveMarks } from "@/lib/marks";
 import { praise, topicQuestions } from "@/lib/questions";
+import { rehearsedDoubts } from "@/lib/saved";
 import lesson from "@/content/cell-lesson.json";
 import timings from "@/content/cell-timings.json";
 
@@ -26,6 +27,7 @@ export default async function CellLessonPage({ searchParams }: PageProps<"/lesso
       timings={timings}
       questions={topicQuestions}
       praise={praise}
+      rehearsed={rehearsedDoubts("lesson")}
       presenter={presenter === "1"}
       audioSrc="/audio/cell/narration.wav"
     />

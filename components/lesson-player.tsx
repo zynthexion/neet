@@ -22,7 +22,8 @@ import {
   type Progress,
   type Timings,
 } from "@/lib/lesson";
-import type { Line, Question } from "@/lib/questions";
+import type { Line } from "@/lib/line";
+import type { Question } from "@/lib/questions";
 import { cn } from "@/lib/utils";
 
 type Phase = "loading" | "paused" | "playing" | "hand" | "check" | "done" | "error";
@@ -34,6 +35,7 @@ type Props = {
   timings: Timings;
   audioSrc: string;
   questions: Question[];
+  rehearsed: string[];
   praise: Line[];
   /** Opens every slide and saves no progress. */
   presenter: boolean;
@@ -46,6 +48,7 @@ export function LessonPlayer({
   timings,
   audioSrc,
   questions,
+  rehearsed,
   praise,
   presenter,
 }: Props) {
@@ -356,6 +359,7 @@ export function LessonPlayer({
           key={handCount}
           open={handRaised}
           slideIndex={slideIndex}
+          rehearsed={rehearsed}
           onExit={resumeLesson}
           exitLabel={
             <>

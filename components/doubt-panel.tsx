@@ -7,7 +7,7 @@ import { Smartboard } from "@/components/smartboard";
 import { Button } from "@/components/ui/button";
 import { usePushToTalk, type MicStatus } from "@/components/use-push-to-talk";
 import { useVoice } from "@/components/use-voice";
-import { MAX_DOUBT_LENGTH, type DoubtReply, type Voice } from "@/lib/doubt";
+import { MAX_DOUBT_LENGTH, type DoubtReply } from "@/lib/doubt";
 import { cn } from "@/lib/utils";
 
 // A little longer than the server's own limit, in case the server never replies.
@@ -27,12 +27,14 @@ type Props = {
   open: boolean;
   /** The paused slide, or null when the doubt is not about a lesson. */
   slideIndex: number | null;
+  /** Doubts to tap. They have saved answers, so they work without the internet. */
+  rehearsed: string[];
   /** The way out: back to the lesson, or Home. */
   exitLabel: ReactNode;
   onExit: () => void;
 };
 
-export function DoubtPanel({ open, slideIndex, exitLabel, onExit }: Props) {
+export function DoubtPanel({ open, slideIndex, rehearsed, exitLabel, onExit }: Props) {
   const [text, setText] = useState("");
   const [state, setState] = useState<State>({ step: "empty" });
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -64,7 +66,7 @@ export function DoubtPanel({ open, slideIndex, exitLabel, onExit }: Props) {
         if (signal.aborted) return;
         setState({ step: "replied", question, spoken, reply });
         setText("");
-        if (reply.kind !== "distress") playVoice(toSpoken(reply.voice), { chime: true });
+        if (reply.kind !== "distress") playVoice(reply.voice, { chime: true });
       } catch {
         if (signal.aborted) return;
         setState({ step: "failed", question, spoken });
@@ -93,7 +95,7 @@ export function DoubtPanel({ open, slideIndex, exitLabel, onExit }: Props) {
         else setState({ step: "unheard", message: "No words came through. Hold and speak again." });
       } catch {
         if (signal.aborted) return;
-        setState({ step: "unheard", message: "That didn\u2019t go through. Try again, or type your doubt." });
+        setState({ step: "unheard", message: "That didn\u2019t go through. Try again, or pick a doubt below." });
       }
     },
     [ask, begin],
@@ -115,6 +117,11 @@ export function DoubtPanel({ open, slideIndex, exitLabel, onExit }: Props) {
 
   const busy = state.step === "waiting" || state.step === "hearing";
 
+  async function askRehearsed(question: string) {
+    await ask(question, false);
+    inputRef.current?.focus({ preventScroll: true });
+  }
+
   async function askTyped() {
     const question = text.trim();
     if (!question || busy) return;
@@ -131,6 +138,7 @@ export function DoubtPanel({ open, slideIndex, exitLabel, onExit }: Props) {
 
   const micMessage = MIC_MESSAGES[mic.status];
   const voice = state.step === "replied" && state.reply.kind !== "distress" ? state.reply.voice : null;
+  const saved = state.step === "replied" && state.reply.kind === "answer" && state.reply.saved;
   const board = state.step === "replied" && state.reply.kind === "answer" ? state.reply.board : null;
 
   return (
@@ -146,9 +154,12 @@ export function DoubtPanel({ open, slideIndex, exitLabel, onExit }: Props) {
         )}
       >
         {state.step === "empty" ? (
-          <h2 className="px-2 font-heading text-[clamp(2.25rem,5vw,5.5rem)] leading-none font-bold md:px-14">
-            What&rsquo;s your doubt?
-          </h2>
+          <div className="flex flex-col gap-5 px-2 md:gap-[5vh] md:px-14">
+            <h2 className="font-heading text-[clamp(2.25rem,min(5vw,9vh),5.5rem)] leading-none font-bold">
+              What&rsquo;s your doubt?
+            </h2>
+            <Rehearsed doubts={rehearsed} onPick={askRehearsed} />
+          </div>
         ) : (
           <div className="flex flex-col gap-4 px-2 pt-2 md:gap-[3vh] md:px-14 md:pt-4 lg:pr-0">
             {"question" in state && (
@@ -173,14 +184,22 @@ export function DoubtPanel({ open, slideIndex, exitLabel, onExit }: Props) {
                 That didn&rsquo;t go through. Please try again.
               </p>
             )}
+            {(state.step === "failed" || state.step === "unheard") && (
+              <Rehearsed doubts={rehearsed} onPick={askRehearsed} />
+            )}
             {voice && (
-              <HelperVoice status={voiceStatus} onStop={stopVoice} onPlay={() => playVoice(toSpoken(voice))} />
+              <HelperVoice
+                status={voiceStatus}
+                saved={saved}
+                onStop={stopVoice}
+                onPlay={() => playVoice(voice)}
+              />
             )}
             {state.step === "replied" && <Reply reply={state.reply} />}
           </div>
         )}
         {board && (
-          <Smartboard board={board} voiceStatus={voiceStatus} voiceProgress={progress} />
+          <Smartboard board={board} saved={saved} voiceStatus={voiceStatus} voiceProgress={progress} />
         )}
       </div>
 
@@ -254,7 +273,23 @@ const MIC_MESSAGES: Partial<Record<MicStatus, string>> = {
 
 const statusText = "text-[clamp(1.25rem,2.1vw,2.25rem)] font-medium";
 
-const toSpoken = ({ id, seconds }: Voice) => ({ src: `/api/speech/${id}`, seconds });
+function Rehearsed({ doubts, onPick }: { doubts: string[]; onPick: (doubt: string) => void }) {
+  return (
+    <ul aria-label="Doubts to try" className="flex flex-col items-start gap-2 md:gap-[1.6vh]">
+      {doubts.map((doubt) => (
+        <li key={doubt}>
+          <button
+            type="button"
+            onClick={() => onPick(doubt)}
+            className="cursor-pointer rounded-2xl bg-secondary px-4 py-2.5 text-left text-[clamp(1.0625rem,min(1.7vw,3vh),1.875rem)] leading-snug font-medium hover:bg-[#C4BFD6] focus-visible:outline-3 focus-visible:outline-ring md:px-6"
+          >
+            {doubt}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 type TalkButtonProps = {
   status: MicStatus;
@@ -321,7 +356,11 @@ function Reply({ reply }: { reply: DoubtReply }) {
         <>
           <p className={replyText}>{reply.display}</p>
           <p className="text-base text-muted-foreground md:text-xl">
-            From the lesson slide &ldquo;{reply.source}&rdquo;
+            {reply.source ? (
+              <>From the lesson slide &ldquo;{reply.source}&rdquo;</>
+            ) : (
+              "Prepared Physics example"
+            )}
           </p>
         </>
       );

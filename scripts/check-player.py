@@ -5,6 +5,7 @@ Run one part:   .venv/bin/python scripts/check-player.py resume
 Parts: resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api.
 They use stand-in doubt replies and no credit.
 `live` (typed) and `livemic` (spoken) are separate: each sends one real doubt to Sarvam. They are independent, so run them together.
+`offline`, `boards` and `slow` need their own servers: scripts/start-offline.sh, and scripts/slow-internet.mjs.
 `visuals` also takes screen names, for example: visuals phone laptop
 """
 import io
@@ -37,9 +38,10 @@ ANSWER = {
     "board": {"title": "Ribosome and membranes", "steps": [
         "Ribosome = RNA + proteins", "Membrane: none, not single or double", "Found in cytoplasm and on rough ER",
         "Prokaryotes: 70S", "Eukaryotes, cytoplasm: 80S"]},
-    "voice": {"id": "a" * 24, "seconds": 3},
+    "saved": False,
+    "voice": {"src": "/api/speech/" + "a" * 24, "seconds": 3},
 }
-VOICE = {"id": "b" * 24, "seconds": 3}
+VOICE = {"src": "/api/speech/" + "b" * 24, "seconds": 3}
 
 
 def clip(seconds):
@@ -570,6 +572,7 @@ def doubt(page):
     assert page.get_by_text(f"From the lesson slide “{ANSWER['source']}”").is_visible()
     board = page.get_by_role("region", name="Smartboard")
     page.locator("ol li.invisible").first.wait_for(state="detached")
+    assert page.get_by_text("Saved answer").count() == 0, "A live answer is labelled saved"
     assert board.get_by_role("listitem").all_inner_texts() == [
         f"{i}\n{step}" for i, step in enumerate(ANSWER["board"]["steps"], 1)]
     assert page.get_by_label("Type your doubt").input_value() == ""
@@ -781,7 +784,8 @@ def mic(page):
     page.get_by_text("No words came through").wait_for()
     heard(page, status=502)
     hold(page, 700)
-    page.get_by_text("That didn’t go through. Try again, or type").wait_for()
+    page.get_by_text("That didn’t go through. Try again, or pick a doubt").wait_for()
+    assert page.get_by_role("list", name="Doubts to try").is_visible()
     print("  nothing heard, and no connection")
 
     heard(page, "Cell entha?")
@@ -894,13 +898,106 @@ def livemic(page):
     assert talking(page) == [0, 1]
 
 
-PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic)}
+SAVED = json.loads((ROOT / "content/saved-answers.json").read_text())
+
+
+def saved_answer(page, entry, spoken=True):
+    """The right saved answer is on screen: labelled, with its whole board, and spoken."""
+    label = page.get_by_text("Saved answer", exact=True).filter(visible=True)
+    label.wait_for()
+    box, area = label.bounding_box(), page.get_by_test_id("doubt-scroll").bounding_box()
+    assert box["y"] + box["height"] <= area["y"] + area["height"], "The label is below the fold"
+    board = page.get_by_role("region", name="Smartboard")
+    assert board.get_by_role("heading").inner_text() == entry["board"]["title"], "The wrong board"
+    if spoken:
+        page.wait_for_function("""window.__voices.some(
+            v => v.src.includes('/audio/saved/') && !v.paused && v.currentTime > 0)""")
+        button(page, "^Stop$").click()
+    page.locator("ol li.invisible").first.wait_for(state="detached")
+    if entry["board"].get("result"):
+        board.get_by_text("Checked by calculator").wait_for()
+        for text in (*entry["board"]["given"], *entry["board"]["formula"], entry["board"]["result"]):
+            assert board.get_by_text(text, exact=True).is_visible(), f"{text} is not on the board"
+
+
+def offline(page):
+    """The whole demo with no internet. Needs scripts/start-offline.sh."""
+    page.context.grant_permissions(["microphone"])
+    page.set_viewport_size({"width": 1920, "height": 1080})
+    cell = [e for e in SAVED if e["slide"]]
+    physics = next(e for e in SAVED if not e["slide"])
+    held = raise_hand(page)
+    assert page.evaluate("document.fonts.check('40px Kalam') && document.fonts.check('700 40px \\'Baloo Chettan 2\\'')")
+    page.wait_for_timeout(700)  # the slide moves away
+    page.screenshot(path=SHOTS / "offline-doubts.png")
+    hold(page, 900)
+    page.get_by_text("pick a doubt below").wait_for()
+    print("  lesson plays; the microphone fails politely and offers the rehearsed doubts")
+
+    assert page.get_by_role("list", name="Doubts to try").get_by_role("button").count() == len(cell)
+    for entry in cell:
+        # After an answer, the next one is typed.
+        tap = page.get_by_role("button", name=entry["doubt"], exact=True)
+        tap.click() if tap.count() else ask(page, entry["doubt"].lower().replace("?", ""))
+        saved_answer(page, entry)
+    ask(page, "Mitochondria-inu double membrane undallo, alle?")
+    page.get_by_text("Please try again").wait_for()
+    assert page.get_by_text("Saved answer").count() == 0, "An unrelated saved answer was shown"
+    print("  four saved Cell answers, spoken; another doubt gets 'try again'")
+
+    page.evaluate("window.__log.length = 0")
+    button(page, "Resume lesson").click()
+    check_restart(page, held, "resume with no internet")
+    button(page, "Go to slide 7:").click()
+    next_button(page).click()
+    answer(page, right=True)
+    page.wait_for_function("window.__voices.some(v => v.src.includes('/questions/') && v.currentTime > 0)")
+    button(page, "Finish").click()
+    page.get_by_role("link", name="Back to Home").click()
+    page.get_by_role("link", name="Ask a doubt").click()
+    page.get_by_role("button", name=physics["doubt"], exact=True).click()
+    saved_answer(page, physics)
+    assert page.get_by_text("Prepared Physics example").is_visible()
+    print("  end question, then the Physics numerical from Home")
+
+
+def boards(page):
+    """Every saved board fits every screen, with no internet. Needs scripts/start-offline.sh."""
+    page.emulate_media(reduced_motion="reduce")  # whole boards at once
+    for name, (width, height) in SCREENS.items():
+        page.set_viewport_size({"width": width, "height": height})
+        for entry in SAVED:
+            page.goto(f"{BASE}/doubt")
+            page.get_by_role("button", name=entry["doubt"], exact=True).click()
+            saved_answer(page, entry, spoken=False)
+            page.wait_for_timeout(150)
+            page.screenshot(path=SHOTS / f"{name}-{entry['id']}.png")
+            over = page.get_by_test_id("doubt-scroll").evaluate("e => [e.scrollWidth - e.clientWidth, e.scrollHeight - e.clientHeight]")
+            assert over[0] <= 1 and (width < 1000 or over[1] <= 1), f"{name}, {entry['id']}: cut off by {over}"
+    print("  all five fit every screen")
+
+
+def slow(page):
+    """Sarvam never replies. Needs a server with scripts/slow-internet.mjs."""
+    raise_hand(page)
+    for text, limit, then in ((SAVED[0]["doubt"], 4, "Saved answer"), ("Nucleolus entha?", 8, "Please try again")):
+        with page.expect_response("**/api/doubt", timeout=11000) as response:
+            ask(page, text)
+        # The server's own time, so a busy laptop running other checks does not count.
+        response.value.finished()
+        took = response.value.request.timing["responseStart"] / 1000
+        page.get_by_text(then).filter(visible=True).wait_for()
+        assert limit - 0.2 < took < limit + 0.8, f"{then} after {took:.1f}s"
+        print(f"  {then}: after {took:.1f}s")
+
+
+PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, offline, boards, slow)}
 
 if __name__ == "__main__":
     part = sys.argv[1]
     with sync_playwright() as p:
         # The full browser: the lighter headless one has no microphone support.
-        full = {"channel": "chromium"} if part in ("mic", "livemic") else {}
+        full = {"channel": "chromium"} if part in ("mic", "livemic", "offline") else {}
         flags = ["--use-fake-device-for-media-stream"]
         if part == "livemic":
             flags.append(f"--use-file-for-fake-audio-capture={SPOKEN}")
@@ -915,7 +1012,7 @@ if __name__ == "__main__":
         page.on("request", lambda r: problems.append(f"outside request: {r.url}")
                 if not r.url.startswith((BASE, "data:", "blob:")) else None)
         page.add_init_script(SPY)
-        if not part.startswith("live"):
+        if not part.startswith("live") and part not in ("offline", "boards"):
             stand_in_voice(page, 1)
         print(part)
         try:

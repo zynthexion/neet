@@ -1,0 +1,64 @@
+[
+  {
+    "id": "doubt-3", "slide": "cell-6", "reviewed": false,
+    "doubt": "Ribosome-inu membrane undo? Ath ethu organelle-il aanu?",
+    "also": ["Ribosome-inu membrane undo?", "Does a ribosome have a membrane?", "Does ribosome have a membrane?"],
+    "speech": "ഇല്ല, ribosome-ന് membrane ഇല്ല, single-ഉം double-ഉം ഇല്ല. അത് rRNA-യും proteins-ഉം ചേർന്നതാണ്. Ribosomes cytoplasm-ലും rough ER-ന്റെ പുറത്തും ഉണ്ട്. Mitochondria-യിലും chloroplasts-ലും ഉണ്ട്.",
+    "board": {
+      "title": "Where ribosomes are",
+      "steps": ["Ribosome: no membrane", "Free in the cytoplasm", "On the rough ER", "Inside mitochondria and chloroplasts"]
+    }
+  },
+  {
+    "id": "doubt-4", "slide": "cell-7", "reviewed": false,
+    "doubt": "Plant cell-um animal cell-um thammil enthaanu difference?",
+    "also": [
+      "Plant cell-um animal cell-um thammilulla difference enthaanu?",
+      "Difference between plant cell and animal cell?",
+      "What is the difference between a plant cell and an animal cell?",
+      "What is the difference between plant cell and animal cell?"
+    ],
+    "speech": "Plant cell-ന് cell wall ഉണ്ട്, അത് പ്രധാനമായും cellulose കൊണ്ടാണ്. Plastids-ഉം ഒരു വലിയ central vacuole-ഉം ഉണ്ട്. Animal cell-ന് cell wall-ഉം plastids-ഉം ഇല്ല, vacuoles ചെറുതാണ്. പക്ഷേ animal cell-ൽ centrioles ഉണ്ട്; മിക്ക higher plants-ലും അവ ഇല്ല.",
+    "board": {
+      "title": "Plant and animal cells",
+      "steps": ["Plant: cell wall of cellulose", "Plant: plastids and a large vacuole", "Animal: no cell wall or plastids", "Animal: centrioles, small vacuoles"]
+    }
+  },
+  {
+    "id": "doubt-7", "slide": "cell-6", "reviewed": false,
+    "doubt": "70S and 80S ribosomes, what do S and the numbers mean?",
+    "also": ["What do 70S and 80S mean?", "What is 70S and 80S?", "70S, 80S ribosomes, ithile S ennaal enthaanu?", "70S 80S ennaal enthaanu?"],
+    "speech": "S എന്നാൽ Svedberg unit ആണ്. ഒരു centrifuge-ൽ ഒരു particle എത്ര വേഗം താഴേക്ക് അടിയുന്നു എന്നാണ് അത് കാണിക്കുന്നത്. 70S ribosome-ൽ 50S, 30S എന്നീ രണ്ടു ഭാഗങ്ങളുണ്ട്. 80S ribosome-ൽ 60S, 40S എന്നിവയും. S ഭാരമല്ല, അതുകൊണ്ട് ഈ numbers കൂട്ടാൻ പറ്റില്ല.",
+    "board": {
+      "title": "70S and 80S",
+      "steps": ["S: Svedberg unit, how fast it settles", "70S: 50S and 30S parts", "80S: 60S and 40S parts", "S is not weight, so do not add"]
+    }
+  },
+  {
+    "id": "doubt-11", "slide": "cell-6", "reviewed": false,
+    "doubt": "Ribosome-inu double membrane undallo, alle?",
+    "also": ["Ribosome-inu double membrane undo?", "Ribosome has a double membrane, right?", "Does a ribosome have a double membrane?"],
+    "speech": "അല്ല, ribosome-ന് double membrane ഇല്ല, single membrane-ഉം ഇല്ല. അത് rRNA-യും proteins-ഉം മാത്രം ചേർന്നതാണ്. Nucleus, mitochondria, chloroplast, ഇവയ്ക്കാണ് രണ്ടു membranes ഉള്ളത്.",
+    "board": {
+      "title": "Ribosome: no membrane",
+      "steps": ["Not double, not single", "Made of rRNA and proteins", "Two membranes: nucleus, mitochondria, chloroplast"]
+    }
+  },
+  {
+    "id": "physics-1", "slide": null, "reviewed": false,
+    "doubt": "72 km/h-il pokunna oru car brake cheythu 5 s kondu nilkkunnu. Acceleration-um distance-um ethra?",
+    "also": [
+      "72 km/h-il pokunna car brake cheythu 5 s kondu nilkkunnu. Acceleration-um distance-um ethra?",
+      "72 km/h-il pokunna oru car brake cheythu 5 s-il nilkkunnu. Acceleration-um distance-um ethra?",
+      "A car moving at 72 km/h brakes and stops in 5 s. Find its acceleration and distance."
+    ],
+    "speech": "ആദ്യം speed, metre per second ആക്കി മാറ്റണം. 72 kilometre per hour എന്നാൽ 20 metre per second. Car നിൽക്കുന്നതിനാൽ final velocity പൂജ്യം ആണ്. അതുകൊണ്ട് acceleration, minus 4 metre per second squared ആണ്. Minus എന്നാൽ speed കുറയുന്നു എന്നാണ്. ഈ 5 second-ൽ car 50 metre നീങ്ങും.",
+    "board": {
+      "title": "A car braking to a stop",
+      "given": ["u = 72 km/h", "v = 0 m/s", "t = 5 s"],
+      "formula": ["v = u + at", "s = ut + ½at²"],
+      "steps": ["u = 72 × 1000 ÷ 3600 = 20 m/s", "a = (0 - 20) ÷ 5 = -4 m/s²", "s = 20 × 5 + ½ × (-4) × 5² = 50 m"],
+      "result": "Acceleration -4 m/s², distance 50 m"
+    }
+  }
+]

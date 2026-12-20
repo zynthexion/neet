@@ -1,9 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-
-/** `seconds` is an estimate, used until the real length is known. */
-export type Spoken = { src: string; seconds: number };
+import type { Spoken } from "@/lib/line";
 
 const GIVE_UP_MS = 10_000;
 const CHIME_LIMIT_MS = 1500; // it lasts half a second

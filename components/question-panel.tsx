@@ -6,7 +6,8 @@ import { HelperVoice } from "@/components/helper-voice";
 import { Rough } from "@/components/slide-marks";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useVoice } from "@/components/use-voice";
-import type { Line, Question } from "@/lib/questions";
+import type { Line } from "@/lib/line";
+import type { Question } from "@/lib/questions";
 import { cn } from "@/lib/utils";
 
 const bigButton = "h-16 rounded-2xl px-8 text-xl font-semibold md:h-20 md:px-10 md:text-3xl";

@@ -1,11 +1,8 @@
 // Server only: the spoken version of an answer. Paid audio is saved and reused.
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { Voice } from "@/lib/doubt";
+import { secondsToSay, type Spoken } from "@/lib/line";
 import { audioId, synthesize } from "@/lib/tts";
-
-// Measured with the current answer voice. Used until the real length is known.
-const SECONDS_PER_CHARACTER = 0.079;
 
 const CACHE = join(process.cwd(), ".cache", "speech");
 
@@ -16,10 +13,10 @@ const store = globalThis as { speechTexts?: Map<string, string> };
 const texts = (store.speechTexts ??= new Map());
 
 /** Makes `speech` available at /api/speech/[id]. Nothing is paid for until it is played. */
-export function offerVoice(speech: string): Voice {
+export function offerVoice(speech: string): Spoken {
   const id = audioId("answer", speech);
   texts.set(id, speech);
-  return { id, seconds: speech.length * SECONDS_PER_CHARACTER };
+  return { src: `/api/speech/${id}`, seconds: secondsToSay(speech) };
 }
 
 /** MP3 audio for an offered answer, or null if the ID is unknown. */
