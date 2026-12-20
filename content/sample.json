@@ -1,0 +1,27 @@
+{
+  "note": "Invented data for the mock screens. Anu is not a real student. Screens that use this file must show the Sample data label.",
+  "student": { "name": "Anu", "class": "Class 11", "exam": "NEET" },
+  "today": {
+    "before": { "kind": "Revise", "title": "Biological classification", "minutes": 10 },
+    "after": { "kind": "Practice", "title": "10 questions on the cell", "minutes": 15 },
+    "tomorrow": "Cell cycle and cell division"
+  },
+  "week": {
+    "minutes": [
+      { "day": "Monday", "minutes": 40 },
+      { "day": "Tuesday", "minutes": 35 },
+      { "day": "Wednesday", "minutes": 0 },
+      { "day": "Thursday", "minutes": 45 },
+      { "day": "Friday", "minutes": 0 },
+      { "day": "Saturday", "minutes": 30 },
+      { "day": "Sunday", "minutes": 40 }
+    ],
+    "lessons": { "finished": 4, "planned": 5 },
+    "practice": { "correct": 34, "questions": 45 },
+    "doubts": { "answered": 5, "teacher": 1 },
+    "goingWell": "Parts of the cell and what they do",
+    "needsTime": "Ribosomes, where the cell makes proteins",
+    "ask": { "question": "Does a ribosome have a membrane?", "answer": "No. It is made of only RNA and proteins." },
+    "next": "Cell cycle and cell division"
+  }
+}

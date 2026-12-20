@@ -5,7 +5,7 @@ Run one part:   .venv/bin/python scripts/check-player.py resume
 Parts: resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api.
 They use stand-in doubt replies and no credit.
 `live` (typed) and `livemic` (spoken) are separate: each sends one real doubt to Sarvam. They are independent, so run them together.
-`offline`, `boards` and `slow` need their own servers: scripts/start-offline.sh, and scripts/slow-internet.mjs.
+`offline`, `boards`, `script` and `slow` need their own servers: scripts/start-offline.sh, and scripts/slow-internet.mjs.
 `visuals` also takes screen names, for example: visuals phone laptop
 """
 import io
@@ -833,6 +833,81 @@ def home(page):
     page.get_by_role("link", name="Open the Cell lesson").wait_for()
 
 
+SAMPLE = json.loads((ROOT / "content/sample.json").read_text())
+
+
+def mock(page):
+    """Home and the parent report: labelled as samples, adding up, and fitting every screen."""
+    week = SAMPLE["week"]
+    minutes = [d["minutes"] for d in week["minutes"]]
+    for path in ("", "/report"):
+        page.goto(f"{BASE}{path}")
+        assert page.get_by_text("Sample data", exact=True).is_visible(), f"{path}: no Sample data label"
+        text = page.locator("main").inner_text()
+        assert not re.search("[\u0d00-\u0d7f]|₹|rank|guarantee|predict", text, re.I), text
+        # Everything that can be tapped goes somewhere.
+        assert page.locator("main button").count() == 0
+        for href in page.locator("main a").evaluate_all("all => all.map(a => a.href)"):
+            assert page.request.get(href).ok, href
+    text = " ".join(text.split())  # the report
+    asked = week["doubts"]["answered"] + week["doubts"]["teacher"]
+    for fact in (f"on {sum(m > 0 for m in minutes)} days", f"{sum(minutes) // 60} hours {sum(minutes) % 60} minutes",
+                 f"{asked} in all: {week['doubts']['answered']} answered at once, {week['doubts']['teacher']} sent"):
+        assert fact in text, f"{fact} is not in: {text}"
+    assert week["lessons"]["finished"] <= week["lessons"]["planned"] and week["practice"]["correct"] <= week["practice"]["questions"]
+    heights = page.locator("[data-minutes]").evaluate_all("all => all.map(b => [+b.dataset.minutes, b.getBoundingClientRect().height])")
+    assert [m for m, _ in heights] == minutes
+    scale = max(h for _, h in heights) / max(minutes)
+    assert scale > 2 and all(abs(h - m * scale) < 1 for m, h in heights), f"The bars are out of proportion: {heights}"
+    print("  labelled, the numbers add up, and every link works")
+
+    for name, (width, height) in SCREENS.items():
+        page.set_viewport_size({"width": width, "height": height})
+        for path, shot in (("", "home"), ("/report", "report")):
+            page.goto(f"{BASE}{path}")
+            page.wait_for_timeout(1000)
+            page.screenshot(path=SHOTS / f"{name}-{shot}.png", full_page=True)
+            size = page.evaluate("[document.documentElement.scrollWidth, document.documentElement.scrollHeight]")
+            assert size[0] <= width, f"{name}{path}: sideways scrolling"
+            assert width < 1000 or size[1] <= height, f"{name}{path}: {size[1]} high, does not fit {height}"
+            if not path:
+                # Each line must reach from one stop to the next.
+                gaps = page.locator("ol svg.absolute").evaluate_all("""lines => lines.filter(l => l.getClientRects().length).map(l => {
+                    const a = l.getBoundingClientRect(), b = l.closest('li').nextElementSibling.querySelector('svg').getBoundingClientRect();
+                    return innerWidth >= 1024 ? b.left - a.right : b.top - a.bottom; })""")
+                assert len(gaps) == 2 and all(-2 < g < 24 for g in gaps), f"{name}: the line does not reach the next stop: {gaps}"
+                box = page.get_by_role("link", name="Open the Cell lesson").bounding_box()
+                assert box["y"] + box["height"] <= height, f"{name}: the lesson button is off the screen"
+    print("  both fit every screen")
+
+
+def script(page):
+    """The demo script in order, by tapping only, with no internet. Needs scripts/start-offline.sh."""
+    page.set_viewport_size({"width": 1920, "height": 1080})
+    cell, physics = SAVED[0], SAVED[-1]
+    page.goto(BASE)
+    page.get_by_role("link", name="Open the Cell lesson").click()
+    button(page, "Play lesson").click()
+    page.wait_for_function("document.querySelector('audio').currentTime > 3")
+    button(page, "Raise Hand").click()
+    held = page.evaluate("document.querySelector('audio').currentTime")
+    page.get_by_role("button", name=cell["doubt"], exact=True).click()
+    saved_answer(page, cell)
+    page.evaluate("window.__log.length = 0")
+    button(page, "Resume lesson").click()
+    check_restart(page, held, "resume")
+    page.get_by_role("link", name="Home").click()
+    page.get_by_role("link", name="Ask a doubt").click()
+    page.get_by_role("button", name=physics["doubt"], exact=True).click()
+    saved_answer(page, physics)
+    button(page, "Back to Home").click()
+    page.get_by_role("link", name="Parent report").click()
+    page.get_by_role("heading", name="studied on").wait_for()
+    page.get_by_role("link", name="Home").click()
+    page.get_by_role("link", name="Open the Cell lesson").wait_for()
+    print("  Home, lesson, doubt, resume, Physics, parent report, Home")
+
+
 def api(page):
     """The real route, without reaching the model."""
     post = lambda data: page.request.post(f"{BASE}/api/doubt", data=data)
@@ -1042,7 +1117,7 @@ def slow(page):
         print(f"  {then}: after {took:.1f}s")
 
 
-PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow)}
+PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, script)}
 
 if __name__ == "__main__":
     part = sys.argv[1]
@@ -1063,7 +1138,7 @@ if __name__ == "__main__":
         page.on("request", lambda r: problems.append(f"outside request: {r.url}")
                 if not r.url.startswith((BASE, "data:", "blob:")) else None)
         page.add_init_script(SPY)
-        if not part.startswith("live") and part not in ("offline", "boards"):
+        if not part.startswith("live") and part not in ("offline", "boards", "script"):
             stand_in_voice(page, 1)
         print(part)
         try:
