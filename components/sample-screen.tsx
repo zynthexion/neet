@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, type LucideIcon } from "lucide-react";
 import { SampleLabel } from "@/components/sample-label";
 import { TextSize } from "@/components/text-size";
 import { buttonVariants } from "@/components/ui/button";
+import { TONE, type Tone } from "@/lib/subject-tone";
 import { cn } from "@/lib/utils";
 
 export const heading = "font-heading text-[2.25rem] leading-[1.05] font-semibold text-balance md:text-display";
@@ -46,7 +47,8 @@ export function GoTo({ href, quiet, children }: { href: string; quiet?: boolean;
       href={href}
       className={cn(
         buttonVariants({ variant: quiet ? "secondary" : "default" }),
-        "h-12 self-start rounded-xl px-6 text-body font-semibold md:h-13",
+        "lift h-12 self-start rounded-xl px-6 text-body font-semibold md:h-13",
+        !quiet && "bg-ink text-white hover:bg-ink/90",
       )}
     >
       {children}
@@ -69,7 +71,19 @@ export function Field({ label, value }: { label: string; value: string }) {
 }
 
 /** How many were right, as a bar and in words. */
-export function Score({ name, correct, questions, note }: { name: string; correct: number; questions: number; note?: string }) {
+export function Score({
+  name,
+  correct,
+  questions,
+  note,
+  tone = "ink",
+}: {
+  name: string;
+  correct: number;
+  questions: number;
+  note?: string;
+  tone?: Tone;
+}) {
   return (
     <li className="flex flex-col gap-1.5 md:gap-2">
       <div className="flex items-baseline justify-between gap-4">
@@ -78,10 +92,19 @@ export function Score({ name, correct, questions, note }: { name: string; correc
           {correct} of {questions}
         </span>
       </div>
-      <div aria-hidden className="h-2 overflow-hidden rounded-full bg-foreground/10 md:h-2.5">
-        <div className="h-full rounded-full bg-ink" style={{ width: `${(correct / questions) * 100}%` }} />
+      <div aria-hidden className={cn("h-2 overflow-hidden rounded-full md:h-2.5", TONE[tone].wash)}>
+        <div className={cn("fill-x h-full rounded-full", TONE[tone].fill)} style={{ width: `${(correct / questions) * 100}%` }} />
       </div>
-      {note && <span className="text-small font-semibold text-ink md:text-body">{note}</span>}
+      {note && <span className={cn("text-small font-semibold md:text-body", TONE[tone].text)}>{note}</span>}
     </li>
+  );
+}
+
+/** A small coloured square with an icon, to mark what a card is about. */
+export function IconTile({ icon: Icon, tone = "ink", className }: { icon: LucideIcon; tone?: Tone; className?: string }) {
+  return (
+    <span aria-hidden className={cn("grid size-10 shrink-0 place-items-center rounded-xl md:size-11", TONE[tone].wash, TONE[tone].text, className)}>
+      <Icon className="size-5 md:size-6" strokeWidth={2.25} />
+    </span>
   );
 }

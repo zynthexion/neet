@@ -71,6 +71,18 @@
     /* The one shadow: only for what lifts off the page (slide, lesson card, Smartboard). */
     --shadow-lift: 0 1px 2px rgb(31 26 58 / 0.05), 0 12px 32px -16px rgb(31 26 58 / 0.22);
     --color-line: var(--line);
+
+    /* Subject colours, off the lesson screen only. */
+    --color-bio: var(--bio);
+    --color-bio-wash: var(--bio-wash);
+    --color-bio-deep: var(--bio-deep);
+    --color-phy: var(--phy);
+    --color-phy-wash: var(--phy-wash);
+    --color-phy-deep: var(--phy-deep);
+    --color-chem: var(--chem);
+    --color-chem-wash: var(--chem-wash);
+    --color-chem-deep: var(--chem-deep);
+    --color-ink-wash: var(--ink-wash);
 }
 
 :root {
@@ -113,6 +125,17 @@
     /* The pen on the slides: marks, arrows and handwriting. */
     --ink: #5F45C2;
     --ink-wash: #ECE7FD;
+    /* Each subject's own colour, used wherever that subject shows outside the lesson.
+       Main for marks and bars, wash for backgrounds, deep for text on the wash. */
+    --bio: #1FA672;
+    --bio-wash: #DDF4E8;
+    --bio-deep: #11704B;
+    --phy: #2B7BE4;
+    --phy-wash: #E0ECFC;
+    --phy-deep: #1B56A8;
+    --chem: #D63F7A;
+    --chem-wash: #FBE2EC;
+    --chem-deep: #A3285A;
 }
 
 .dark {
@@ -295,4 +318,85 @@ svg.rough-annotation {
   .pen-follow {
     display: none;
   }
+}
+
+/* Off the lesson: one entrance per page, bars that fill, cards that react. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.enter > * {
+  animation: rise-in 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+.enter > :nth-child(2) { --i: 1; }
+.enter > :nth-child(3) { --i: 2; }
+.enter > :nth-child(4) { --i: 3; }
+.enter > :nth-child(5) { --i: 4; }
+.enter > :nth-child(n + 6) { --i: 5; }
+@keyframes fill-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+.fill-x {
+  transform-origin: left;
+  animation: fill-x 700ms cubic-bezier(0.2, 0.7, 0.2, 1) 250ms both;
+}
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+.grow-y {
+  transform-origin: bottom;
+  animation: grow-y 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(250ms + var(--i, 0) * 60ms);
+}
+@keyframes pop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.12);
+  }
+}
+.pop {
+  animation: pop 450ms ease-out both;
+  animation-delay: calc(200ms + var(--i, 0) * 60ms);
+}
+.lift {
+  transition: transform 180ms ease-out, box-shadow 180ms ease-out, border-color 180ms;
+}
+.lift:hover,
+.lift:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 2px 4px rgb(31 26 58 / 0.06), 0 18px 36px -18px rgb(31 26 58 / 0.32);
+}
+@media (prefers-reduced-motion: reduce) {
+  .enter > *,
+  .fill-x,
+  .grow-y,
+  .pop {
+    animation: none;
+  }
+  .lift,
+  .lift:hover,
+  .lift:focus-visible {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* The cell on Home's lesson card: the drawing only, no labels. */
+.home-cell svg {
+  display: block;
+  height: 100%;
+  width: auto;
+}
+.home-cell [id^="label-"] {
+  display: none;
 }

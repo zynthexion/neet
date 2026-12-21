@@ -1,17 +1,28 @@
 import { cn } from "@/lib/utils";
 
-const pen = { fill: "none", stroke: "var(--ink)", strokeLinecap: "round", strokeLinejoin: "round" } as const;
+const penIn = (color = "var(--ink)") => ({ fill: "none", stroke: color, strokeLinecap: "round", strokeLinejoin: "round" }) as const;
 
 export type StopState = "done" | "now" | "next";
 
 /** Where a stop is on the day's path, drawn with the same pen as the marks on the slides. */
-export function Stop({ state, className }: { state: StopState; className?: string }) {
+export function Stop({
+  state,
+  className,
+  color = "var(--ink)",
+  style,
+}: {
+  state: StopState;
+  className?: string;
+  color?: string;
+  style?: React.CSSProperties;
+}) {
+  const pen = penIn(color);
   return (
-    <svg viewBox="0 0 48 48" aria-hidden className={cn("size-12 shrink-0", className)}>
+    <svg viewBox="0 0 48 48" aria-hidden className={cn("size-12 shrink-0", className)} style={style}>
       {state === "now" ? (
         <>
           <path d="M24 4C36 3 45 12 44 24S35 45 23 44 3 35 4 23 13 4 26 5" {...pen} strokeWidth={3.5} />
-          <circle cx={24} cy={24} r={11} fill="var(--ink)" />
+          <circle cx={24} cy={24} r={11} fill={color} />
         </>
       ) : (
         <path d="M25 10C33 10 39 16 38 25S32 39 23 38 9 32 10 23 17 10 27 11" {...pen} strokeWidth={3.5} />
@@ -22,9 +33,9 @@ export function Stop({ state, className }: { state: StopState; className?: strin
 }
 
 /** The line to the next stop: solid where the student has been, dashed where they have not. */
-export function Path({ travelled }: { travelled: boolean }) {
+export function Path({ travelled, color }: { travelled: boolean; color?: string }) {
   const style = {
-    ...pen,
+    ...penIn(color),
     strokeWidth: 4,
     strokeDasharray: travelled ? undefined : "2 14",
     vectorEffect: "non-scaling-stroke",

@@ -30,13 +30,20 @@ export default function WelcomePage() {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col gap-6 px-5 py-4 md:gap-8 md:px-10 md:py-6">
       <header className="flex items-center justify-between gap-4">
-        <p className="font-heading text-h2 leading-none font-bold">LearnWithAI</p>
+        <p className="flex items-center gap-2 font-heading text-h2 leading-none font-bold">
+          <span aria-hidden className="flex gap-1">
+            <span className="size-2.5 rounded-full bg-bio" />
+            <span className="size-2.5 rounded-full bg-phy" />
+            <span className="size-2.5 rounded-full bg-chem" />
+          </span>
+          LearnWithAI
+        </p>
         <div className="flex items-center gap-3">
           <SampleLabel />
           <TextSize className="max-md:hidden" />
         </div>
       </header>
-      <div className="grid flex-1 content-center items-center gap-8 lg:grid-cols-2 lg:gap-16">
+      <div className="enter grid flex-1 content-center items-center gap-8 lg:grid-cols-2 lg:gap-16">
         <section className="flex flex-col gap-5 md:gap-8">
           <h1 className="font-heading text-[2.75rem] leading-none font-semibold text-balance md:text-[4rem]">
             Stuck in a lesson? Raise your hand.
@@ -47,7 +54,22 @@ export default function WelcomePage() {
             <GoTo href="/login" quiet>Log in</GoTo>
           </nav>
         </section>
-        <LessonLine />
+        <div className="flex flex-col gap-6">
+          <LessonLine />
+          <ul aria-label="Subjects" className="flex flex-wrap justify-center gap-2.5">
+            {(
+              [
+                ["Biology", "bg-bio-wash text-bio-deep"],
+                ["Physics", "bg-phy-wash text-phy-deep"],
+                ["Chemistry", "bg-chem-wash text-chem-deep"],
+              ] as const
+            ).map(([name, colour]) => (
+              <li key={name} className={`rounded-full px-4 py-1.5 text-body font-semibold ${colour}`}>
+                {name}
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </main>
   );

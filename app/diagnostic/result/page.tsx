@@ -13,7 +13,7 @@ const listTitle = "font-heading text-h2 font-semibold";
 export default function DiagnosticResultPage() {
   return (
     <SampleScreen title="First test result">
-      <div className="grid flex-1 gap-8 lg:grid-cols-2 lg:items-center lg:gap-16">
+      <div className="enter grid flex-1 gap-8 lg:grid-cols-2 lg:items-center lg:gap-16">
         <section className="flex flex-col gap-5 md:gap-8">
           <h1 className={heading}>Start with the cell.</h1>
           <p className={lead}>
@@ -26,7 +26,7 @@ export default function DiagnosticResultPage() {
             <h2 className={listTitle}>These come first</h2>
             <ul className={list}>
               {first.map((t) => (
-                <Score key={t.topic} name={t.topic} correct={t.correct} questions={each} note={t.plan} />
+                <Score key={t.topic} name={t.topic} correct={t.correct} questions={each} note={t.plan} tone="bio" />
               ))}
             </ul>
           </section>
@@ -34,7 +34,7 @@ export default function DiagnosticResultPage() {
             <h2 className={listTitle}>A good start, so these come later</h2>
             <ul className={list}>
               {later.map((t) => (
-                <Score key={t.topic} name={t.topic} correct={t.correct} questions={each} />
+                <Score key={t.topic} name={t.topic} correct={t.correct} questions={each} tone="bio" />
               ))}
             </ul>
           </section>

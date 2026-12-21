@@ -48,7 +48,7 @@ export function LessonStatus({ lessonId, title, timings, parts, detail }: Props)
         </p>
         <h2 className="mt-1 font-heading text-[1.625rem] leading-tight font-semibold text-balance md:text-h1">{title}</h2>
       </div>
-      <Link href="/lesson/cell" className={cn(buttonVariants(), "h-12 rounded-xl px-6 text-body font-semibold md:h-13")}>
+      <Link href="/lesson/cell" className={cn(buttonVariants(), "h-12 rounded-xl bg-ink px-6 text-body font-semibold text-white hover:bg-ink/90 md:h-13")}>
         {action}
       </Link>
     </>

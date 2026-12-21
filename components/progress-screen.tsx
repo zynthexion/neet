@@ -64,7 +64,7 @@ export function ProgressScreen({ lessonId, title, href, slides }: Props) {
       </header>
 
       {stored !== null && (
-        <div className="grid flex-1 gap-6 lg:grid-cols-2 lg:gap-8">
+        <div className="enter grid flex-1 gap-6 lg:grid-cols-2 lg:gap-8">
           <section className="flex flex-col gap-6 lg:justify-between lg:py-4">
             <div className="flex flex-col gap-3">
               <h1 className="font-heading text-[2.25rem] leading-[1.05] font-semibold text-balance md:text-display">
@@ -108,7 +108,7 @@ export function ProgressScreen({ lessonId, title, href, slides }: Props) {
               </div>
             ) : (
               <div className="flex flex-wrap gap-3 md:gap-5">
-                <Link href={href} className={cn(buttonVariants(), bigButton)}>
+                <Link href={href} className={cn(buttonVariants(), bigButton, "lift bg-ink text-white hover:bg-ink/90")}>
                   {started ? "Go to the lesson" : "Open the lesson"}
                 </Link>
                 {started && (
@@ -121,9 +121,14 @@ export function ProgressScreen({ lessonId, title, href, slides }: Props) {
           </section>
 
           <ol aria-label={title} className="flex flex-col gap-1 rounded-[20px] border border-line bg-card p-4 max-lg:order-none md:p-6 lg:justify-between">
-            {rows.map(({ name, status, state }) => (
+            {rows.map(({ name, status, state }, i) => (
               <li key={name} className="flex items-center gap-3 py-1.5 md:gap-4">
-                <Stop state={state} className="size-8 md:size-10" />
+                <Stop
+                  state={state}
+                  color="var(--bio)"
+                  className={cn("size-8 md:size-10", state === "done" && "pop")}
+                  style={{ "--i": i } as React.CSSProperties}
+                />
                 <div>
                   <p className="text-body leading-tight font-semibold text-pretty md:text-[1.1875rem]">{name}</p>
                   <p className="text-small text-muted-foreground">{status}</p>

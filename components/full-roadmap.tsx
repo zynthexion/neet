@@ -6,6 +6,7 @@ import { useSavedLesson } from "@/components/lesson-status";
 import { chapterStatus, STATUS_WORD, StatusMark, type Status } from "@/components/status-mark";
 import { buttonVariants } from "@/components/ui/button";
 import { isPassed, positionAt, type Timings } from "@/lib/lesson";
+import { TONE, tone } from "@/lib/subject-tone";
 import { cn } from "@/lib/utils";
 
 type Topic = { title: string; status: string };
@@ -51,17 +52,30 @@ export function FullRoadmap({ subjects, lesson }: Props) {
         <p className={detail}>The Cell chapter shows what was done on this laptop.</p>
       </div>
       <div className="grid items-start gap-4 lg:grid-cols-3 lg:gap-6">
-        {rows.map(({ name, chapters }) => (
-          <section key={name} aria-label={name} className="flex flex-col rounded-[20px] border border-line bg-card px-5 pt-5 pb-2">
-            <h2 className="pb-3 font-heading text-h2 leading-none font-semibold">{name}</h2>
-            <ul>
+        {rows.map(({ name, chapters }) => {
+          const t = TONE[tone(name)];
+          const finished = chapters.filter((c) => c.status === "done").length;
+          return (
+          <section key={name} aria-label={name} className="flex flex-col overflow-hidden rounded-[20px] border border-line bg-card">
+            <div className={cn("flex flex-col gap-2.5 px-5 pt-4 pb-4", t.wash)}>
+              <div className="flex items-baseline justify-between gap-3">
+                <h2 className={cn("font-heading text-h2 leading-none font-semibold", t.text)}>{name}</h2>
+                <p className={cn("text-small font-semibold", t.text)}>
+                  {finished} of {chapters.length} done
+                </p>
+              </div>
+              <div aria-hidden className="h-2 overflow-hidden rounded-full bg-card">
+                <div className={cn("fill-x h-full rounded-full", t.fill)} style={{ width: `${(finished / chapters.length) * 100}%` }} />
+              </div>
+            </div>
+            <ul className="px-5 pb-2">
               {chapters.map((c) => {
                 const done = c.topics.filter((t) => t.status === "done").length;
                 return (
                   <li key={c.title} data-chapter={c.title} data-status={c.status}>
                     <details open={c.live} className="group border-t border-line">
                       <summary className="flex cursor-pointer list-none items-center gap-3 py-3 focus-visible:outline-3 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
-                        <StatusMark status={c.status} className="size-8" />
+                        <StatusMark status={c.status} className="size-8" color={t.color} />
                         <div className="flex-1">
                           <p className="text-body leading-tight font-semibold text-pretty">{c.title}</p>
                           <p className={detail}>
@@ -71,18 +85,18 @@ export function FullRoadmap({ subjects, lesson }: Props) {
                         <ChevronDown aria-hidden className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
                       </summary>
                       <ol aria-label={`Topics in ${c.title}`} className="flex flex-col gap-2 pb-4 pl-1">
-                        {c.topics.map((t) => (
-                          <li key={t.title} data-status={t.status} className="flex items-center gap-3">
-                            <StatusMark status={t.status} className="size-6" />
-                            <span className="flex-1 text-small leading-tight text-pretty md:text-body">{t.title}</span>
-                            <span className={cn(detail, "shrink-0")}>{STATUS_WORD[t.status]}</span>
+                        {c.topics.map((topic) => (
+                          <li key={topic.title} data-status={topic.status} className="flex items-center gap-3">
+                            <StatusMark status={topic.status} className="size-6" color={t.color} />
+                            <span className="flex-1 text-small leading-tight text-pretty md:text-body">{topic.title}</span>
+                            <span className={cn(detail, "shrink-0")}>{STATUS_WORD[topic.status]}</span>
                           </li>
                         ))}
                       </ol>
                       {c.live && (
                         <Link
                           href={lesson.href}
-                          className={cn(buttonVariants(), "mb-4 h-10 rounded-xl px-4 text-small font-semibold md:text-body")}
+                          className={cn(buttonVariants(), "lift mb-4 h-10 rounded-xl px-4 text-small font-semibold text-white md:text-body", t.button, "hover:opacity-90")}
                         >
                           Open the lesson
                         </Link>
@@ -93,7 +107,8 @@ export function FullRoadmap({ subjects, lesson }: Props) {
               })}
             </ul>
           </section>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

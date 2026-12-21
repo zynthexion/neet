@@ -1196,6 +1196,8 @@ def mock(page):
                  f"{asked} in all: {week['doubts']['answered']} answered at once, {week['doubts']['teacher']} sent"):
         assert fact in text, f"{fact} is not in: {text}"
     assert week["lessons"]["finished"] <= week["lessons"]["planned"] and week["practice"]["correct"] <= week["practice"]["questions"]
+    # The bars grow in; measure them once they have.
+    page.wait_for_function("() => document.getAnimations().every(a => a.playState !== 'running')")
     heights = page.locator("[data-minutes]").evaluate_all("all => all.map(b => [+b.dataset.minutes, b.getBoundingClientRect().height])")
     assert [m for m, _ in heights] == minutes
     scale = max(h for _, h in heights) / max(minutes)
@@ -1948,7 +1950,63 @@ def invite(page):
     print("  presenter link only, and clearly a preview")
 
 
-PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large, usage, diagrams, invite)}
+OFF_LESSON = ["", "?view=roadmap", "menu", "welcome", "login", "signup", "diagnostic", "diagnostic/result",
+              "subjects", "practice", "progress", "report", "profile"]
+
+
+def colour(page):
+    """Off the lesson: subject colours readable, no Raise Hand yellow, calm motion that stops for reduced motion."""
+    css = Path("app/globals.css").read_text()
+
+    def hex_of(name):
+        return re.search(rf"--{name}: (#[0-9A-Fa-f]{{6}});", css).group(1)
+
+    def luminance(h):
+        c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+    def ratio(a, b):
+        hi, lo = sorted((luminance(a), luminance(b)), reverse=True)
+        return (hi + 0.05) / (lo + 0.05)
+
+    for t in ("bio", "phy", "chem"):
+        deep = hex_of(f"{t}-deep")
+        for back in (hex_of(f"{t}-wash"), "#FFFFFF", hex_of("background")):
+            assert ratio(deep, back) >= 4.5, f"{t}-deep on {back}: {ratio(deep, back):.2f}"
+        print(f"  {t}: text {ratio(deep, hex_of(f'{t}-wash')):.1f}:1 on its wash, white on its button {ratio(deep, '#FFFFFF'):.1f}:1")
+
+    yellow = """() => [...document.querySelectorAll('main *')].filter(e => {
+        const s = getComputedStyle(e);
+        return [s.color, s.backgroundColor, s.borderTopColor, s.fill, s.stroke].includes('rgb(255, 176, 0)');
+    }).length"""
+    running = "() => document.getAnimations().filter(a => a.playState === 'running').length"
+    for width, height in ((390, 844), (1366, 768)):
+        page.set_viewport_size({"width": width, "height": height})
+        for path in OFF_LESSON:
+            page.goto(f"{BASE}/{path}")
+            page.wait_for_timeout(1300)
+            assert page.evaluate(yellow) == 0, f"{path}: uses Raise Hand yellow"
+            over = page.evaluate("document.documentElement.scrollWidth - innerWidth")
+            assert over <= 1, f"{width} {path}: {over}px too wide"
+    print("  no yellow and nothing too wide, phone and laptop")
+
+    moved = []
+    for path in OFF_LESSON:
+        page.goto(f"{BASE}/{path}")
+        page.wait_for_timeout(100)
+        moved.append(page.evaluate(running))
+    assert sum(moved) > 0, "Nothing animates on the way in"
+    page.emulate_media(reduced_motion="reduce")
+    for path in OFF_LESSON:
+        page.goto(f"{BASE}/{path}")
+        page.wait_for_timeout(100)
+        n = page.evaluate(running)
+        assert n == 0, f"{path}: {n} animations with reduced motion"
+    print(f"  {sum(moved)} entrance animations, none with reduced motion")
+
+
+PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large, usage, diagrams, invite, colour)}
 
 if __name__ == "__main__":
     part = sys.argv[1]

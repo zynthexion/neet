@@ -11,15 +11,15 @@ const days = week.minutes.filter((d) => d.minutes).length;
 const longest = Math.max(...week.minutes.map((d) => d.minutes));
 const doubts = week.doubts.answered + week.doubts.teacher;
 
-const facts = [
+const facts: { name: string; value: string; dot?: string }[] = [
   { name: "Lessons finished", value: `${week.lessons.finished} of ${week.lessons.planned}` },
   { name: "Practice", value: `${week.practice.correct} of ${week.practice.questions} correct` },
   {
     name: "Doubts asked",
     value: `${doubts} in all: ${week.doubts.answered} answered at once, ${week.doubts.teacher} sent to a subject teacher`,
   },
-  { name: "Going well", value: week.goingWell },
-  { name: "Needs more time", value: week.needsTime },
+  { name: "Going well", value: week.goingWell, dot: "bg-bio" },
+  { name: "Needs more time", value: week.needsTime, dot: "bg-chem" },
   { name: "Next week", value: week.next },
 ];
 
@@ -35,7 +35,7 @@ export default function ReportPage() {
         <SampleLabel />
       </header>
 
-      <div className="grid flex-1 gap-6 lg:grid-cols-2 lg:gap-8">
+      <div className="enter grid flex-1 gap-6 lg:grid-cols-2 lg:gap-8">
         <section className="flex flex-col gap-6 rounded-[20px] border border-line bg-card p-5 md:gap-8 md:p-8">
           <div className="flex flex-col gap-3">
             <h1 className="font-heading text-[2.25rem] leading-[1.05] font-semibold text-balance md:text-display">
@@ -49,7 +49,7 @@ export default function ReportPage() {
           <figure className="flex min-h-56 flex-1 flex-col gap-3">
             <figcaption className="text-small font-semibold text-muted-foreground md:text-body">Minutes each day</figcaption>
             <ul className="flex flex-1 gap-2 border-b border-line md:gap-4">
-              {week.minutes.map(({ day, minutes }) => (
+              {week.minutes.map(({ day, minutes }, i) => (
                 <li key={day} className="relative flex flex-1 flex-col items-center justify-end">
                   <span className="sr-only">{day}: </span>
                   <span className={minutes ? "text-small font-semibold md:text-body" : "text-small text-muted-foreground md:text-body"}>
@@ -60,8 +60,8 @@ export default function ReportPage() {
                   <span
                     aria-hidden
                     data-minutes={minutes}
-                    className="w-full max-w-12 shrink-0 rounded-t-lg bg-ink"
-                    style={{ height: `${(minutes / longest) * 76}%` }}
+                    className="grow-y w-full max-w-12 shrink-0 rounded-t-lg bg-ink"
+                    style={{ height: `${(minutes / longest) * 76}%`, "--i": i } as React.CSSProperties}
                   />
                 </li>
               ))}
@@ -78,9 +78,12 @@ export default function ReportPage() {
 
         <section className="flex flex-col gap-6">
           <dl className="flex flex-col rounded-[20px] border border-line bg-card px-5 md:px-8 lg:flex-1 lg:justify-between">
-            {facts.map(({ name, value }) => (
+            {facts.map(({ name, value, dot }) => (
               <div key={name} className="grid gap-x-6 gap-y-0.5 border-b border-line py-3 last:border-b-0 md:grid-cols-[11rem_1fr] md:items-baseline">
-                <dt className="text-small text-muted-foreground md:text-body">{name}</dt>
+                <dt className="flex items-center gap-2 text-small text-muted-foreground md:text-body">
+                  {dot && <span aria-hidden className={`size-2.5 shrink-0 rounded-full ${dot}`} />}
+                  {name}
+                </dt>
                 <dd className="text-body leading-snug font-semibold text-pretty md:text-[1.1875rem]">{value}</dd>
               </div>
             ))}

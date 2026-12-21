@@ -1,4 +1,5 @@
 import { heading, item, lead, SampleScreen, Score, small, card } from "@/components/sample-screen";
+import { TONE, tone } from "@/lib/subject-tone";
 import { cn } from "@/lib/utils";
 import sample from "@/content/sample.json";
 
@@ -11,7 +12,7 @@ const partTitle = "font-heading text-h2 leading-none font-semibold";
 export default function PracticePage() {
   return (
     <SampleScreen title="Practice and tests">
-      <div className="flex flex-1 flex-col justify-center gap-8">
+      <div className="enter flex flex-1 flex-col justify-center gap-8">
         <div className="flex flex-col gap-3">
           <h1 className={heading}>Practise what you just learned</h1>
           <p className={lead}>The practice sets and tests do not open in this demo.</p>
@@ -20,12 +21,19 @@ export default function PracticePage() {
           <section className={cn(card, part)}>
             <h2 className={partTitle}>Practice sets</h2>
             <ul className={part}>
-              {sets.map(({ title, status }) => (
-                <li key={title}>
-                  <p className={item}>{title}</p>
-                  <p className={small}>{status}</p>
-                </li>
-              ))}
+              {sets.map(({ title, status }) => {
+                // The sets are named by topic; motion is Physics, the rest are Biology.
+                const t = TONE[/motion/i.test(title) ? "phy" : "bio"];
+                return (
+                  <li key={title} className="flex items-start gap-3.5">
+                    <span aria-hidden className={cn("mt-1 size-3.5 shrink-0 rounded-full", t.fill)} />
+                    <div>
+                      <p className={item}>{title}</p>
+                      <p className={small}>{status}</p>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           </section>
           <section className={cn(card, part)}>
@@ -37,7 +45,7 @@ export default function PracticePage() {
             </div>
             <ul className={part}>
               {mock.map((s) => (
-                <Score key={s.subject} name={s.subject} correct={s.correct} questions={s.questions} />
+                <Score key={s.subject} name={s.subject} correct={s.correct} questions={s.questions} tone={tone(s.subject)} />
               ))}
             </ul>
           </section>

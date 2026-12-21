@@ -8,7 +8,7 @@ const topics = first.length + later.length;
 export default function DiagnosticPage() {
   return (
     <SampleScreen title="First test">
-      <div className="grid flex-1 content-center gap-8 lg:grid-cols-2 lg:items-center lg:gap-16">
+      <div className="enter grid flex-1 content-center gap-8 lg:grid-cols-2 lg:items-center lg:gap-16">
         <div className="flex flex-col gap-3">
           <h1 className={heading}>Let&rsquo;s find where to start.</h1>
           <p className={lead}>
@@ -16,7 +16,13 @@ export default function DiagnosticPage() {
           </p>
         </div>
         <section className={cn(card, "flex flex-col gap-4")}>
-          <p className={small}>Question 1 of {topics * each}</p>
+          <div className="flex items-center justify-between gap-3">
+            <p className={small}>Question 1 of {topics * each}</p>
+            <p className="rounded-full bg-bio-wash px-3 py-0.5 text-small font-semibold text-bio-deep">Biology</p>
+          </div>
+          <div aria-hidden className="h-2 overflow-hidden rounded-full bg-bio-wash">
+            <div className="fill-x h-full rounded-full bg-bio" style={{ width: `${100 / (topics * each)}%` }} />
+          </div>
           <h2 className="font-heading text-h2 leading-tight font-semibold text-balance md:text-[1.75rem]">{question.text}</h2>
           <ul className="flex flex-col gap-2.5">
             {question.options.map((option, i) => (

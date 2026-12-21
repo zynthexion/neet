@@ -10,13 +10,13 @@ export const STATUS_WORD: Record<Status, string> = {
   revise: "Revise",
 };
 
-const pen = { fill: "none", stroke: "var(--ink)", strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
 /** Drawn with the same pen as the roadmap. Always shown with its word, never by shape alone. */
-export function StatusMark({ status, className }: { status: Status; className?: string }) {
+export function StatusMark({ status, className, color = "var(--ink)" }: { status: Status; className?: string; color?: string }) {
   if (status !== "revise") {
-    return <Stop state={status === "done" ? "done" : status === "doing" ? "now" : "next"} className={className} />;
+    return <Stop state={status === "done" ? "done" : status === "doing" ? "now" : "next"} className={className} color={color} />;
   }
+  const pen = { fill: "none", stroke: color, strokeLinecap: "round", strokeLinejoin: "round" } as const;
   return (
     <svg viewBox="0 0 48 48" aria-hidden className={cn("size-12 shrink-0", className)}>
       {/* Round again: most of a circle, with an arrowhead where it ends. */}

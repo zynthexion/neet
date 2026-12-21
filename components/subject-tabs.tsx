@@ -7,12 +7,13 @@ import { ChevronDown } from "lucide-react";
 import { Stop } from "@/components/roadmap-line";
 import { buttonVariants } from "@/components/ui/button";
 import { formatTime, isPassed, readProgress, storedProgress } from "@/lib/lesson";
+import { TONE, tone } from "@/lib/subject-tone";
 import { cn } from "@/lib/utils";
 
-const pen = { fill: "none", stroke: "var(--ink)", strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 3.5 } as const;
 
 /** Drawn with the same pen as the slides, in place of pictures. */
-function Kind({ kind }: { kind: "lesson" | "test" }) {
+function Kind({ kind, color }: { kind: "lesson" | "test"; color: string }) {
+  const pen = { fill: "none", stroke: color, strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 3.5 } as const;
   return (
     <svg viewBox="0 0 48 48" aria-hidden className="size-8 shrink-0 md:size-9">
       <path d="M8 10C20 8 30 9 41 10S42 30 40 39 18 40 8 39 6 20 8 10" {...pen} />
@@ -51,8 +52,12 @@ export function SubjectTabs({ subjects, lesson }: Props) {
           <Tabs.Tab
             key={s.name}
             value={s.name}
-            className="h-10 rounded-lg px-4 text-body font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-3 focus-visible:outline-ring data-active:bg-card data-active:text-foreground data-active:shadow-sm md:h-11 md:px-6"
+            className={cn(
+              "flex h-10 items-center gap-1.5 rounded-lg px-3 text-body sm:gap-2 sm:px-4 font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-3 focus-visible:outline-ring data-active:shadow-sm md:h-11 md:px-6",
+              { bio: "data-active:bg-bio-wash data-active:text-bio-deep", phy: "data-active:bg-phy-wash data-active:text-phy-deep", chem: "data-active:bg-chem-wash data-active:text-chem-deep", ink: "data-active:bg-card" }[tone(s.name)],
+            )}
           >
+            <span aria-hidden className={cn("size-2.5 rounded-full", TONE[tone(s.name)].fill)} />
             {s.name}
           </Tabs.Tab>
         ))}
@@ -60,8 +65,9 @@ export function SubjectTabs({ subjects, lesson }: Props) {
 
       {subjects.map((s) => {
         const ready = s.chapters.filter((c) => c === lesson.title).length;
+        const t = TONE[tone(s.name)];
         return (
-          <Tabs.Panel key={s.name} value={s.name} className="data-ending-style:hidden flex flex-col rounded-[20px] border border-line bg-card px-5 pt-4 pb-1 focus-visible:outline-none md:px-7">
+          <Tabs.Panel key={s.name} value={s.name} className="enter data-ending-style:hidden flex flex-col rounded-[20px] border border-line bg-card px-5 pt-4 pb-1 focus-visible:outline-none md:px-7">
             <p className={cn(detail, "pb-2")}>
               {s.chapters.length} chapters, {ready} ready in this demo
             </p>
@@ -82,7 +88,7 @@ export function SubjectTabs({ subjects, lesson }: Props) {
                       <ol aria-label={`Parts of ${chapter}`} className="flex flex-col gap-2.5 pb-4 md:pl-1">
                         {lesson.parts.map((part, i) => (
                           <li key={part.title} className="flex items-center gap-4 md:gap-5" data-seconds={part.seconds}>
-                            <Stop state={isPassed(progress, i) ? "done" : "next"} className="size-7 md:size-8" />
+                            <Stop state={isPassed(progress, i) ? "done" : "next"} className="size-7 md:size-8" color={t.color} />
                             <span className="flex-1 text-body leading-tight text-pretty">{part.title}</span>
                             <span className={cn(detail, "shrink-0 tabular-nums")}>{formatTime(part.seconds)}</span>
                           </li>
@@ -90,7 +96,7 @@ export function SubjectTabs({ subjects, lesson }: Props) {
                       </ol>
                       <Link
                         href={lesson.href}
-                        className={cn(buttonVariants(), "mb-4 h-11 rounded-xl px-5 text-body font-semibold")}
+                        className={cn(buttonVariants(), "lift mb-4 h-11 rounded-xl px-5 text-body font-semibold text-white hover:opacity-90", t.button)}
                       >
                         Open the lesson
                       </Link>
@@ -98,7 +104,7 @@ export function SubjectTabs({ subjects, lesson }: Props) {
                   </li>
                 ) : (
                   <li key={chapter} className={row}>
-                    <Kind kind="lesson" />
+                    <Kind kind="lesson" color={t.color} />
                     <div>
                       <p className={cn(name, "font-normal")}>{chapter}</p>
                       <p className={detail}>Not in this demo</p>
@@ -108,7 +114,7 @@ export function SubjectTabs({ subjects, lesson }: Props) {
               )}
               {s.chapters.includes(lesson.title) && (
                 <li className={row}>
-                  <Kind kind="test" />
+                  <Kind kind="test" color={t.color} />
                   <div>
                     <p className={cn(name, "font-normal")}>Chapter test, 10 questions</p>
                     <p className={detail}>Not in this demo</p>
