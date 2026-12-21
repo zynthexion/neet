@@ -148,6 +148,9 @@
 .board-step {
   animation: board-write 700ms ease-out both;
 }
+.board-word {
+  animation: board-write 200ms linear both; /* timing set per word */
+}
 /* The pen on the slides. */
 .ink-write {
   animation: board-write 900ms ease-out both;
@@ -185,7 +188,8 @@
 @media (prefers-reduced-motion: reduce) {
   .ink-write,
   .ink-draw,
-  .board-step {
+  .board-step,
+  .board-word {
     animation: none;
   }
   .pen-follow {

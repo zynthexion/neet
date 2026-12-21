@@ -7,6 +7,8 @@ import type { Board } from "@/lib/doubt";
 import { cn } from "@/lib/utils";
 
 const STEP_GAP_MS = 900; // pace without a voice
+// Time to write a step: about as fast as a quick hand, within limits.
+const writeMs = (text: string) => Math.min(1500, Math.max(500, text.length * 18));
 const VOICE_WAIT_MS = 4000;
 
 type Props = {
@@ -90,24 +92,58 @@ export function Smartboard({ board, saved, voiceStatus, voiceProgress }: Props) 
       )}
       <ol className="flex flex-col gap-3 text-[clamp(1.25rem,min(2.4vw,4vh),2.5rem)] leading-tight font-medium md:gap-[2vh]">
         {steps.map((step, i) => (
-          <li key={i} className={cn("flex gap-4", i < shown ? "board-step" : "invisible")}>
-            <span className="w-[1ch] shrink-0 font-heading font-bold">{i + 1}</span>
-            <span>{step}</span>
+          <li key={i} className={cn("flex gap-4", i >= shown && "invisible")}>
+            <span className={cn("w-[1ch] shrink-0 font-heading font-bold", i < shown && "board-step")}>{i + 1}</span>
+            <Chalk text={step} writing={i < shown} />
           </li>
         ))}
       </ol>
       {result && (
-        <div className={cn("mt-auto flex flex-col gap-1", shown === total ? "board-step" : "invisible")}>
+        <div className={cn("mt-auto flex flex-col gap-1", shown < total && "invisible")}>
           <p className="font-heading text-[clamp(1.375rem,min(2.6vw,4.4vh),2.75rem)] leading-tight font-bold">
             {/* Never split "≈ 34.69 m" across two lines. */}
-            {result.replace(/(≈ )?(-?[\d.]+) /g, (value) => value.replaceAll(" ", "\u00a0"))}
+            <Chalk text={result.replace(/(≈ )?(-?[\d.]+) /g, (value) => value.replaceAll(" ", "\u00a0"))} writing={shown === total} />
           </p>
-          <p className="flex items-center gap-2 text-base md:text-xl">
+          <p
+            className={cn("flex items-center gap-2 text-base md:text-xl", shown === total && "board-step")}
+            style={{ animationDelay: `${writeMs(result)}ms` }}
+          >
             <Calculator aria-hidden className="size-5 md:size-6" />
             Checked by calculator
           </p>
         </div>
       )}
     </section>
+  );
+}
+
+/**
+ * Written on word by word, in reading order. Wiping the whole step at once showed a short
+ * second line in full while the first was still half written, which looked cut off.
+ */
+function Chalk({ text, writing }: { text: string; writing: boolean }) {
+  // Split on ordinary spaces only, so "≈ 34.69 m" stays together.
+  const words = text.split(" ");
+  // One word at a time, each taking its share of the letters, like a pen moving along.
+  const perLetter = writeMs(text) / words.join("").length;
+  const starts = words.map((_, i) => words.slice(0, i).join("").length * perLetter);
+  return (
+    <span>
+      {words.map((word, i) => {
+        const start = starts[i];
+        return (
+          <span key={i}>
+            {i > 0 && " "}
+            <span
+              data-word
+              className={cn("inline-block", writing && "board-word")}
+              style={writing ? { animationDelay: `${Math.round(start)}ms`, animationDuration: `${Math.round(word.length * perLetter)}ms` } : undefined}
+            >
+              {word}
+            </span>
+          </span>
+        );
+      })}
+    </span>
   );
 }

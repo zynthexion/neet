@@ -1618,6 +1618,34 @@ def boards(page):
     print("  all five fit every screen")
 
 
+def writing(page):
+    """A step that wraps is written in reading order, so no line runs ahead of the one above it."""
+    page.set_viewport_size({"width": 390, "height": 844})
+    long_step = "Found free in the cytoplasm, on the rough ER, and inside mitochondria and chloroplasts"
+    reply = {**ANSWER, "board": {"title": "Where ribosomes are", "steps": [long_step]}}
+    stand_in(page, reply)
+    page.goto(f"{BASE}/doubt")
+    ask(page)
+    step = page.locator("ol li").first
+    step.locator("[data-word]").first.wait_for()
+    lines = step.locator("[data-word]").evaluate_all("ws => new Set(ws.map(w => w.offsetTop)).size")
+    assert lines >= 2, f"The test step should wrap, but takes {lines} line"
+    seen = 0
+    for _ in range(12):
+        done = step.locator("[data-word]").evaluate_all(
+            "ws => ws.map(w => w.getAnimations()[0]?.effect.getComputedTiming().progress ?? 1)")
+        assert all(a >= b for a, b in zip(done, done[1:])), f"A later word is ahead of an earlier one: {done}"
+        assert sum(0 < d < 1 for d in done) <= 1, f"More than one word half written: {done}"
+        seen += 0 < sum(done) < len(done)
+        page.wait_for_timeout(60)
+    assert seen >= 3, "Never caught it mid-write"
+    page.wait_for_timeout(1600)  # the longest step takes 1.5 s
+    done = step.locator("[data-word]").evaluate_all(
+        "ws => ws.map(w => w.getAnimations()[0]?.effect.getComputedTiming().progress ?? 1)")
+    assert all(d == 1 for d in done) and step.locator("[data-word]").count() == len(long_step.split())
+    print(f"  a step on {lines} lines is written in reading order")
+
+
 def slow(page):
     """Sarvam never replies. Needs a server with scripts/slow-internet.mjs."""
     raise_hand(page)
@@ -1632,7 +1660,7 @@ def slow(page):
         print(f"  {then}: after {took:.1f}s")
 
 
-PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, script, livedemo, skip, progress, say, liveknow, liveanswer)}
+PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, script, livedemo, writing, skip, progress, say, liveknow, liveanswer)}
 
 if __name__ == "__main__":
     part = sys.argv[1]
