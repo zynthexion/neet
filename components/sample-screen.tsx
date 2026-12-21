@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { SampleLabel } from "@/components/sample-label";
+import { TextSize } from "@/components/text-size";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export const heading = "font-heading text-[clamp(2.25rem,min(4.6vw,8.5vh),5.25rem)] leading-[1.02] font-bold text-balance";
-export const lead = "text-xl text-pretty text-muted-foreground md:text-3xl";
-export const small = "text-lg text-muted-foreground md:text-2xl";
-export const item = "text-xl leading-tight font-semibold text-pretty md:text-[clamp(1.375rem,1.7vw,2rem)]";
+export const heading = "font-heading text-[2.25rem] leading-[1.05] font-semibold text-balance md:text-display";
+export const lead = "text-body text-pretty text-muted-foreground md:text-h2";
+export const small = "text-small text-muted-foreground md:text-body";
+export const item = "text-body leading-tight font-semibold text-pretty md:text-[1.1875rem]";
 export const textLink = "rounded-sm font-semibold text-foreground underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-ring";
 
 type FrameProps = {
@@ -18,16 +19,20 @@ type FrameProps = {
   children: React.ReactNode;
 };
 
+/** A white card with a fine line, for one part of a screen. */
+export const card = "rounded-[20px] border border-line bg-card p-5 md:p-7";
+
 /** The frame for a screen that only shows how the app will look. Nothing on it is saved or sent. */
 export function SampleScreen({ title, back = { href: "/", name: "Home" }, sample = true, children }: FrameProps) {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-[110rem] flex-col gap-6 px-5 py-5 md:gap-8 md:px-14 md:py-8">
-      <header className="flex items-center gap-3 text-lg md:text-2xl">
+    <main className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col gap-6 px-5 py-4 md:gap-8 md:px-10 md:py-6">
+      <header className="flex min-h-9 items-center gap-3 text-body">
         <Link href={back.href} aria-label={back.name} className="-m-2 rounded-lg p-2 focus-visible:outline-3 focus-visible:outline-ring">
-          <ArrowLeft className="size-6 md:size-8" />
+          <ArrowLeft className="size-5" />
         </Link>
         <p className="mr-auto font-semibold">{title}</p>
         {sample && <SampleLabel />}
+        <TextSize className="max-md:hidden" />
       </header>
       {children}
     </main>
@@ -41,7 +46,7 @@ export function GoTo({ href, quiet, children }: { href: string; quiet?: boolean;
       href={href}
       className={cn(
         buttonVariants({ variant: quiet ? "secondary" : "default" }),
-        "h-14 self-start rounded-2xl px-6 text-xl font-semibold md:h-18 md:px-10 md:text-3xl",
+        "h-12 self-start rounded-xl px-6 text-body font-semibold md:h-13",
       )}
     >
       {children}
@@ -57,7 +62,7 @@ export function Field({ label, value }: { label: string; value: string }) {
       <input
         readOnly
         value={value}
-        className="h-13 w-full rounded-xl border-2 border-foreground/25 bg-card px-4 text-xl font-semibold focus-visible:outline-3 focus-visible:outline-ring md:h-16 md:px-5 md:text-3xl"
+        className="h-12 w-full rounded-xl border border-line bg-card px-4 text-body font-semibold focus-visible:outline-3 focus-visible:outline-ring md:h-13"
       />
     </label>
   );
@@ -73,10 +78,10 @@ export function Score({ name, correct, questions, note }: { name: string; correc
           {correct} of {questions}
         </span>
       </div>
-      <div aria-hidden className="h-3 overflow-hidden rounded-full bg-foreground/10 md:h-4">
+      <div aria-hidden className="h-2 overflow-hidden rounded-full bg-foreground/10 md:h-2.5">
         <div className="h-full rounded-full bg-ink" style={{ width: `${(correct / questions) * 100}%` }} />
       </div>
-      {note && <span className="text-lg font-semibold text-ink md:text-2xl">{note}</span>}
+      {note && <span className="text-small font-semibold text-ink md:text-body">{note}</span>}
     </li>
   );
 }

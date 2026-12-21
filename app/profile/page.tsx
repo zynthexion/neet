@@ -1,4 +1,5 @@
-import { GoTo, heading, lead, SampleScreen } from "@/components/sample-screen";
+import { GoTo, heading, lead, SampleScreen, card } from "@/components/sample-screen";
+import { cn } from "@/lib/utils";
 import sample from "@/content/sample.json";
 
 const { account, student } = sample;
@@ -20,18 +21,18 @@ export default function ProfilePage() {
               {student.class}, {student.exam}
             </p>
           </div>
-          <div className="flex flex-wrap gap-3 md:gap-5">
+          <div className="flex flex-wrap gap-3">
             <GoTo href="/report">Parent report</GoTo>
             <GoTo href="/welcome" quiet>Log out</GoTo>
           </div>
         </section>
-        <div className="flex flex-col gap-7 md:gap-[4vh]">
+        <div className="flex flex-col gap-4">
           {groups.map(({ name, rows }) => (
-            <section key={name} className="flex flex-col gap-3">
-              <h2 className="font-heading text-2xl leading-none font-bold md:text-4xl">{name}</h2>
-              <dl className="flex flex-col gap-2 text-xl md:text-[clamp(1.375rem,1.7vw,2rem)]">
+            <section key={name} className={cn(card, "flex flex-col gap-3")}>
+              <h2 className="font-heading text-h2 leading-none font-semibold">{name}</h2>
+              <dl className="flex flex-col text-body">
                 {rows.map(([label, value]) => (
-                  <div key={label} className="flex justify-between gap-4">
+                  <div key={label} className="flex justify-between gap-4 border-t border-line py-2.5 first:border-t-0 first:pt-0 last:pb-0">
                     <dt className="text-muted-foreground">{label}</dt>
                     <dd className="font-semibold">{value}</dd>
                   </div>

@@ -1233,8 +1233,8 @@ def screens(page):
         assert page.get_by_text("Sample data", exact=True).is_visible(), f"{path}: no Sample data label"
         text = page.locator("main").inner_text()
         assert not re.search("[\u0d00-\u0d7f]|₹|rank|guarantee|predict|720", text, re.I), f"{path}: {text}"
-        # Tabs and a chapter that opens are fine: they only show more of the same screen.
-        assert page.locator("main button:not([role=tab]), main form, main input:not([readonly])").count() == 0, path
+        # Tabs and a chapter that opens are fine: they only show more of the same screen. Large text works for real.
+        assert page.locator("main button:not([role=tab]), main form, main input:not([readonly])").filter(has_not_text="Large text").count() == 0, path
         for href in page.locator("main a").evaluate_all("all => all.map(a => a.href)"):
             assert page.request.get(href).ok, f"{path}: {href}"
             if path == "menu":

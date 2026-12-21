@@ -1,5 +1,6 @@
 import { GoTo, lead } from "@/components/sample-screen";
 import { SampleLabel } from "@/components/sample-label";
+import { TextSize } from "@/components/text-size";
 
 const pen = { fill: "none", stroke: "var(--ink)", strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 5 } as const;
 
@@ -27,18 +28,21 @@ function LessonLine() {
 
 export default function WelcomePage() {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-[110rem] flex-col gap-6 px-5 py-5 md:gap-8 md:px-14 md:py-8">
+    <main className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col gap-6 px-5 py-4 md:gap-8 md:px-10 md:py-6">
       <header className="flex items-center justify-between gap-4">
-        <p className="font-heading text-2xl leading-none font-bold md:text-4xl">LearnWithAI</p>
-        <SampleLabel />
+        <p className="font-heading text-h2 leading-none font-bold">LearnWithAI</p>
+        <div className="flex items-center gap-3">
+          <SampleLabel />
+          <TextSize className="max-md:hidden" />
+        </div>
       </header>
       <div className="grid flex-1 content-center items-center gap-8 lg:grid-cols-2 lg:gap-16">
         <section className="flex flex-col gap-5 md:gap-8">
-          <h1 className="font-heading text-[clamp(2.75rem,min(6vw,11vh),7rem)] leading-[0.98] font-bold text-balance">
+          <h1 className="font-heading text-[2.75rem] leading-none font-semibold text-balance md:text-[4rem]">
             Stuck in a lesson? Raise your hand.
           </h1>
           <p className={lead}>NEET lessons in Manglish that stop for your doubts, then carry on from the same second.</p>
-          <nav aria-label="Start" className="flex flex-wrap gap-3 md:gap-5">
+          <nav aria-label="Start" className="flex flex-wrap gap-3">
             <GoTo href="/signup">Create account</GoTo>
             <GoTo href="/login" quiet>Log in</GoTo>
           </nav>

@@ -14,7 +14,7 @@ const pen = { fill: "none", stroke: "var(--ink)", strokeLinecap: "round", stroke
 /** Drawn with the same pen as the slides, in place of pictures. */
 function Kind({ kind }: { kind: "lesson" | "test" }) {
   return (
-    <svg viewBox="0 0 48 48" aria-hidden className="size-10 shrink-0 md:size-12">
+    <svg viewBox="0 0 48 48" aria-hidden className="size-8 shrink-0 md:size-9">
       <path d="M8 10C20 8 30 9 41 10S42 30 40 39 18 40 8 39 6 20 8 10" {...pen} />
       {kind === "lesson" ? (
         <path d="M20 17C24 20 28 22 31 24 27 27 23 29 19 31 19 26 20 21 20 17" {...pen} />
@@ -30,9 +30,9 @@ const subscribe = (changed: () => void) => {
   return () => window.removeEventListener("storage", changed);
 };
 
-const row = "flex items-center gap-4 border-b-2 border-foreground/10 py-4 md:gap-6 md:py-5";
-const name = "text-xl leading-tight font-semibold text-pretty md:text-[clamp(1.375rem,1.7vw,2rem)]";
-const detail = "text-lg text-muted-foreground md:text-2xl";
+const row = "flex items-center gap-4 border-t border-line py-3.5";
+const name = "text-body leading-tight font-semibold text-pretty md:text-[1.1875rem]";
+const detail = "text-small text-muted-foreground md:text-body";
 
 type Props = {
   subjects: { name: string; chapters: string[] }[];
@@ -46,12 +46,12 @@ export function SubjectTabs({ subjects, lesson }: Props) {
 
   return (
     <Tabs.Root defaultValue={subjects[0].name} className="flex flex-col gap-6 md:gap-8">
-      <Tabs.List className="flex gap-2 self-start rounded-2xl bg-secondary p-1.5 md:gap-3 md:p-2">
+      <Tabs.List className="flex gap-1 self-start rounded-xl border border-line bg-secondary p-1">
         {subjects.map((s) => (
           <Tabs.Tab
             key={s.name}
             value={s.name}
-            className="h-12 rounded-xl px-4 text-lg font-semibold text-muted-foreground focus-visible:outline-3 focus-visible:outline-ring data-active:bg-card data-active:text-foreground data-active:shadow-sm md:h-16 md:px-8 md:text-3xl"
+            className="h-10 rounded-lg px-4 text-body font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-3 focus-visible:outline-ring data-active:bg-card data-active:text-foreground data-active:shadow-sm md:h-11 md:px-6"
           >
             {s.name}
           </Tabs.Tab>
@@ -61,36 +61,36 @@ export function SubjectTabs({ subjects, lesson }: Props) {
       {subjects.map((s) => {
         const ready = s.chapters.filter((c) => c === lesson.title).length;
         return (
-          <Tabs.Panel key={s.name} value={s.name} className="flex flex-col focus-visible:outline-none">
+          <Tabs.Panel key={s.name} value={s.name} className="data-ending-style:hidden flex flex-col rounded-[20px] border border-line bg-card px-5 pt-4 pb-1 focus-visible:outline-none md:px-7">
             <p className={cn(detail, "pb-2")}>
               {s.chapters.length} chapters, {ready} ready in this demo
             </p>
-            <ul className="border-t-2 border-foreground/10">
+            <ul>
               {s.chapters.map((chapter) =>
                 chapter === lesson.title ? (
                   <li key={chapter}>
-                    <details open className="group border-b-2 border-foreground/10">
-                      <summary className="flex cursor-pointer list-none items-center gap-4 py-4 focus-visible:outline-3 focus-visible:outline-ring md:gap-6 md:py-5 [&::-webkit-details-marker]:hidden">
+                    <details open className="group border-t border-line">
+                      <summary className="flex cursor-pointer list-none items-center gap-4 py-3.5 focus-visible:outline-3 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
                         <div className="flex-1">
                           <p className={name}>{chapter}</p>
                           <p className={detail}>
                             {lesson.parts.length} parts, {formatTime(total)}
                           </p>
                         </div>
-                        <ChevronDown aria-hidden className="size-7 shrink-0 transition-transform group-open:rotate-180 md:size-9" />
+                        <ChevronDown aria-hidden className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
                       </summary>
-                      <ol aria-label={`Parts of ${chapter}`} className="flex flex-col gap-3 pb-5 md:gap-4 md:pl-2">
+                      <ol aria-label={`Parts of ${chapter}`} className="flex flex-col gap-2.5 pb-4 md:pl-1">
                         {lesson.parts.map((part, i) => (
                           <li key={part.title} className="flex items-center gap-4 md:gap-5" data-seconds={part.seconds}>
-                            <Stop state={isPassed(progress, i) ? "done" : "next"} className="size-9 md:size-11" />
-                            <span className="flex-1 text-lg leading-tight text-pretty md:text-2xl">{part.title}</span>
+                            <Stop state={isPassed(progress, i) ? "done" : "next"} className="size-7 md:size-8" />
+                            <span className="flex-1 text-body leading-tight text-pretty">{part.title}</span>
                             <span className={cn(detail, "shrink-0 tabular-nums")}>{formatTime(part.seconds)}</span>
                           </li>
                         ))}
                       </ol>
                       <Link
                         href={lesson.href}
-                        className={cn(buttonVariants(), "mb-5 h-14 rounded-2xl px-6 text-xl font-semibold md:h-16 md:px-8 md:text-2xl")}
+                        className={cn(buttonVariants(), "mb-4 h-11 rounded-xl px-5 text-body font-semibold")}
                       >
                         Open the lesson
                       </Link>

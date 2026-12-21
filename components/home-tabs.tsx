@@ -41,10 +41,10 @@ export function HomeTabs({ initial, label, intro, today, roadmap }: Props) {
         </div>
         {intro}
       </div>
-      <Tabs.Panel value="today" className="flex flex-1 flex-col focus-visible:outline-none">
+      <Tabs.Panel value="today" className="data-ending-style:hidden flex flex-1 flex-col focus-visible:outline-none">
         {today}
       </Tabs.Panel>
-      <Tabs.Panel value="roadmap" className="focus-visible:outline-none">
+      <Tabs.Panel value="roadmap" className="data-ending-style:hidden focus-visible:outline-none">
         {roadmap}
       </Tabs.Panel>
     </Tabs.Root>

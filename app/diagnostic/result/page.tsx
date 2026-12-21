@@ -1,12 +1,13 @@
-import { GoTo, heading, lead, SampleScreen, Score } from "@/components/sample-screen";
+import { GoTo, heading, lead, SampleScreen, Score, card } from "@/components/sample-screen";
+import { cn } from "@/lib/utils";
 import sample from "@/content/sample.json";
 
 const { student, diagnostic } = sample;
 const { each, first, later } = diagnostic;
 const all = [...first, ...later];
 const correct = all.reduce((sum, t) => sum + t.correct, 0);
-const list = "flex flex-col gap-4 md:gap-[1.5vh]";
-const listTitle = "text-xl font-semibold md:text-3xl";
+const list = "flex flex-col gap-4";
+const listTitle = "font-heading text-h2 font-semibold";
 
 /** Why today's roadmap looks the way it does. */
 export default function DiagnosticResultPage() {
@@ -20,8 +21,8 @@ export default function DiagnosticResultPage() {
           </p>
           <GoTo href="/">See today&rsquo;s plan</GoTo>
         </section>
-        <div className="flex flex-col gap-7 md:gap-[3vh]">
-          <section className={list}>
+        <div className="flex flex-col gap-4">
+          <section className={cn(card, list)}>
             <h2 className={listTitle}>These come first</h2>
             <ul className={list}>
               {first.map((t) => (
@@ -29,7 +30,7 @@ export default function DiagnosticResultPage() {
               ))}
             </ul>
           </section>
-          <section className={list}>
+          <section className={cn(card, list)}>
             <h2 className={listTitle}>A good start, so these come later</h2>
             <ul className={list}>
               {later.map((t) => (

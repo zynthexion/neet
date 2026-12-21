@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Field, GoTo, heading, lead, SampleScreen, small, textLink } from "@/components/sample-screen";
+import { Field, GoTo, heading, lead, SampleScreen, small, textLink, card } from "@/components/sample-screen";
+import { cn } from "@/lib/utils";
 import sample from "@/content/sample.json";
 
 const { account, student } = sample;
@@ -12,7 +13,7 @@ export default function LoginPage() {
           <h1 className={heading}>Welcome back, {student.name}.</h1>
           <p className={lead}>Your lesson is where you left it.</p>
         </div>
-        <section aria-label="Log in" className="flex flex-col gap-5 md:gap-7">
+        <section aria-label="Log in" className={cn(card, "flex flex-col gap-5")}>
           <Field label="Phone number" value={account.phone} />
           <Field label="Code from the text message" value={account.code} />
           <GoTo href="/">Log in</GoTo>
