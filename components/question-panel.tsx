@@ -264,9 +264,9 @@ function SayAnswer({ questionId, onMatch, onDistress, onBack }: SayProps) {
   );
 }
 
-type ResultProps = { topic: string; revise: boolean; onWatchAgain: () => void };
+type ResultProps = { topic: string; revise: boolean; onWatchAgain: () => void; withAnu?: boolean };
 
-export function TopicResult({ topic, revise, onWatchAgain }: ResultProps) {
+export function TopicResult({ topic, revise, onWatchAgain, withAnu }: ResultProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => headingRef.current?.focus({ preventScroll: true }), []);
   return (
@@ -296,7 +296,9 @@ export function TopicResult({ topic, revise, onWatchAgain }: ResultProps) {
         <p className="max-w-[44ch] text-body leading-snug font-medium text-pretty md:text-h2">
           {revise
             ? `${topic} is marked “Revise”. You can come back to it any time.`
-            : `You finished ${topic}.`}
+            : withAnu
+              ? `You and Anu finished ${topic}.`
+              : `You finished ${topic}.`}
         </p>
       </div>
       <div className="flex flex-col gap-3 md:flex-row">

@@ -43,7 +43,10 @@ and its result, today's plan and the full roadmap (the Cell chapter is live), su
 how the full app will look: fields are filled in and read-only, and nothing is saved or
 sent. Menu on Home lists every screen. They are not part of the demo script.
 The "Invite classmate" preview on the lesson is also a mock: presenter link only, labelled
-"Coming in pilot" and "Sample data", and nothing is sent or copied. Group rooms stay unbuilt.
+"Coming in pilot" and "Sample data", and nothing is sent or copied. It leads to a scripted
+"Study together" run, also presenter only: Anu (sample data) joins, answers her end question
+wrong as scripted, and the presenter explains it by voice, checked live. No networking. Group
+rooms stay unbuilt.
 
 **Do not build:** real login or accounts, payments, pricing pages, database, group rooms,
 a working mock-test engine, student offline app (downloading lessons to a phone), Android app, admin

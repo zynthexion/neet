@@ -1933,6 +1933,7 @@ def invite(page):
         dialog.wait_for()
         phase(page, "paused")
         held = now(page)
+        dialog.get_by_text("Anu joined", exact=True).wait_for()  # scripted, after a moment
         for text in ("Learn together", "Coming in pilot", "Sample data", "Anu joined", "Sample only, nothing is sent."):
             assert dialog.get_by_text(text, exact=True).is_visible(), f"{name}: {text!r} is missing"
         assert dialog.get_by_test_id("invite-link").inner_text() == "learnwithai.example/join/CELL-7K2Q"
@@ -2035,7 +2036,82 @@ def colour(page):
     print("  lesson: yellow only on Raise Hand and Hold to speak, it is the biggest control, the slide is unchanged")
 
 
-PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large, usage, diagrams, invite, colour)}
+def together(page):
+    """Scripted Study together: presenter only, Anu answers wrong, the presenter's answer is checked."""
+    SHOTS.mkdir(parents=True, exist_ok=True)
+    # Stand in for the live answer check: "golgi" means the right option, anything else the first.
+    def fake_match(route):
+        said = json.loads(route.request.post_data)["said"].lower()
+        route.fulfill(json={"option": 0 if "golgi" in said else 1})
+    page.route("**/api/match", fake_match)
+
+    open_lesson(page, presenter=False)
+    assert not page.get_by_role("button", name="Invite classmate").count()
+
+    def to_question(page):
+        open_lesson(page)
+        page.get_by_role("button", name="Invite classmate").click()
+        dialog = page.get_by_role("dialog")
+        assert dialog.get_by_role("button", name="Study together").is_disabled(), "Anu has not joined yet"
+        dialog.get_by_text("Anu joined", exact=True).wait_for()
+        dialog.get_by_role("button", name="Study together").click()
+        dialog.wait_for(state="detached")
+        badge = page.get_by_test_id("together")
+        assert badge.is_visible() and not page.get_by_role("button", name="Invite classmate").count()
+        page.get_by_role("button", name=re.compile(f"Go to slide {len(LESSON['slides'])}")).click()
+        button(page, "Question").click()
+        phase(page, "check")
+        mine = page.locator("[data-question]").get_attribute("data-question")
+        card = page.get_by_test_id("anu-card")
+        assert card.is_visible()
+        card.get_by_text("Anu chose:").wait_for()
+        anu = next(q for q in BANK if q["id"] != mine and q["question"] in card.inner_text())
+        wrong = anu["options"][1 if anu["answer"] == 0 else 0]
+        assert wrong in card.inner_text(), "Anu's scripted pick is missing"
+        assert anu["id"] == "topic-3", f"Anu's question changed: {anu['id']}"
+        right = next(q for q in BANK if q["id"] == mine)["answer"]
+        page.locator("[data-question] li button").nth(right).click()
+        button(page, "Finish").click()
+        phase(page, "discuss")
+        return page.get_by_test_id("discuss")
+
+    for name in ("laptop", "projector", "phone", "small"):
+        width, height = SCREENS[name]
+        page.set_viewport_size({"width": width, "height": height})
+        panel = to_question(page)
+        for text in ("Discuss with Anu", "Coming in pilot", "Sample data"):
+            assert panel.get_by_text(text, exact=True).first.is_visible(), f"{name}: {text!r} is missing"
+        assert "2:00" in panel.get_by_test_id("timer").inner_text() or "1:59" in panel.get_by_test_id("timer").inner_text()
+        assert not page.get_by_role("button", name="Skip, Anu continues alone").count(), "Skip before the 2 minutes"
+        box = page.get_by_role("textbox", name="Type the answer for Anu")
+        box.fill("Lysosome aanu")
+        box.press("Enter")
+        panel.get_by_text("Not quite. Try again.").wait_for()
+        page.screenshot(path=SHOTS / f"together-{name}-discuss.png")
+        over = page.evaluate("[document.documentElement.scrollWidth - innerWidth, document.documentElement.scrollHeight - innerHeight]")
+        assert max(over) <= 1, f"{name}: Discuss does not fit {over}"
+        box.fill("Golgi apparatus aanu")
+        box.press("Enter")
+        panel.get_by_text("Anu got it: Golgi apparatus").wait_for()
+        page.get_by_role("button", name="Carry on together").click()
+        phase(page, "done")
+        page.get_by_text("You and Anu finished", exact=False).wait_for()
+        print(f"  {name}: Anu joins, answers wrong, a wrong explanation is refused, the right one carries both on")
+
+    # Two minutes later, the presenter may move on alone.
+    page.set_viewport_size({"width": 1366, "height": 768})
+    page.clock.install()
+    panel = to_question(page)
+    page.clock.fast_forward("02:01")
+    page.get_by_text("Time is up").wait_for()
+    page.screenshot(path=SHOTS / "together-time-up.png")
+    page.get_by_role("button", name="Skip, Anu continues alone").click()
+    phase(page, "done")
+    assert "You finished" in page.locator("main").inner_text()
+    print("  after 2 minutes: Skip, Anu continues alone")
+
+
+PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large, usage, diagrams, invite, colour, together)}
 
 if __name__ == "__main__":
     part = sys.argv[1]

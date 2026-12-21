@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, Hand, Pause, Play, RotateCcw } from "lucide-reac
 import { DoubtPanel } from "@/components/doubt-panel";
 import { QuestionPanel, TopicResult } from "@/components/question-panel";
 import { InviteMock } from "@/components/invite-mock";
+import { AnuCard, anuQuestion, DiscussPanel, TogetherBadge } from "@/components/study-together";
 import { SlideDiagram } from "@/components/slide-diagram";
 import { MarkedPoints } from "@/components/slide-marks";
 import { TextSize } from "@/components/text-size";
@@ -31,7 +32,7 @@ import type { Line } from "@/lib/line";
 import type { Question } from "@/lib/questions";
 import { cn } from "@/lib/utils";
 
-type Phase = "loading" | "paused" | "playing" | "hand" | "check" | "skip" | "done" | "error";
+type Phase = "loading" | "paused" | "playing" | "hand" | "check" | "discuss" | "skip" | "done" | "error";
 
 type Props = {
   lessonId: string;
@@ -74,6 +75,9 @@ export function LessonPlayer({
   const [handCount, setHandCount] = useState(0);
   const [progress, setProgress] = useState<Progress>(NO_PROGRESS);
   const [question, setQuestion] = useState<Question | null>(null);
+  // Scripted "Study together", presenter link only: Anu is sample data, nothing is sent.
+  const [together, setTogether] = useState(false);
+  const [anu, setAnu] = useState<{ question: Question; helped: boolean } | null>(null);
 
   const ranges = useMemo(() => slideRanges(timings), [timings]);
   const { slide: slideIndex, line } = positionAt(timings, time);
@@ -208,6 +212,7 @@ export function LessonPlayer({
     const next = questions.find((q) => !asked.includes(q.id)) ?? questions.find((q) => q.id === asked[0])!;
     audioRef.current!.pause();
     setQuestion(next);
+    if (together) setAnu({ question: anuQuestion(questions, next), helped: false });
     // Asking again after a result starts a new attempt.
     setProgress((p) => ({ ...p, check: { ...p.check, replay: null, wrong: result ? 0 : p.check.wrong } }));
     setPhase("check");
@@ -353,13 +358,27 @@ export function LessonPlayer({
           </span>
         )}
         {/* A preview for investors, not a feature: on the presenter link only. */}
-        {presenter && <InviteMock onOpen={() => audioRef.current!.pause()} />}
+        {presenter &&
+          (together ? (
+            <TogetherBadge />
+          ) : (
+            <InviteMock onOpen={() => audioRef.current!.pause()} onJoin={() => setTogether(true)} />
+          ))}
         <TextSize
           className={cn("max-md:hidden", !(presenter || timings.voice === "placeholder") && "ml-auto")}
         />
       </header>
 
-      {phase === "check" && question ? (
+      {phase === "discuss" && anu ? (
+        <DiscussPanel
+          question={anu.question}
+          onDone={(helped) => {
+            setAnu({ ...anu, helped });
+            afterAnswer();
+          }}
+        />
+      ) : phase === "check" && question ? (
+        <div className={cn("flex min-h-0 flex-1 gap-4 max-lg:flex-col", !anu && "contents")}>
         <QuestionPanel
           key={question.id}
           question={question}
@@ -373,8 +392,10 @@ export function LessonPlayer({
                 ? "Move on"
                 : "Finish"
           }
-          onContinue={afterAnswer}
+          onContinue={anu && !anu.helped ? () => setPhase("discuss") : afterAnswer}
         />
+        {anu && <AnuCard question={anu.question} />}
+        </div>
       ) : phase === "skip" && question ? (
         <QuestionPanel
           key={question.id}
@@ -391,6 +412,7 @@ export function LessonPlayer({
       ) : phase === "done" ? (
         <TopicResult
           topic={title}
+          withAnu={!!anu?.helped}
           revise={progress.check.result === "revise"}
           onWatchAgain={() => playSlide(0)}
         />

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { Copy, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -15,9 +16,24 @@ const pill =
  * A preview of learning together, for the presenter link only. It is not built: nothing is
  * sent, saved or copied, and it says so.
  */
-export function InviteMock({ onOpen }: { onOpen: () => void }) {
+export function InviteMock({ onOpen, onJoin }: { onOpen: () => void; onJoin: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [joined, setJoined] = useState(false);
+  // Scripted: Anu "opens the link" a moment after the dialog does.
+  useEffect(() => {
+    if (!open) return;
+    const timer = setTimeout(() => setJoined(true), 2000);
+    return () => clearTimeout(timer);
+  }, [open]);
   return (
-    <Dialog.Root onOpenChange={(open) => open && onOpen()}>
+    <Dialog.Root
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        setJoined(false);
+        if (next) onOpen();
+      }}
+    >
       <Dialog.Trigger
         aria-label="Invite classmate"
         className="flex h-9 shrink-0 items-center gap-2 rounded-full border border-line bg-card px-3 text-small font-semibold transition-colors hover:border-foreground/30 focus-visible:outline-3 focus-visible:outline-ring"
@@ -62,14 +78,30 @@ export function InviteMock({ onOpen }: { onOpen: () => void }) {
               A
             </span>
             <div className="min-w-0">
-              <p className="text-body font-semibold">Anu joined</p>
-              <p className="text-small text-muted-foreground">Watching with you from slide 2</p>
+              <p role="status" className="text-body font-semibold">
+                {joined ? "Anu joined" : "Anu is opening the link\u2026"}
+              </p>
+              <p className="text-small text-muted-foreground">
+                {joined ? "Ready to watch the same lesson with you" : "Scripted for this preview"}
+              </p>
             </div>
           </div>
 
-          <Dialog.Close render={<Button variant="outline" className="h-12 self-end rounded-xl px-6 text-body font-semibold" />}>
-            Close
-          </Dialog.Close>
+          <div className="flex flex-wrap justify-end gap-3">
+            <Dialog.Close render={<Button variant="outline" className="h-12 rounded-xl px-6 text-body font-semibold" />}>
+              Close
+            </Dialog.Close>
+            <Button
+              disabled={!joined}
+              onClick={() => {
+                setOpen(false);
+                onJoin();
+              }}
+              className="h-12 rounded-xl bg-ink px-6 text-body font-semibold text-white hover:bg-ink/90"
+            >
+              Study together
+            </Button>
+          </div>
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>
