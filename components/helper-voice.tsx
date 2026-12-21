@@ -12,13 +12,13 @@ type Props = {
 
 /** Says who is talking, because it may not be the lesson's voice. */
 export function HelperVoice({ status, saved, onStop, onPlay }: Props) {
-  const button = "h-12 rounded-xl px-5 text-lg font-semibold md:text-xl";
+  const button = "h-9 rounded-lg px-3 text-small font-semibold";
   return (
-    <div className="flex min-h-12 flex-wrap items-center gap-x-4 gap-y-2 text-base md:text-xl">
-      <h2 className="font-heading text-xl font-bold md:text-3xl">Doubt helper</h2>
+    <div className="flex min-h-9 flex-wrap items-center gap-x-3 gap-y-2 text-small">
+      <h2 className="font-heading text-h2 font-semibold">Doubt helper</h2>
       {saved && (
         // On narrow screens the board comes first, and carries the label instead.
-        <p className="hidden rounded-full border-2 border-foreground px-4 py-0.5 text-lg font-semibold md:text-2xl lg:block">
+        <p className="hidden rounded-full border border-foreground/40 px-3 py-0.5 text-small font-semibold text-muted-foreground lg:block">
           Saved answer
         </p>
       )}

@@ -2,7 +2,8 @@
 export function Distress() {
   return (
     <>
-      <p className="max-w-[46ch] text-[clamp(1.25rem,min(2.1vw,3.3vh),2.25rem)] leading-snug font-medium text-pretty">
+      {/* Sizes are capped by the screen's height too, so both numbers always fit, also with Large text. */}
+      <p className="max-w-[46ch] text-body leading-snug font-medium text-pretty md:text-[min(var(--text-h2),3vh)]">
         Ningal ippol valare budhimuttiyulla oru samayathiloode aanu kadannu pokunnathennu
         manassilakunnu. Ningal ottaykkalla. Ippol thanne ningalude mentor-odo vishwasamulla oru
         muthirnna aalodo samsarikkoo.
@@ -21,12 +22,12 @@ function HelpLine({ number, name }: { number: string; name: string }) {
     <li>
       <a
         href={`tel:${number}`}
-        className="flex h-full flex-col gap-1 rounded-2xl bg-card px-4 py-3 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring md:px-8 md:py-6"
+        className="flex h-full flex-col gap-1 rounded-[20px] border border-line bg-card px-4 py-3 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring md:px-8 md:py-[min(1.5rem,2.6vh)]"
       >
-        <span className="font-heading text-[clamp(2.5rem,min(6vw,11vh),6.5rem)] leading-none font-bold">
+        <span className="font-heading text-[2.5rem] leading-none font-bold md:text-[min(4rem,8vh)]">
           {number}
         </span>
-        <span className="text-base leading-tight md:text-2xl">{name}</span>
+        <span className="text-body leading-tight md:text-[min(var(--text-h2),3vh)]">{name}</span>
       </a>
     </li>
   );

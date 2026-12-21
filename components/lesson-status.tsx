@@ -46,9 +46,9 @@ export function LessonStatus({ lessonId, title, timings, parts, detail }: Props)
         <p className={detail} data-testid="lesson-status">
           {status}
         </p>
-        <h2 className="font-heading text-[clamp(1.75rem,3vw,3.5rem)] leading-[1.05] font-bold text-balance">{title}</h2>
+        <h2 className="mt-1 font-heading text-[1.625rem] leading-tight font-semibold text-balance md:text-h1">{title}</h2>
       </div>
-      <Link href="/lesson/cell" className={cn(buttonVariants(), "h-14 rounded-2xl px-6 text-xl md:h-18 md:px-10 md:text-3xl")}>
+      <Link href="/lesson/cell" className={cn(buttonVariants(), "h-12 rounded-xl px-6 text-body font-semibold md:h-13")}>
         {action}
       </Link>
     </>

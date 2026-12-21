@@ -17,11 +17,11 @@ export function HomeTabs({ initial, label, intro, today, roadmap }: Props) {
         setView(next);
         history.replaceState(null, "", next === "roadmap" ? "/?view=roadmap" : "/");
       }}
-      className="flex flex-1 flex-col gap-6 md:gap-[5vh]"
+      className="flex flex-1 flex-col gap-8 md:gap-12"
     >
-      <div className="flex flex-col gap-2 md:gap-3">
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-          <Tabs.List className="flex gap-4 md:gap-10">
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <Tabs.List className="flex gap-5 md:gap-8">
             {(
               [
                 ["today", "Today’s plan"],
@@ -31,7 +31,7 @@ export function HomeTabs({ initial, label, intro, today, roadmap }: Props) {
               <Tabs.Tab
                 key={value}
                 value={value}
-                className="rounded-lg font-heading text-[clamp(1.5rem,min(4.2vw,8vh),4.5rem)] leading-tight font-bold whitespace-nowrap text-muted-foreground/70 decoration-ink decoration-4 underline-offset-[0.2em] hover:text-foreground focus-visible:outline-3 focus-visible:outline-ring data-active:text-foreground data-active:underline md:decoration-[6px]"
+                className="rounded-lg font-heading text-[1.625rem] leading-tight font-semibold whitespace-nowrap text-muted-foreground/60 decoration-ink decoration-[3px] underline-offset-[0.3em] transition-colors hover:text-foreground focus-visible:outline-3 focus-visible:outline-ring data-active:text-foreground data-active:underline md:text-h1"
               >
                 {name}
               </Tabs.Tab>
@@ -41,7 +41,7 @@ export function HomeTabs({ initial, label, intro, today, roadmap }: Props) {
         </div>
         {intro}
       </div>
-      <Tabs.Panel value="today" className="flex flex-1 flex-col justify-center focus-visible:outline-none">
+      <Tabs.Panel value="today" className="flex flex-1 flex-col focus-visible:outline-none">
         {today}
       </Tabs.Panel>
       <Tabs.Panel value="roadmap" className="focus-visible:outline-none">

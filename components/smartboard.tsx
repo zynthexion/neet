@@ -60,19 +60,19 @@ export function Smartboard({ board, saved, voiceStatus, voiceProgress }: Props) 
     <section
       aria-label="Smartboard"
       // First on a phone, where the answer text would push it off the screen.
-      className="flex flex-col gap-4 rounded-3xl bg-primary p-5 text-primary-foreground max-lg:order-first md:gap-[2.5vh] md:p-10"
+      className="flex flex-col gap-4 rounded-[20px] bg-primary p-5 text-primary-foreground shadow-lift max-lg:order-first md:gap-[min(1.25rem,2.4vh)] md:p-[min(2rem,4vh)]"
     >
       {saved && (
-        <p className="self-start rounded-full border-2 border-current px-3 text-base font-semibold md:text-xl lg:hidden">
+        <p className="self-start rounded-full border border-current/60 px-3 text-small font-semibold lg:hidden">
           Saved answer
         </p>
       )}
-      <h3 className="font-heading text-[clamp(1.5rem,min(3vw,5vh),3.25rem)] leading-tight font-bold">
+      <h3 className="font-heading text-h2 leading-tight font-semibold md:text-h1">
         {board.title}
       </h3>
       {given && formula && (
         // What was heard and the rule to use, up first, so a wrong number is seen at once.
-        <dl className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-1.5 border-b-2 border-primary-foreground/25 pb-3 text-[clamp(1.125rem,min(2vw,3.4vh),2.125rem)] leading-tight font-medium md:gap-x-8 md:gap-y-[1vh] md:pb-[2vh]">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-1.5 border-b border-primary-foreground/20 pb-3 text-body leading-tight font-medium md:gap-x-8 md:gap-y-2 md:pb-4 md:text-[1.25rem]">
           {[
             { name: "Given", values: given },
             { name: "Formula", values: formula },
@@ -90,7 +90,7 @@ export function Smartboard({ board, saved, voiceStatus, voiceProgress }: Props) 
           ))}
         </dl>
       )}
-      <ol className="flex flex-col gap-3 text-[clamp(1.25rem,min(2.4vw,4vh),2.5rem)] leading-tight font-medium md:gap-[2vh]">
+      <ol className="flex flex-col gap-3 text-[1.1875rem] leading-tight font-medium md:gap-[min(1rem,2vh)] md:text-[min(var(--text-h2),3.4vh)]">
         {steps.map((step, i) => (
           <li key={i} className={cn("flex gap-4", i >= shown && "invisible")}>
             <span className={cn("w-[1ch] shrink-0 font-heading font-bold", i < shown && "board-step")}>{i + 1}</span>
@@ -100,15 +100,15 @@ export function Smartboard({ board, saved, voiceStatus, voiceProgress }: Props) 
       </ol>
       {result && (
         <div className={cn("mt-auto flex flex-col gap-1", shown < total && "invisible")}>
-          <p className="font-heading text-[clamp(1.375rem,min(2.6vw,4.4vh),2.75rem)] leading-tight font-bold">
+          <p className="font-heading text-h2 leading-tight font-semibold md:text-[1.75rem]">
             {/* Never split "≈ 34.69 m" across two lines. */}
             <Chalk text={result.replace(/(≈ )?(-?[\d.]+) /g, (value) => value.replaceAll(" ", "\u00a0"))} writing={shown === total} />
           </p>
           <p
-            className={cn("flex items-center gap-2 text-base md:text-xl", shown === total && "board-step")}
+            className={cn("flex items-center gap-2 text-small md:text-body", shown === total && "board-step")}
             style={{ animationDelay: `${writeMs(result)}ms` }}
           >
-            <Calculator aria-hidden className="size-5 md:size-6" />
+            <Calculator aria-hidden className="size-5" />
             Checked by calculator
           </p>
         </div>

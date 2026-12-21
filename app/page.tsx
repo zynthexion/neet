@@ -6,32 +6,36 @@ import { LessonStatus } from "@/components/lesson-status";
 import { Path, Stop } from "@/components/roadmap-line";
 import { SampleLabel } from "@/components/sample-label";
 import { textLink } from "@/components/sample-screen";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { TextSize } from "@/components/text-size";
 import lesson from "@/content/cell-lesson.json";
 import sample from "@/content/sample.json";
 import timings from "@/content/cell-timings.json";
 
 const { student, today } = sample;
-const detail = "text-lg text-muted-foreground md:text-2xl";
-const footerLink = cn(
-  buttonVariants({ variant: "secondary" }),
-  "h-14 flex-auto rounded-2xl px-2 text-lg min-[380px]:text-xl md:h-18 md:flex-none md:px-8 md:text-3xl",
-);
+const detail = "text-small text-muted-foreground md:text-body";
+const navLink =
+  "rounded-lg px-2.5 py-1.5 text-small font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-3 focus-visible:outline-ring md:text-body";
 const stop = "relative grid grid-cols-[3rem_1fr] gap-x-4 pb-7 last:pb-0 lg:grid-cols-1 lg:grid-rows-[3rem_auto] lg:gap-y-5 lg:pb-0";
+const stopTitle = "text-body leading-snug font-semibold text-balance md:text-h2";
 
 export default async function HomePage({ searchParams }: PageProps<"/">) {
   const { view } = await searchParams;
   return (
-    <main className="mx-auto flex min-h-dvh max-w-[110rem] flex-col gap-6 px-5 py-5 md:gap-10 md:px-14 md:py-10">
-      <header className="flex items-center justify-between gap-4">
-        <p className="font-heading text-2xl leading-none font-bold md:text-4xl">LearnWithAI</p>
-        <Link
-          href="/report"
-          className={cn(buttonVariants({ variant: "secondary" }), "h-11 rounded-xl px-4 text-lg md:h-14 md:px-6 md:text-2xl")}
-        >
-          Parent report
-        </Link>
+    <main className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col gap-6 px-5 py-4 md:gap-10 md:px-10 md:py-6">
+      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <p className="font-heading text-h2 leading-none font-bold">LearnWithAI</p>
+        <nav aria-label="More" className="-mx-2.5 flex flex-wrap items-center gap-1 md:gap-2">
+          <Link href="/report" className={navLink}>
+            Parent report
+          </Link>
+          <Link href="/progress" className={navLink}>
+            My progress
+          </Link>
+          <Link href="/menu" className={navLink}>
+            Menu
+          </Link>
+          <TextSize className="ml-2 max-md:hidden" />
+        </nav>
       </header>
 
       <h1 className="sr-only">{student.name}&rsquo;s plan</h1>
@@ -47,44 +51,55 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           </p>
         }
         today={
-          <>
-          {/* Only the lesson opens in this demo, so only the lesson has a button. */}
-          <ol className="flex flex-col lg:grid lg:grid-cols-[1fr_1.7fr_1fr]">
-            <li className={stop}>
-              <Stop state="done" />
-              <Path travelled />
-              <div className="lg:pr-8">
-                <p className={detail}>
-                  {today.before.kind}, {today.before.minutes} min. Done
-                </p>
-                <p className="text-xl leading-tight font-semibold text-balance md:text-3xl">{today.before.title}</p>
-              </div>
-            </li>
-            <li className={stop} aria-current="step">
-              <Stop state="now" />
-              <Path travelled={false} />
-              <div className="flex flex-col items-start gap-4 rounded-3xl bg-card p-5 md:gap-6 md:p-8 lg:mr-10">
-                <LessonStatus
-                  lessonId={lesson.id}
-                  title={lesson.title}
-                  timings={timings}
-                  parts={lesson.slides.length}
-                  detail={detail}
-                />
-              </div>
-            </li>
-            <li className={stop}>
-              <Stop state="next" />
-              <div>
-                <p className={detail}>
-                  {today.after.kind}, {today.after.minutes} min
-                </p>
-                <p className="text-xl leading-tight font-semibold text-balance md:text-3xl">{today.after.title}</p>
-                <p className={cn(detail, "mt-3 md:mt-5")}>Tomorrow: {today.tomorrow}</p>
-              </div>
-            </li>
-          </ol>
-          </>
+          <div className="flex flex-col gap-8 md:gap-12">
+            {/* Only the lesson opens in this demo, so only the lesson has a button. */}
+            <ol className="flex flex-col lg:grid lg:grid-cols-[1fr_1.6fr_1fr]">
+              <li className={stop}>
+                <Stop state="done" />
+                <Path travelled />
+                <div className="lg:pr-8">
+                  <p className={detail}>
+                    {today.before.kind}, {today.before.minutes} min. Done
+                  </p>
+                  <p className={stopTitle}>{today.before.title}</p>
+                </div>
+              </li>
+              <li className={stop} aria-current="step">
+                <Stop state="now" />
+                <Path travelled={false} />
+                <div className="flex flex-col items-start gap-5 rounded-[20px] border border-line bg-card p-5 shadow-lift md:p-7 lg:mr-8">
+                  <LessonStatus
+                    lessonId={lesson.id}
+                    title={lesson.title}
+                    timings={timings}
+                    parts={lesson.slides.length}
+                    detail={detail}
+                  />
+                </div>
+              </li>
+              <li className={stop}>
+                <Stop state="next" />
+                <div>
+                  <p className={detail}>
+                    {today.after.kind}, {today.after.minutes} min
+                  </p>
+                  <p className={stopTitle}>{today.after.title}</p>
+                  <p className={`${detail} mt-3`}>Tomorrow: {today.tomorrow}</p>
+                </div>
+              </li>
+            </ol>
+
+            {/* Opens the doubt screen, where typing and speaking happen. */}
+            <Link
+              href="/doubt"
+              className="group flex h-14 items-center gap-3 rounded-xl border border-line bg-card px-4 text-body text-muted-foreground transition-colors hover:border-foreground/30 focus-visible:outline-3 focus-visible:outline-ring md:h-16 md:gap-4 md:px-5"
+            >
+              <Mic aria-hidden className="size-5 shrink-0 text-ink md:size-6" />
+              <span className="flex-1">
+                <span className="font-semibold text-foreground">Ask a doubt.</span> Type it or say it.
+              </span>
+            </Link>
+          </div>
         }
         roadmap={
           <FullRoadmap
@@ -93,27 +108,6 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           />
         }
       />
-
-      <footer className="flex flex-col gap-4 md:flex-row md:items-center md:gap-5">
-        {/* Opens the doubt screen, where typing and speaking happen. */}
-        <Link
-          href="/doubt"
-          className="flex min-h-16 items-center gap-4 rounded-2xl border-2 border-foreground/20 bg-card px-5 py-3 text-lg text-muted-foreground transition-colors hover:border-foreground/40 focus-visible:outline-3 focus-visible:outline-ring md:min-h-18 md:gap-6 md:px-8 md:text-3xl md:flex-1"
-        >
-          <Mic aria-hidden className="size-7 shrink-0 text-foreground md:size-10" />
-          <span>
-            <span className="font-semibold text-foreground">Ask a doubt.</span> Type it or say it.
-          </span>
-        </Link>
-        <nav aria-label="More" className="flex gap-2 md:gap-5">
-          <Link href="/progress" className={footerLink}>
-            My progress
-          </Link>
-          <Link href="/menu" className={footerLink}>
-            Menu
-          </Link>
-        </nav>
-      </footer>
     </main>
   );
 }

@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, Hand, Pause, Play, RotateCcw } from "lucide-reac
 import { DoubtPanel } from "@/components/doubt-panel";
 import { QuestionPanel, TopicResult } from "@/components/question-panel";
 import { MarkedPoints } from "@/components/slide-marks";
+import { TextSize } from "@/components/text-size";
 import { Button } from "@/components/ui/button";
 import {
   formatTime,
@@ -321,7 +322,7 @@ export function LessonPlayer({
       onClickCapture={dropStrayTap}
       data-phase={phase}
       data-slide={slideIndex}
-      className="mx-auto flex h-dvh max-w-[110rem] flex-col gap-3 overflow-hidden p-4 md:gap-5 md:p-8"
+      className="mx-auto flex h-dvh max-w-[110rem] flex-col gap-3 overflow-hidden p-4 md:gap-4 md:px-8 md:py-5"
     >
       <audio
         ref={audioRef}
@@ -332,20 +333,23 @@ export function LessonPlayer({
         onPause={() => setPhase((p) => (p === "playing" ? "paused" : p))}
       />
 
-      <header className="flex items-center gap-3 text-base md:text-2xl">
+      <header className="flex min-h-9 items-center gap-3 text-body">
         <Link
           href="/"
           aria-label="Home"
           className="-m-2 rounded-lg p-2 focus-visible:outline-3 focus-visible:outline-ring"
         >
-          <ArrowLeft className="size-6 md:size-8" />
+          <ArrowLeft className="size-5" />
         </Link>
         <h1 className="truncate font-semibold">{title}</h1>
         {(presenter || timings.voice === "placeholder") && (
-          <span className="ml-auto shrink-0 text-sm text-muted-foreground md:text-xl">
+          <span className="ml-auto shrink-0 rounded-full border border-foreground/40 px-3 py-0.5 text-small font-semibold text-muted-foreground">
             {presenter ? "Presenter" : "Placeholder voice"}
           </span>
         )}
+        <TextSize
+          className={cn("max-md:hidden", !(presenter || timings.voice === "placeholder") && "ml-auto")}
+        />
       </header>
 
       {phase === "check" && question ? (
@@ -389,18 +393,18 @@ export function LessonPlayer({
       <section
         aria-label={`Slide ${slideIndex + 1} of ${slides.length}`}
         className={cn(
-          "relative min-h-20 basis-0 overflow-hidden rounded-3xl bg-card transition-[flex-grow] duration-500 ease-out motion-reduce:transition-none md:min-h-[10.4vh]",
+          "relative min-h-20 basis-0 overflow-hidden rounded-[20px] border border-line bg-card shadow-lift transition-[flex-grow] duration-500 ease-out motion-reduce:transition-none md:min-h-[10.4vh]",
           handRaised ? "grow-0" : "grow",
         )}
       >
         <div
           aria-hidden={handRaised}
           className={cn(
-            "absolute inset-0 flex flex-col justify-between gap-6 overflow-hidden p-6 transition-opacity max-md:[@media(max-height:700px)]:gap-2 max-md:[@media(max-height:700px)]:p-5 duration-200 motion-reduce:transition-none md:px-14 md:py-[5vh]",
+            "absolute inset-0 flex flex-col justify-between gap-6 overflow-hidden p-6 transition-opacity max-md:[@media(max-height:700px)]:gap-2 max-md:[@media(max-height:700px)]:p-5 duration-200 motion-reduce:transition-none md:px-14 md:py-[min(3rem,5vh)]",
             handRaised && "opacity-0",
           )}
         >
-          <h2 className="max-w-[16ch] font-heading md:max-w-[24ch] text-[clamp(2.5rem,min(7vw,10.5vh),7.5rem)] leading-[0.98] max-md:[@media(max-height:700px)]:max-w-none max-md:[@media(max-height:700px)]:text-[1.75rem] font-bold text-balance">
+          <h2 className="max-w-[16ch] font-heading text-[2.5rem] leading-none font-semibold text-balance max-md:[@media(max-height:700px)]:max-w-none max-md:[@media(max-height:700px)]:text-[1.75rem] md:max-w-[22ch] md:text-[min(var(--text-slide),9vh)]">
             {slide.title}
           </h2>
           <MarkedPoints key={slide.id} points={slide.points} marks={slide.marks} time={time} />
@@ -412,8 +416,8 @@ export function LessonPlayer({
             !handRaised && "opacity-0",
           )}
         >
-          <span className="truncate font-heading text-xl font-bold md:text-4xl">{slide.title}</span>
-          <span className="shrink-0 text-lg font-semibold tabular-nums md:text-3xl">
+          <span className="truncate font-heading text-h2 font-semibold md:text-h1">{slide.title}</span>
+          <span className="shrink-0 text-body font-semibold text-muted-foreground tabular-nums md:text-h2">
             Paused at {formatTime(time)}
           </span>
         </div>
@@ -447,26 +451,26 @@ export function LessonPlayer({
 
       {!handRaised && (
         <>
-          <div className="flex min-h-[5.5rem] items-center md:min-h-24">
+          <div className="flex min-h-[4.5rem] items-center md:px-2">
             {phase === "error" ? (
-              <div role="alert" className="flex flex-wrap items-center gap-4 text-lg md:text-2xl">
+              <div role="alert" className="flex flex-wrap items-center gap-4 text-body md:text-h2">
                 <p>The lesson audio did not load.</p>
-                <Button onClick={retry} className="h-12 px-5 text-lg">
+                <Button onClick={retry} className="h-12 rounded-xl px-5 text-body">
                   Try again
                 </Button>
               </div>
             ) : (
               <p
                 data-testid="subtitle"
-                className="max-w-[62ch] text-[clamp(1.125rem,2.1vw,2.25rem)] leading-snug text-pretty"
+                className="max-w-[62ch] text-[1.125rem] leading-snug text-pretty md:text-h2"
               >
                 {slide.subtitles[line]}
               </p>
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-3 md:flex-nowrap md:gap-x-8">
-            <div className="flex w-full items-center gap-3 md:order-2 md:gap-5">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-2 rounded-[20px] border border-line bg-card p-2 md:flex-nowrap md:gap-x-4 md:p-2.5">
+            <div className="flex w-full items-center gap-3 px-2 md:order-2 md:gap-4 md:px-0">
               <nav aria-label="Slides" className="flex flex-1 gap-1.5">
                 {slides.map((s, i) => {
                   const { start, end } = ranges[i];
@@ -485,11 +489,11 @@ export function LessonPlayer({
                     >
                       <span
                         className={cn(
-                          "block h-2 overflow-hidden rounded-full transition-[height] md:h-3",
+                          "block h-1.5 overflow-hidden rounded-full transition-[height] md:h-2",
                           // A locked slide is only an outline.
                           open
-                            ? "bg-[#C4BFD6] group-hover:h-3 md:group-hover:h-4"
-                            : "border-2 border-[#C4BFD6]",
+                            ? "bg-[#DDD9E8] group-hover:h-2.5 md:group-hover:h-3"
+                            : "border border-[#C4BFD6]",
                         )}
                       >
                         <span
@@ -501,7 +505,7 @@ export function LessonPlayer({
                   );
                 })}
               </nav>
-              <span className="w-[4ch] text-right text-lg font-semibold tabular-nums md:text-2xl">
+              <span className="w-[4ch] text-right text-body font-semibold text-muted-foreground tabular-nums">
                 {formatTime(time)}
               </span>
             </div>
@@ -516,7 +520,7 @@ export function LessonPlayer({
                     ? () => playSlide(slideIndex)
                     : play
               }
-              className="h-16 rounded-2xl px-3 text-lg font-semibold md:order-1 md:h-20 md:px-5 md:text-2xl [&_svg:not([class*='size-'])]:size-7"
+              className="h-12 rounded-xl px-3 text-body font-semibold md:order-1 md:h-14 md:px-4 [&_svg:not([class*='size-'])]:size-5"
             >
               {phase === "playing" ? (
                 <Pause fill="currentColor" />
@@ -534,7 +538,7 @@ export function LessonPlayer({
               disabled={controlsOff || (!nextReady && !canSkip)}
               // Same button, but after a double tap on Next it already says "I know this".
               onClick={(e) => e.detail < 2 && (canSkip ? knowThis() : goNext())}
-              className="ml-auto h-16 rounded-2xl px-5 text-lg font-semibold md:order-3 md:ml-0 md:h-20 md:px-7 md:text-2xl [&_svg:not([class*='size-'])]:size-6"
+              className="ml-auto h-12 rounded-xl px-4 text-body font-semibold md:order-3 md:ml-0 md:h-14 md:px-5 [&_svg:not([class*='size-'])]:size-5"
             >
               {canSkip ? "I know this" : nextLabel}
               {!canSkip && <ArrowRight className="max-md:hidden" />}
@@ -544,7 +548,7 @@ export function LessonPlayer({
               ref={raiseRef}
               disabled={controlsOff}
               onClick={raiseHand}
-              className="h-16 flex-1 rounded-2xl bg-hand px-6 text-xl font-bold text-foreground hover:bg-hand/85 md:order-4 md:h-20 md:flex-none md:px-10 md:text-3xl [&_svg:not([class*='size-'])]:size-7 md:[&_svg:not([class*='size-'])]:size-9"
+              className="h-12 flex-1 rounded-xl bg-hand px-5 text-body font-bold text-foreground hover:bg-hand/85 md:order-4 md:h-14 md:flex-none md:px-8 md:text-h2 [&_svg:not([class*='size-'])]:size-6"
             >
               <Hand strokeWidth={2.5} />
               Raise Hand

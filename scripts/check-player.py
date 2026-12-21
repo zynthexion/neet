@@ -66,6 +66,8 @@ HTMLMediaElement.prototype.play = function () {
     for (const type of ['playing', 'pause', 'ended'])
       this.addEventListener(type, () => window.__sounds.push([name, type, performance.now()]));
   }
+  // Where the lesson asks the audio to start from, before a busy page can delay the 'playing' event.
+  if (this.isConnected) window.__log.push(['play', this.currentTime]);
   return play.call(this);
 };
 for (const type of ['playing', 'pause'])
@@ -115,8 +117,11 @@ def open_lesson(page, presenter=True):
 def check_restart(page, held, label):
     """Playback must restart at `held`, on the right slide and subtitle."""
     page.wait_for_function("window.__log.some(([type]) => type === 'playing')")
-    restarted = page.evaluate("window.__log.find(([type]) => type === 'playing')[1]")
+    restarted = page.evaluate("window.__log.find(([type]) => type === 'play')[1]")
     assert abs(restarted - held) <= 0.05, f"{label}: held {held}, restarted {restarted}"
+    # The page may be busy redrawing, so it hears that playback started a little later.
+    heard = page.evaluate("window.__log.find(([type]) => type === 'playing')[1]")
+    assert 0 <= heard - held <= 0.15, f"{label}: held {held}, playing from {heard}"
     page.wait_for_timeout(400)
     assert now(page) > held, f"{label}: audio is not moving"
     print(f"  {label}: held {held:.3f}s, restarted {restarted:.3f}s")
@@ -1181,8 +1186,8 @@ def mock(page):
         assert page.get_by_text("Sample data", exact=True).is_visible(), f"{path}: no Sample data label"
         text = page.locator("main").inner_text()
         assert not re.search("[\u0d00-\u0d7f]|₹|rank|guarantee|predict", text, re.I), text
-        # Everything that can be tapped goes somewhere.
-        assert page.locator("main button:not([role=tab])").count() == 0
+        # Everything that can be tapped goes somewhere. The tabs and the Large text switch work for real.
+        assert page.locator("main button:not([role=tab])").filter(has_not_text="Large text").count() == 0
         for href in page.locator("main a").evaluate_all("all => all.map(a => a.href)"):
             assert page.request.get(href).ok, href
     text = " ".join(text.split())  # the report
@@ -1637,7 +1642,7 @@ def offline(page):
     cell = [e for e in SAVED if e["slide"]]
     physics = next(e for e in SAVED if not e["slide"])
     held = raise_hand(page)
-    assert page.evaluate("document.fonts.check('40px Kalam') && document.fonts.check('700 40px \\'Baloo Chettan 2\\'')")
+    assert page.evaluate("document.fonts.check('40px Kalam') && document.fonts.check('600 40px \\'Baloo Chettan 2\\'')")
     page.wait_for_timeout(700)  # the slide moves away
     page.screenshot(path=SHOTS / "offline-doubts.png")
     hold(page, 900)
@@ -1732,7 +1737,65 @@ def slow(page):
         print(f"  {then}: after {took:.1f}s")
 
 
-PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer)}
+def large(page):
+    """Large text, for the projector: the switch, then every demo screen still fits with it on."""
+    is_large = lambda: page.evaluate("document.documentElement.dataset.text === 'large'")
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(BASE)
+    page.evaluate("localStorage.clear()")
+    page.reload()
+    switch = page.get_by_role("button", name="Large text")
+    assert not is_large() and switch.get_attribute("aria-pressed") == "false"
+    root = lambda: page.evaluate("parseFloat(getComputedStyle(document.documentElement).fontSize)")
+    normal = root()
+    page.keyboard.press("l")
+    assert is_large() and switch.get_attribute("aria-pressed") == "true", "L did not turn it on"
+    assert abs(root() - normal * 1.3) < 0.05, root()
+    page.reload()
+    assert is_large(), "Large text was not kept after a reload"
+    switch.click()
+    assert not is_large(), "The button did not turn it off"
+    # Typing an l in the doubt box is only typing.
+    page.goto(f"{BASE}/doubt")
+    page.get_by_label("Type your doubt").type("cell wall")
+    assert not is_large(), "Typing l turned on Large text"
+    # The presenter link starts large, and saves nothing.
+    page.goto(f"{URL}?presenter=1")
+    phase(page, "paused")
+    assert is_large(), "The presenter link did not start with Large text"
+    assert page.evaluate("localStorage.getItem('text-size')") == "normal"
+    print("  switch: L key, button, kept after reload, not while typing, on for the presenter")
+
+    # Everything below runs with Large text on.
+    page.add_init_script("localStorage.setItem('text-size', 'large')")
+    sizes = {"laptop": (1366, 768), "macbook": (1440, 900), "projector": (1920, 1080)}
+    SCREENS.update(sizes)
+    sys.argv[2:] = list(sizes)
+    visuals(page)
+    everything = {"heard": list(range(len(LESSON["slides"]))), "known": []}
+    for name, (width, height) in sizes.items():
+        page.set_viewport_size({"width": width, "height": height})
+        for path in ("", "?view=roadmap", "report", "progress"):
+            page.goto(f"{BASE}/{path}")
+            page.wait_for_timeout(200)
+            assert is_large()
+            assert page.evaluate("document.documentElement.scrollWidth") <= width, f"{name} /{path}: sideways scrolling"
+        page.goto(BASE)
+        page.evaluate("p => localStorage.setItem('progress:cell', JSON.stringify(p))", everything)
+        open_lesson(page, presenter=False)
+        button(page, "Go to slide 7:").click()
+        next_button(page).click()
+        phase(page, "check")
+        answer(page, right=False)
+        page.evaluate("document.getAnimations().forEach(a => a.finish())")
+        page.screenshot(path=SHOTS / f"{name}-large-question.png")
+        over = page.evaluate("""() => { const q = document.querySelector('[data-testid=question]');
+          return [q.scrollWidth - q.clientWidth, q.scrollHeight - q.clientHeight, document.documentElement.scrollHeight - innerHeight]; }""")
+        assert max(over) <= 1, f"{name}: the end question is cut off {over}"
+        print(f"  {name}: Home, roadmap, report, progress and the end question fit")
+
+
+PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large)}
 
 if __name__ == "__main__":
     part = sys.argv[1]
@@ -1747,7 +1810,7 @@ if __name__ == "__main__":
         page = browser.new_page(viewport={"width": 390, "height": 844})
         page.set_default_timeout(10_000)
         problems = []
-        page.on("pageerror", lambda e: problems.append(f"page error: {e}"))
+        page.on("pageerror", lambda e: problems.append(f"page error at {page.url}: {e}"))
         # Some parts break the audio or the reply on purpose, which logs a network error.
         page.on("console", lambda m: problems.append(m.text)
                 if m.type == "error" and "ERR_FAILED" not in m.text and "502" not in m.text else None)

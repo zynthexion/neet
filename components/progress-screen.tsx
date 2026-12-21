@@ -8,7 +8,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { clearLesson, isPassed, readProgress, storedProgress, type Progress } from "@/lib/lesson";
 import { cn } from "@/lib/utils";
 
-const bigButton = "h-14 rounded-2xl px-6 text-xl font-semibold md:h-18 md:px-10 md:text-3xl";
+const bigButton = "h-12 rounded-xl px-6 text-body font-semibold md:h-13";
 
 function slideStatus({ heard, known, skips }: Progress, slide: number) {
   if (known.includes(slide)) return "Knew it already";
@@ -54,20 +54,20 @@ export function ProgressScreen({ lessonId, title, href, slides }: Props) {
   ];
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-[110rem] flex-col gap-6 px-5 py-5 md:gap-8 md:px-14 md:py-8">
-      <header className="flex items-center gap-3 text-lg md:text-2xl">
+    <main className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col gap-6 px-5 py-4 md:gap-10 md:px-10 md:py-6">
+      <header className="flex min-h-9 items-center gap-3 text-body">
         <Link href="/" aria-label="Home" className="-m-2 rounded-lg p-2 focus-visible:outline-3 focus-visible:outline-ring">
-          <ArrowLeft className="size-6 md:size-8" />
+          <ArrowLeft className="size-5" />
         </Link>
         <p className="mr-auto font-semibold">My progress</p>
-        <p className="text-base text-muted-foreground md:text-2xl">From this laptop</p>
+        <p className="text-small text-muted-foreground md:text-body">From this laptop</p>
       </header>
 
       {stored !== null && (
-        <div className="grid flex-1 gap-8 lg:grid-cols-2 lg:gap-16">
-          <section className="flex flex-col gap-6 lg:justify-between">
+        <div className="grid flex-1 gap-6 lg:grid-cols-2 lg:gap-8">
+          <section className="flex flex-col gap-6 lg:justify-between lg:py-4">
             <div className="flex flex-col gap-3">
-              <h1 className="font-heading text-[clamp(2.25rem,min(4.6vw,8.5vh),5.25rem)] leading-[1.02] font-bold text-balance">
+              <h1 className="font-heading text-[2.25rem] leading-[1.05] font-semibold text-balance md:text-display">
                 {started ? (
                   <>
                     You have finished {passed}&nbsp;of&nbsp;{slides.length}&nbsp;parts.
@@ -76,7 +76,7 @@ export function ProgressScreen({ lessonId, title, href, slides }: Props) {
                   "Nothing here yet."
                 )}
               </h1>
-              <p className="text-xl text-pretty text-muted-foreground md:text-3xl">
+              <p className="text-body text-pretty text-muted-foreground md:text-h2">
                 {!started
                   ? "Open the lesson, and each part you finish is ticked here."
                   : result === "revise"
@@ -86,7 +86,7 @@ export function ProgressScreen({ lessonId, title, href, slides }: Props) {
             </div>
             {asking ? (
               <div role="alertdialog" aria-labelledby="start-over" className="flex flex-col gap-4">
-                <p id="start-over" className="text-xl font-semibold text-pretty md:text-3xl">
+                <p id="start-over" className="text-body font-semibold text-pretty md:text-h2">
                   Clear your progress in this lesson? This cannot be undone.
                 </p>
                 <div className="flex flex-wrap gap-3 md:gap-5">
@@ -120,13 +120,13 @@ export function ProgressScreen({ lessonId, title, href, slides }: Props) {
             )}
           </section>
 
-          <ol aria-label={title} className="flex flex-col gap-3 max-lg:order-none lg:justify-between lg:gap-0">
+          <ol aria-label={title} className="flex flex-col gap-1 rounded-[20px] border border-line bg-card p-4 max-lg:order-none md:p-6 lg:justify-between">
             {rows.map(({ name, status, state }) => (
-              <li key={name} className="flex items-center gap-3 md:gap-5">
-                <Stop state={state} className="size-9 md:size-[clamp(2.25rem,5.2vh,3.5rem)]" />
+              <li key={name} className="flex items-center gap-3 py-1.5 md:gap-4">
+                <Stop state={state} className="size-8 md:size-10" />
                 <div>
-                  <p className="text-lg leading-tight font-semibold text-pretty md:text-[clamp(1.25rem,min(1.7vw,3vh),2rem)]">{name}</p>
-                  <p className="text-base text-muted-foreground md:text-[clamp(1.0625rem,min(1.3vw,2.4vh),1.5rem)]">{status}</p>
+                  <p className="text-body leading-tight font-semibold text-pretty md:text-[1.1875rem]">{name}</p>
+                  <p className="text-small text-muted-foreground">{status}</p>
                 </div>
               </li>
             ))}

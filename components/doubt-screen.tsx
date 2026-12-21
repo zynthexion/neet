@@ -9,14 +9,14 @@ import { DoubtPanel } from "@/components/doubt-panel";
 export function DoubtScreen({ rehearsed }: { rehearsed: string[] }) {
   const router = useRouter();
   return (
-    <main className="mx-auto flex h-dvh max-w-[110rem] flex-col gap-3 overflow-hidden p-4 md:gap-5 md:p-8">
-      <header className="flex items-center gap-3 text-base md:text-2xl">
+    <main className="mx-auto flex h-dvh max-w-[110rem] flex-col gap-3 overflow-hidden p-4 md:gap-4 md:px-8 md:py-5">
+      <header className="flex min-h-9 items-center gap-3 text-body">
         <Link
           href="/"
           aria-label="Home"
           className="-m-2 rounded-lg p-2 focus-visible:outline-3 focus-visible:outline-ring"
         >
-          <ArrowLeft className="size-6 md:size-8" />
+          <ArrowLeft className="size-5" />
         </Link>
         <h1 className="font-semibold">Ask a doubt</h1>
       </header>

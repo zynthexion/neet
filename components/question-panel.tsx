@@ -15,7 +15,7 @@ import type { Line } from "@/lib/line";
 import type { Question } from "@/lib/questions";
 import { cn } from "@/lib/utils";
 
-const bigButton = "h-16 rounded-2xl px-8 text-xl font-semibold md:h-20 md:px-10 md:text-3xl";
+const bigButton = "h-12 rounded-xl px-6 text-body font-semibold md:h-14 md:px-8";
 
 type Props = {
   question: Question;
@@ -60,7 +60,7 @@ export function QuestionPanel({ question, praise, onAnswer, continueLabel, onCon
 
   if (distress) {
     return (
-      <section aria-label="Help" className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto md:gap-[4vh] md:px-14 md:py-[4vh]">
+      <section aria-label="Help" className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto md:gap-8 md:px-12 md:py-8">
         <Distress />
         <Button variant="secondary" onClick={onBack} className={cn(bigButton, "mt-auto self-start")}>
           Back to the slide
@@ -74,16 +74,16 @@ export function QuestionPanel({ question, praise, onAnswer, continueLabel, onCon
       aria-label="Quick question"
       data-testid="question"
       data-question={question.id}
-      className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto rounded-3xl bg-card p-5 md:gap-[3vh] md:px-14 md:py-[4vh]"
+      className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto rounded-[20px] border border-line bg-card p-5 shadow-lift md:gap-6 md:px-12 md:py-10"
     >
       <h2
         ref={headingRef}
         tabIndex={-1}
-        className="max-w-[26ch] font-heading text-[clamp(1.75rem,min(4.6vw,7.5vh),5rem)] leading-[1.05] font-bold text-balance outline-none"
+        className="max-w-[28ch] font-heading text-h1 font-semibold text-balance outline-none md:text-[2.5rem] md:leading-[1.08]"
       >
         {question.question}
       </h2>
-      <ul className="grid gap-2.5 md:grid-cols-2 md:gap-4">
+      <ul className="grid gap-2.5 md:grid-cols-2 md:gap-3">
         {question.options.map((option, i) => {
           const isAnswer = i === question.answer;
           return (
@@ -94,9 +94,9 @@ export function QuestionPanel({ question, praise, onAnswer, continueLabel, onCon
                 aria-disabled={chosen !== null}
                 aria-pressed={chosen === i}
                 className={cn(
-                  "flex min-h-14 w-full items-center rounded-2xl bg-background px-5 py-2.5 text-left text-[clamp(1.125rem,min(2.2vw,3.8vh),2.25rem)] leading-tight font-medium focus-visible:outline-3 focus-visible:outline-ring md:min-h-[10vh] md:px-8",
-                  chosen === null && "cursor-pointer hover:bg-secondary",
-                  chosen === i && "bg-secondary",
+                  "flex min-h-14 w-full items-center rounded-xl border border-line bg-background px-5 py-3 text-left text-body leading-tight font-medium transition-colors focus-visible:outline-3 focus-visible:outline-ring md:min-h-18 md:px-6 md:text-h2",
+                  chosen === null && "cursor-pointer hover:border-foreground/30 hover:bg-card",
+                  chosen === i && "border-foreground/40 bg-secondary",
                   chosen !== null && chosen !== i && !isAnswer && "text-muted-foreground",
                 )}
               >
@@ -122,10 +122,10 @@ export function QuestionPanel({ question, praise, onAnswer, continueLabel, onCon
       )}
       {reply && (
         <div aria-live="polite" className="mt-auto flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-10">
-          <div className="flex flex-col gap-2 md:gap-[1.5vh]">
-            {heard && <p className="text-base break-words text-muted-foreground md:text-xl">We heard: {heard}</p>}
+          <div className="flex flex-col gap-2 md:gap-3">
+            {heard && <p className="text-small break-words text-muted-foreground md:text-body">We heard: {heard}</p>}
             <HelperVoice status={voice.status} onStop={voice.stop} onPlay={() => voice.play(reply)} />
-            <p className="max-w-[52ch] text-[clamp(1.125rem,min(2vw,3.2vh),2.125rem)] leading-snug font-medium text-pretty">
+            <p className="max-w-[56ch] text-body leading-snug font-medium text-pretty md:text-h2">
               {reply.display}
             </p>
           </div>
@@ -221,7 +221,7 @@ function SayAnswer({ questionId, onMatch, onDistress, onBack }: SayProps) {
   const note = MIC_MESSAGES[mic.status] ?? (busy && !heard ? "One moment\u2026" : message);
   return (
     <div className="mt-auto flex flex-col gap-3">
-      <div role="status" className="text-base md:text-2xl">
+      <div role="status" className="text-small md:text-body">
         {heard && <p className="break-words text-muted-foreground">We heard: {heard}</p>}
         {note && <p className="font-medium">{note}</p>}
       </div>
@@ -235,7 +235,7 @@ function SayAnswer({ questionId, onMatch, onDistress, onBack }: SayProps) {
             void mic.press();
           }}
           onRelease={mic.release}
-          className="max-md:gap-2 max-md:px-3 max-md:text-lg"
+          className="max-md:gap-2 max-md:px-3"
         />
         <TextBox
           value={text}
@@ -250,7 +250,7 @@ function SayAnswer({ questionId, onMatch, onDistress, onBack }: SayProps) {
           action="Answer"
           className="bg-background max-lg:order-last max-lg:basis-full"
         />
-        <Button variant="secondary" onClick={onBack} className="h-16 flex-1 rounded-2xl px-3 text-lg font-semibold md:h-20 md:px-8 md:text-3xl lg:flex-none">
+        <Button variant="secondary" onClick={onBack} className="h-14 flex-1 rounded-xl px-3 text-body font-semibold md:px-6 lg:flex-none">
           Back<span className="max-md:sr-only"> to the slide</span>
         </Button>
       </div>
@@ -266,23 +266,23 @@ export function TopicResult({ topic, revise, onWatchAgain }: ResultProps) {
   return (
     <section
       aria-label="Topic result"
-      className="flex min-h-0 flex-1 flex-col justify-between gap-8 rounded-3xl bg-card p-6 md:px-14 md:py-[5vh]"
+      className="flex min-h-0 flex-1 flex-col justify-between gap-8 rounded-[20px] border border-line bg-card p-6 shadow-lift md:px-12 md:py-12"
     >
-      <div className="flex flex-col gap-4 md:gap-[3vh]">
+      <div className="flex flex-col gap-4">
         <h2
           ref={headingRef}
           tabIndex={-1}
-          className="font-heading text-[clamp(2.5rem,min(7vw,10.5vh),7.5rem)] leading-[0.98] font-bold outline-none"
+          className="font-heading text-[2.5rem] leading-none font-semibold outline-none md:text-slide"
         >
           {revise ? "Worth another look" : "Topic done"}
         </h2>
-        <p className="max-w-[40ch] text-[clamp(1.25rem,min(2.6vw,4vh),2.75rem)] leading-snug font-medium text-pretty">
+        <p className="max-w-[44ch] text-body leading-snug font-medium text-pretty md:text-h2">
           {revise
             ? `${topic} is marked “Revise”. You can come back to it any time.`
             : `You finished ${topic}.`}
         </p>
       </div>
-      <div className="flex flex-col gap-3 md:flex-row md:gap-5">
+      <div className="flex flex-col gap-3 md:flex-row">
         <Link href="/" className={cn(buttonVariants(), bigButton)}>
           Back to Home
         </Link>

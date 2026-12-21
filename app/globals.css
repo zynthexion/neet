@@ -48,26 +48,51 @@
     --radius-2xl: calc(var(--radius) * 1.8);
     --radius-3xl: calc(var(--radius) * 2.2);
     --radius-4xl: calc(var(--radius) * 2.6);
+
+    /* One type scale, in rem, so Large text (a bigger root size) scales all of it. */
+    --text-display: 2.75rem;
+    --text-display--line-height: 1.05;
+    --text-display--letter-spacing: -0.02em;
+    --text-slide: 3.25rem;
+    --text-slide--line-height: 1.02;
+    --text-slide--letter-spacing: -0.02em;
+    --text-slide-point: 1.75rem;
+    --text-slide-point--line-height: 1.2;
+    --text-h1: 2rem;
+    --text-h1--line-height: 1.1;
+    --text-h1--letter-spacing: -0.015em;
+    --text-h2: 1.375rem;
+    --text-h2--line-height: 1.2;
+    --text-body: 1.0625rem;
+    --text-body--line-height: 1.5;
+    --text-small: 0.875rem;
+    --text-small--line-height: 1.4;
+
+    /* The one shadow: only for what lifts off the page (slide, lesson card, Smartboard). */
+    --shadow-lift: 0 1px 2px rgb(31 26 58 / 0.05), 0 12px 32px -16px rgb(31 26 58 / 0.22);
+    --color-line: var(--line);
 }
 
 :root {
-    --background: #ECEAF2;
-    --foreground: #241B45;
+    --background: #F5F4F9;
+    --foreground: #1F1A3A;
     --card: #FFFFFF;
-    --card-foreground: #241B45;
+    --card-foreground: #1F1A3A;
     --popover: oklch(1 0 0);
     --popover-foreground: oklch(0.145 0 0);
     --primary: #241B45;
     --primary-foreground: #FFFFFF;
-    --secondary: #D9D6E4;
-    --secondary-foreground: #241B45;
-    --muted: #D9D6E4;
-    --muted-foreground: #5E5779;
-    --accent: #D9D6E4;
-    --accent-foreground: #241B45;
+    --secondary: #ECEAF3;
+    --secondary-foreground: #1F1A3A;
+    --muted: #ECEAF3;
+    --muted-foreground: #6A6486;
+    --accent: #ECEAF3;
+    --accent-foreground: #1F1A3A;
     --destructive: oklch(0.577 0.245 27.325);
-    --border: #D9D6E4;
-    --input: #D9D6E4;
+    --border: #E6E3EF;
+    --input: #E6E3EF;
+    /* Fine 1 px lines between and around things. */
+    --line: #E6E3EF;
     --ring: #241B45;
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
@@ -87,7 +112,7 @@
     --hand: #FFB000;
     /* The pen on the slides: marks, arrows and handwriting. */
     --ink: #5F45C2;
-    --ink-wash: #DCD3FB;
+    --ink-wash: #ECE7FD;
 }
 
 .dark {
@@ -134,6 +159,23 @@
   html {
     @apply font-sans;
     }
+  .font-heading {
+    letter-spacing: -0.015em;
+  }
+}
+
+/* Large text, for the projector: everything in rem grows together, like zooming in.
+   Only on wide screens, where a room is reading it. */
+@media (min-width: 768px) {
+  html[data-text="large"] {
+    font-size: 130%;
+  }
+}
+/* A projector is usually 1920 wide and read from far away. */
+@media (min-width: 1600px) {
+  html[data-text="large"] {
+    font-size: 150%;
+  }
 }
 
 /* Smartboard steps are written on from left to right. */

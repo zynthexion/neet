@@ -26,9 +26,9 @@ export function MarkedPoints({ points, marks, time }: Props) {
       ref={rootRef}
       data-testid="marks"
       data-drawn={marks.filter(drawn).length}
-      className="relative flex flex-col-reverse gap-5 max-md:[@media(max-height:700px)]:gap-2 md:flex-row md:items-end md:justify-between md:gap-[4vw]"
+      className="relative flex flex-col-reverse gap-5 max-md:[@media(max-height:700px)]:gap-2 md:flex-row md:items-end md:justify-between md:gap-12"
     >
-      <ul className="flex flex-col gap-3 text-[clamp(1.375rem,min(2.9vw,4.4vh),3.25rem)] leading-tight font-medium max-md:[@media(max-height:700px)]:gap-1.5 max-md:[@media(max-height:700px)]:text-[1.125rem] md:gap-[1.8vh]">
+      <ul className="flex flex-col gap-3 text-[1.375rem] leading-tight font-medium max-md:[@media(max-height:700px)]:gap-1.5 max-md:[@media(max-height:700px)]:text-[1.125rem] md:gap-[min(1rem,1.8vh)] md:text-[min(var(--text-slide-point),4.4vh)]">
         {points.map((point, i) => (
           <li key={point}>
             {split(point, marks.filter((m) => m.type !== "write" && m.point === i)).map(
@@ -61,7 +61,7 @@ export function MarkedPoints({ points, marks, time }: Props) {
         <p
           ref={noteRef}
           aria-hidden={!drawn(note)}
-          className="shrink-0 self-end font-hand text-[clamp(1.375rem,min(3vw,5vh),3.5rem)] leading-tight text-ink max-md:[@media(max-height:700px)]:text-[1.25rem] md:max-w-[36vw] md:pb-[6vh]"
+          className="shrink-0 self-end font-hand text-[1.375rem] leading-tight text-ink max-md:[@media(max-height:700px)]:text-[1.25rem] md:max-w-[22rem] md:pb-[min(2rem,4vh)] md:text-[min(2rem,5vh)]"
         >
           <Written key={String(drawn(note))} text={note.text} shown={drawn(note)} animate={fresh(note)} />
         </p>

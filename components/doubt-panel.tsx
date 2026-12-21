@@ -153,22 +153,22 @@ export function DoubtPanel({ open, slideIndex, rehearsed, onKnowThis, exitLabel,
         data-testid="doubt-scroll"
         aria-live="polite"
         className={cn(
-          "grid min-h-0 flex-1 content-start gap-5 overflow-y-auto rounded-3xl md:gap-10",
+          "grid min-h-0 flex-1 content-start gap-5 overflow-y-auto rounded-[20px] md:gap-8",
           board && "lg:grid-cols-2 lg:content-stretch",
           state.step === "empty" && "content-center",
         )}
       >
         {state.step === "empty" ? (
-          <div className="flex flex-col gap-5 px-2 md:gap-[5vh] md:px-14">
-            <h2 className="font-heading text-[clamp(2.25rem,min(5vw,9vh),5.5rem)] leading-none font-bold">
+          <div className="flex flex-col gap-5 px-2 md:gap-8 md:px-12">
+            <h2 className="font-heading text-[2.25rem] leading-none font-semibold md:text-[3rem]">
               What&rsquo;s your doubt?
             </h2>
             <Rehearsed doubts={rehearsed} onPick={askRehearsed} />
           </div>
         ) : (
-          <div className="flex flex-col gap-4 px-2 pt-2 md:gap-[3vh] md:px-14 md:pt-4 lg:pr-0">
+          <div className="flex flex-col gap-4 px-2 pt-2 md:gap-[min(1.25rem,2.2vh)] md:px-10 md:pt-[min(1.5rem,2.6vh)] lg:pr-0">
             {"question" in state && (
-              <p className="text-lg text-pretty break-words text-muted-foreground md:text-2xl">
+              <p className="text-body text-pretty break-words text-muted-foreground">
                 {state.spoken ? "We heard: " : <span className="sr-only">You asked: </span>}
                 {state.question}
               </p>
@@ -209,12 +209,12 @@ export function DoubtPanel({ open, slideIndex, rehearsed, onKnowThis, exitLabel,
       </div>
 
       {micMessage && (
-        <p role="status" className="px-2 text-base font-medium md:px-14 md:text-xl">
+        <p role="status" className="px-2 text-small font-medium md:px-10 md:text-body">
           {micMessage}
         </p>
       )}
 
-      <div className="flex shrink-0 flex-col gap-3 lg:flex-row lg:gap-5">
+      <div className="flex shrink-0 flex-col gap-2 rounded-[20px] border border-line bg-card p-2 lg:flex-row lg:p-2.5">
         <TalkButton
           status={mic.status}
           level={mic.level}
@@ -236,7 +236,7 @@ export function DoubtPanel({ open, slideIndex, rehearsed, onKnowThis, exitLabel,
             begin();
             onExit();
           }}
-          className="h-16 rounded-2xl text-xl font-semibold md:h-20 md:px-10 md:text-3xl [&_svg:not([class*='size-'])]:size-6"
+          className="h-14 rounded-xl px-6 text-body font-semibold md:text-h2 [&_svg:not([class*='size-'])]:size-5"
         >
           {exitLabel}
         </Button>
@@ -245,17 +245,17 @@ export function DoubtPanel({ open, slideIndex, rehearsed, onKnowThis, exitLabel,
   );
 }
 
-const statusText = "text-[clamp(1.25rem,2.1vw,2.25rem)] font-medium";
+const statusText = "text-body font-medium md:text-h2";
 
 function Rehearsed({ doubts, onPick }: { doubts: string[]; onPick: (doubt: string) => void }) {
   return (
-    <ul aria-label="Doubts to try" className="flex flex-col items-start gap-2 md:gap-[1.6vh]">
+    <ul aria-label="Doubts to try" className="flex flex-col items-start gap-2">
       {doubts.map((doubt) => (
         <li key={doubt}>
           <button
             type="button"
             onClick={() => onPick(doubt)}
-            className="cursor-pointer rounded-2xl bg-secondary px-4 py-2.5 text-left text-[clamp(1.0625rem,min(1.7vw,3vh),1.875rem)] leading-snug font-medium hover:bg-[#C4BFD6] focus-visible:outline-3 focus-visible:outline-ring md:px-6"
+            className="cursor-pointer rounded-xl border border-line bg-card px-4 py-2.5 text-left text-body leading-snug font-medium transition-colors hover:border-ink/40 hover:bg-ink-wash focus-visible:outline-3 focus-visible:outline-ring md:px-5"
           >
             {doubt}
           </button>
@@ -265,7 +265,8 @@ function Rehearsed({ doubts, onPick }: { doubts: string[]; onPick: (doubt: strin
   );
 }
 
-const replyText = "max-w-[46ch] text-[clamp(1.25rem,min(2.1vw,3.3vh),2.25rem)] leading-snug font-medium text-pretty";
+// Capped by the screen's height too, so a long answer fits a short laptop screen with Large text on.
+const replyText = "max-w-[52ch] text-body leading-relaxed font-medium text-pretty md:text-[min(1.25rem,2.6vh)] md:leading-normal";
 
 function Reply({ reply }: { reply: DoubtReply }) {
   switch (reply.kind) {
@@ -273,7 +274,7 @@ function Reply({ reply }: { reply: DoubtReply }) {
       return (
         <>
           <p className={replyText}>{reply.display}</p>
-          <p className="text-base text-muted-foreground md:text-xl">
+          <p className="text-small text-muted-foreground">
             {reply.source ? (
               <>From the lesson slide &ldquo;{reply.source}&rdquo;</>
             ) : (
@@ -291,7 +292,7 @@ function Reply({ reply }: { reply: DoubtReply }) {
           <p className={replyText}>
             {reply.display}
           </p>
-          <p className="text-base text-muted-foreground md:text-xl">Not sure, so a subject teacher should answer. Demo: nothing is sent.</p>
+          <p className="text-small text-muted-foreground">Not sure, so a subject teacher should answer. Demo: nothing is sent.</p>
         </>
       );
     case "distress":

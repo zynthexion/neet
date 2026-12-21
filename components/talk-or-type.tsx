@@ -47,9 +47,9 @@ export function TalkButton({ className, status, level, onHold, onRelease }: Talk
       onBlur={onRelease}
       // A long press on a phone would otherwise open a menu.
       onContextMenu={(e) => e.preventDefault()}
-      className={cn("relative flex h-16 shrink-0 touch-none items-center justify-center gap-3 rounded-2xl bg-hand px-6 text-xl font-bold text-foreground select-none focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring md:h-20 md:px-8 md:text-3xl", className)}
+      className={cn("relative flex h-14 shrink-0 touch-none items-center justify-center gap-2.5 rounded-xl bg-hand px-5 text-body font-bold text-foreground select-none focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring md:px-6 md:text-h2", className)}
     >
-      <span className="relative flex size-9 items-center justify-center md:size-12">
+      <span className="relative flex size-8 items-center justify-center">
         {/* Grows with the real sound level, so you can see the microphone working. */}
         {listening && (
           <span
@@ -58,7 +58,7 @@ export function TalkButton({ className, status, level, onHold, onRelease }: Talk
             style={{ transform: `scale(${0.8 + level * 0.8})` }}
           />
         )}
-        <Mic strokeWidth={2.5} className="relative size-7 md:size-9" />
+        <Mic strokeWidth={2.5} className="relative size-6" />
       </span>
       {/* The longest label sets the width, so the button does not jump. */}
       <span className="grid text-left">
@@ -87,7 +87,7 @@ export function TextBox({ ref, value, onChange, onSubmit, busy, label, placehold
   return (
     <form
       className={cn(
-        "flex flex-1 gap-2 rounded-2xl bg-card p-2 focus-within:outline-3 focus-within:-outline-offset-3 focus-within:outline-ring",
+        "flex flex-1 gap-2 rounded-xl border border-line bg-card p-1.5 focus-within:outline-3 focus-within:-outline-offset-3 focus-within:outline-ring",
         className,
       )}
       onSubmit={(e) => {
@@ -110,13 +110,13 @@ export function TextBox({ ref, value, onChange, onSubmit, busy, label, placehold
         maxLength={MAX_DOUBT_LENGTH}
         aria-label={label}
         placeholder={placeholder}
-        className="field-sizing-content max-h-28 min-h-12 min-w-0 flex-1 resize-none bg-transparent px-3 py-2.5 text-xl leading-snug outline-none placeholder:text-muted-foreground md:min-h-16 md:px-5 md:py-4 md:text-2xl"
+        className="field-sizing-content max-h-28 min-h-10 min-w-0 flex-1 resize-none bg-transparent px-3 py-2 text-body leading-snug outline-none placeholder:text-muted-foreground md:min-h-[2.75rem] md:px-4 md:py-2.5"
       />
       <Button
         type="submit"
         variant="secondary"
         disabled={!value.trim() || busy}
-        className="h-12 self-end rounded-xl px-5 text-lg font-semibold md:h-16 md:px-8 md:text-2xl"
+        className="h-10 self-end rounded-lg px-4 text-body font-semibold md:h-[2.75rem] md:px-6"
       >
         {action}
       </Button>

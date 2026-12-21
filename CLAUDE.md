@@ -139,6 +139,7 @@ Do NOT copy its `content/` folder or `.env`.
   - Log every skip and its result for the progress screen.
 - **Presenter link:** `?presenter=1` unlocks every slide and shows a "Presenter" label.
   It saves nothing, neither progress nor position, so rehearsals never change Home.
+  It starts with Large text on.
 
 ## Answer format
 On-screen Manglish is always in English letters. Malayalam script is used only in
@@ -219,7 +220,8 @@ arithmetic.
 ## Brand and design
 - Friendly for 16-18 year olds: warm and encouraging, not childish or corporate.
 - Mobile-first: design for phone width, then scale up for the projector.
-- Large type, high contrast and few words per slide, readable across a room.
+- Large type, high contrast and few words per slide, readable across a room. Normal sizes
+  by default; the "Large text" switch (or the L key) scales every screen up for the projector.
 - On-screen text in English, except the written answer and the distress message
   (Manglish in English letters). Malayalam script is for speech only.
 - Our own visual style. Do not copy another product's layout or colours.
