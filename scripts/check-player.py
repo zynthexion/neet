@@ -784,6 +784,13 @@ def marks(page):
     seek(page, mark_times(5)[1] + 1)
     page.wait_for_timeout(100)
     assert page.evaluate(moving) == 0, "A mark already passed was drawn again"
+    assert page.get_by_test_id("pen").count() == 0, "The pen shows on writing that was jumped to"
+    write = next(m for m in LESSON["slides"][5]["marks"] if m["type"] == "write")
+    t = mark_times(5)[LESSON["slides"][5]["marks"].index(write)]
+    seek(page, t - 0.3)
+    page.get_by_test_id("pen").wait_for(state="attached", timeout=2000)
+    page.wait_for_timeout(1500)
+    assert page.get_by_test_id("pen").evaluate("p => getComputedStyle(p).opacity") == "0", "The pen did not lift away"
     print("  drawn when played, finished when jumped to")
 
     button(page, "Raise Hand").click()
@@ -1121,6 +1128,7 @@ def mic(page):
 def home(page):
     """Asking a doubt from Home, outside any lesson."""
     page.goto(BASE)
+    assert page.get_by_test_id("lesson-status").inner_text().startswith("Lesson,")
     page.get_by_role("link", name="Ask a doubt").click()
     page.get_by_text("What’s your doubt?").wait_for()
     stand_in(page, ANSWER)
@@ -1130,6 +1138,22 @@ def home(page):
     page.get_by_text(ANSWER["display"]).wait_for()
     button(page, "Back to Home").click()
     page.get_by_role("link", name="Open the Cell lesson").wait_for()
+
+    # Home shows where the lesson was left, and Continue picks it up at that second.
+    page.get_by_role("link", name="Open the Cell lesson").click()
+    button(page, "Play lesson").click()
+    page.wait_for_function("document.querySelector('audio').currentTime > 3")
+    page.get_by_role("link", name="Home").click()
+    status = page.get_by_test_id("lesson-status")
+    status.get_by_text("Paused at").wait_for()
+    held = page.evaluate("+Object.entries(localStorage).find(([k]) => k.startsWith('resume:'))[1]")
+    want = f"Paused at 0:{int(held):02d}, part {expected(held)[0] + 1} of {len(LESSON['slides'])}"
+    assert status.inner_text() == want, f"{status.inner_text()!r}, not {want!r}"
+    page.get_by_role("link", name="Continue the lesson").click()
+    phase(page, "paused")
+    page.evaluate("window.__log.length = 0")
+    button(page, "Resume from").click()
+    check_restart(page, held, "Continue on Home")
 
 
 SAMPLE = json.loads((ROOT / "content/sample.json").read_text())
@@ -1191,7 +1215,8 @@ def screens(page):
         assert page.get_by_text("Sample data", exact=True).is_visible(), f"{path}: no Sample data label"
         text = page.locator("main").inner_text()
         assert not re.search("[\u0d00-\u0d7f]|₹|rank|guarantee|predict|720", text, re.I), f"{path}: {text}"
-        assert page.locator("main button, main form, main input:not([readonly])").count() == 0, path
+        # Tabs and a chapter that opens are fine: they only show more of the same screen.
+        assert page.locator("main button:not([role=tab]), main form, main input:not([readonly])").count() == 0, path
         for href in page.locator("main a").evaluate_all("all => all.map(a => a.href)"):
             assert page.request.get(href).ok, f"{path}: {href}"
             if path == "menu":
@@ -1207,6 +1232,15 @@ def screens(page):
     assert {t["topic"] for t in first + later} == set(SAMPLE["subjects"][0]["chapters"])
     assert max(t["correct"] for t in first) < min(t["correct"] for t in later)
     assert SAMPLE["practice"]["sets"][0]["title"] == today["after"]["title"]
+    # Subjects: real part lengths that add up to the lesson, and tabs that switch.
+    page.goto(f"{BASE}/subjects")
+    seconds = page.locator("[data-seconds]").evaluate_all("all => all.map(p => +p.dataset.seconds)")
+    assert len(seconds) == len(LESSON["slides"]) and abs(sum(seconds) - TIMINGS["duration"]) < 0.01, seconds
+    looks = 'all => all.map(t => getComputedStyle(t).backgroundColor)'
+    assert len(set(page.get_by_role("tab").evaluate_all(looks))) == 2, "The chosen tab does not stand out"
+    page.get_by_role("tab", name="Physics").click()
+    page.get_by_text("Motion in a straight line").wait_for()
+    assert not page.get_by_text("Open the lesson").is_visible()
     page.goto(f"{BASE}/diagnostic/result")
     total = sum(t["correct"] for t in first + later)
     assert f"{total} of {len(first + later) * SAMPLE['diagnostic']['each']} Biology" in page.locator("main").inner_text()
@@ -1228,7 +1262,8 @@ def screens(page):
             page.wait_for_timeout(1000)
             page.screenshot(path=SHOTS / f"{name}-{path.replace('/', '-')}.png", full_page=True)
             size = page.evaluate("[document.documentElement.scrollWidth, document.documentElement.scrollHeight]")
-            if size[0] > width or (width >= 1000 and size[1] > height):
+            # Subjects is a long list, so it may scroll.
+            if size[0] > width or (width >= 1000 and size[1] > height and path != "subjects"):
                 tall.append(f"{name} {path}: {size}")
     assert not tall, tall
     print("  all fit every screen")
@@ -1258,7 +1293,7 @@ def script(page):
     page.get_by_role("link", name="Parent report").click()
     page.get_by_role("heading", name="studied on").wait_for()
     page.get_by_role("link", name="Home").click()
-    page.get_by_role("link", name="Open the Cell lesson").wait_for()
+    page.get_by_role("link", name="Continue the lesson").wait_for()
     print("  Home, lesson, doubt, resume, Physics, parent report, Home")
 
 

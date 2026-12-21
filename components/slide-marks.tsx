@@ -142,7 +142,22 @@ export function Rough({ target, type, animate }: RoughProps) {
 
 function Written({ text, shown, animate }: { text: string; shown: boolean; animate: boolean }) {
   const [animated] = useState(animate);
-  return <span className={cn("inline-block", !shown && "invisible", shown && animated && "ink-write")}>{text}</span>;
+  return (
+    <span className={cn("relative inline-block", !shown && "invisible")}>
+      <span className={cn("inline-block", shown && animated && "ink-write")}>{text}</span>
+      {/* Follows the edge of the writing, only while it is written live. */}
+      {shown && animated && <Pen />}
+    </span>
+  );
+}
+
+function Pen() {
+  return (
+    <svg data-testid="pen" viewBox="0 0 24 24" aria-hidden className="pen-follow absolute bottom-[0.15em] left-0 size-[0.9em] text-ink">
+      <path d="M3 21l1.5-5L16 4.5a2.1 2.1 0 0 1 3 3L7.5 19 3 21z" fill="var(--ink-wash)" stroke="currentColor" strokeWidth={1.8} strokeLinejoin="round" />
+      <path d="M14 6.5l3 3" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" />
+    </svg>
+  );
 }
 
 type ArrowProps = {

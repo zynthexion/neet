@@ -152,6 +152,24 @@
 .ink-write {
   animation: board-write 900ms ease-out both;
 }
+/* The pen's nib sits at the edge of the writing, then lifts away. */
+@keyframes pen-follow {
+  from {
+    left: 0;
+    opacity: 1;
+  }
+  85% {
+    left: 100%;
+    opacity: 1;
+  }
+  to {
+    left: 100%;
+    opacity: 0;
+  }
+}
+.pen-follow {
+  animation: pen-follow 1050ms ease-out both;
+}
 @keyframes ink-draw {
   from {
     stroke-dashoffset: 1;
@@ -169,5 +187,8 @@
   .ink-draw,
   .board-step {
     animation: none;
+  }
+  .pen-follow {
+    display: none;
   }
 }
