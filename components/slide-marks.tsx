@@ -10,10 +10,16 @@ const DRAW_SECONDS = 0.7;
 // appears finished.
 const FRESH_SECONDS = 0.4;
 
-type Props = { points: string[]; marks: Mark[]; time: number };
+type Props = {
+  points: string[];
+  marks: Mark[];
+  time: number;
+  /** The note above the points on every screen, for a slide that shares its width with a diagram. */
+  stacked?: boolean;
+};
 
 /** A slide's points and handwritten note. Everything drawn depends only on `time`. */
-export function MarkedPoints({ points, marks, time }: Props) {
+export function MarkedPoints({ points, marks, time, stacked = false }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const noteRef = useRef<HTMLParagraphElement>(null);
   const drawn = (m: Mark) => m.at <= time;
@@ -26,9 +32,18 @@ export function MarkedPoints({ points, marks, time }: Props) {
       ref={rootRef}
       data-testid="marks"
       data-drawn={marks.filter(drawn).length}
-      className="relative flex flex-col-reverse gap-5 max-md:[@media(max-height:700px)]:gap-2 md:flex-row md:items-end md:justify-between md:gap-12"
+      className={cn(
+        "relative flex flex-col-reverse gap-5 max-md:[@media(max-height:700px)]:gap-2",
+        stacked ? "md:gap-[min(1.25rem,2.4vh)]" : "md:flex-row md:items-end md:justify-between md:gap-12",
+      )}
     >
-      <ul className="flex flex-col gap-3 text-[1.375rem] leading-tight font-medium max-md:[@media(max-height:700px)]:gap-1.5 max-md:[@media(max-height:700px)]:text-[1.125rem] md:gap-[min(1rem,1.8vh)] md:text-[min(var(--text-slide-point),4.4vh)]">
+      <ul
+        className={cn(
+          "flex flex-col gap-3 text-[1.375rem] leading-tight font-medium max-md:[@media(max-height:700px)]:gap-1.5 max-md:[@media(max-height:700px)]:text-[1.125rem] md:gap-[min(1rem,1.8vh)] md:text-[min(var(--text-slide-point),4.4vh)]",
+          // Sharing the slide with a diagram: a little smaller, so the words still fit beside it.
+          stacked && "max-md:text-[1.25rem] md:gap-[min(0.75rem,1.4vh)] md:text-[min(var(--text-slide-point),3.7vh)]",
+        )}
+      >
         {points.map((point, i) => (
           <li key={point}>
             {split(point, marks.filter((m) => m.type !== "write" && m.point === i)).map(
@@ -61,7 +76,10 @@ export function MarkedPoints({ points, marks, time }: Props) {
         <p
           ref={noteRef}
           aria-hidden={!drawn(note)}
-          className="shrink-0 self-end font-hand text-[1.375rem] leading-tight text-ink max-md:[@media(max-height:700px)]:text-[1.25rem] md:max-w-[22rem] md:pb-[min(2rem,4vh)] md:text-[min(2rem,5vh)]"
+          className={cn(
+            "shrink-0 self-end font-hand text-[1.375rem] leading-tight text-ink max-md:[@media(max-height:700px)]:text-[1.25rem] md:max-w-[22rem] md:text-[min(2rem,5vh)]",
+            stacked ? "md:text-[min(2rem,4vh)]" : "md:pb-[min(2rem,4vh)]",
+          )}
         >
           <Written key={String(drawn(note))} text={note.text} shown={drawn(note)} animate={fresh(note)} />
         </p>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Hand, Pause, Play, RotateCcw } from "lucide-react";
 import { DoubtPanel } from "@/components/doubt-panel";
 import { QuestionPanel, TopicResult } from "@/components/question-panel";
+import { SlideDiagram } from "@/components/slide-diagram";
 import { MarkedPoints } from "@/components/slide-marks";
 import { TextSize } from "@/components/text-size";
 import { Button } from "@/components/ui/button";
@@ -401,13 +402,37 @@ export function LessonPlayer({
           aria-hidden={handRaised}
           className={cn(
             "absolute inset-0 flex flex-col justify-between gap-6 overflow-hidden p-6 transition-opacity max-md:[@media(max-height:700px)]:gap-2 max-md:[@media(max-height:700px)]:p-5 duration-200 motion-reduce:transition-none md:px-14 md:py-[min(3rem,5vh)]",
+            // With a diagram: words on the left, the diagram filling the rest.
+            slide.figure && "max-md:gap-4 md:flex-row md:gap-10 md:pr-8",
             handRaised && "opacity-0",
           )}
         >
-          <h2 className="max-w-[16ch] font-heading text-[2.5rem] leading-none font-semibold text-balance max-md:[@media(max-height:700px)]:max-w-none max-md:[@media(max-height:700px)]:text-[1.75rem] md:max-w-[22ch] md:text-[min(var(--text-slide),9vh)]">
-            {slide.title}
-          </h2>
-          <MarkedPoints key={slide.id} points={slide.points} marks={slide.marks} time={time} />
+          <div
+            className={cn(
+              "contents",
+              slide.figure && "md:flex md:max-w-[36vw] md:shrink-0 md:flex-col md:justify-between md:gap-4",
+            )}
+          >
+            <h2
+              className={cn(
+                "max-w-[16ch] font-heading text-[2.5rem] leading-none font-semibold text-balance max-md:[@media(max-height:700px)]:max-w-none max-md:[@media(max-height:700px)]:text-[1.75rem] md:max-w-[22ch] md:text-[min(var(--text-slide),9vh)]",
+                slide.figure && "max-md:text-[2rem] md:max-w-none md:text-[min(2.5rem,7vh)]",
+              )}
+            >
+              {slide.title}
+            </h2>
+            <div className={cn(slide.figure && "max-md:order-last")}>
+              <MarkedPoints key={slide.id} points={slide.points} marks={slide.marks} time={time} stacked={!!slide.figure} />
+            </div>
+          </div>
+          {slide.figure && (
+            <SlideDiagram
+              key={slide.id}
+              figure={slide.figure}
+              time={time}
+              className="min-h-0 min-w-0 flex-1 max-md:[@media(max-height:700px)]:hidden"
+            />
+          )}
         </div>
         <div
           aria-hidden={!handRaised}

@@ -1846,7 +1846,75 @@ def usage(page):
     print("  never on the presenter link; Reset, Hide and ?cost=0 work")
 
 
-PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large, usage)}
+def cue_time(i, cue):
+    """When a diagram or part cue fires, worked out here separately from the app."""
+    slide = LESSON["slides"][i]
+    if "line" not in cue:
+        return next(l for l in LINES if l["slide"] == i)["start"]
+    line = next(l for l in LINES if l["slide"] == i and l["line"] == cue["line"] - 1)
+    speech = slide["narration"][cue["line"] - 1]["speech"]
+    return line["start"] + speech.index(cue["word"]) / len(speech) * (line["end"] - line["start"]) + cue.get("nudge", 0)
+
+
+def diagrams(page):
+    """Diagrams follow the narration: the right one shows, the right parts light up, after any seek."""
+    SHOTS.mkdir(parents=True, exist_ok=True)
+    state = "() => { const d = document.querySelector('[data-testid=diagram]'); return d && [d.dataset.diagram, d.dataset.litParts]; }"
+    shown = "() => { const d = document.querySelector('[data-testid=diagram]'); return d && [...d.querySelectorAll('[data-lit]')].map(e => e.id).filter(i => !i.startsWith('label-')).sort().join(' '); }"
+    sizes = dict(SCREENS, macbook=(1440, 900))
+    for name in sys.argv[2:] or ["laptop", "macbook", "projector", "phone", "small"]:
+        for text in ("large", "normal"):
+            width, height = sizes[name]
+            page.set_viewport_size({"width": width, "height": height})
+            open_lesson(page)  # the presenter link starts with Large text on
+            if text == "normal":
+                page.keyboard.press("l")  # the switch is hidden on small phones
+                page.wait_for_function("!document.documentElement.dataset.text")
+            button(page, "Play lesson|Resume from").click()
+            for i, slide in enumerate(LESSON["slides"]):
+                page.get_by_role("button", name=f"Go to slide {i + 1}:").click()
+                if i and page.locator("main[data-phase=paused]").count():
+                    button(page, "Resume from|Play").click()
+                page.wait_for_timeout(150)
+                if "diagrams" not in slide:
+                    assert page.evaluate(state) is None, f"slide {i + 1} has no diagram, but one is showing"
+                    continue
+                cues = [("diagram", d, cue_time(i, d)) for d in slide["diagrams"]] + [("part", p, cue_time(i, p)) for p in slide["parts"]]
+                # Forwards, then backwards: what shows depends only on the time.
+                for order in (sorted(cues, key=lambda c: c[2]), sorted(cues, key=lambda c: -c[2])):
+                    for kind, cue, at in order:
+                        seek(page, at + 0.15)
+                        page.wait_for_timeout(250)
+                        current = max((d for d in slide["diagrams"] if cue_time(i, d) <= at + 0.15), key=lambda d: cue_time(i, d))
+                        since = cue_time(i, current)
+                        want = sorted({p["part"] for p in slide["parts"] if since <= cue_time(i, p) <= at + 0.15})
+                        got = page.evaluate(state)
+                        assert got and got[0] == current["name"], f"{name} {text}, slide {i + 1} at {at:.1f}s: showing {got}, wanted {current['name']}"
+                        assert page.evaluate(shown) == " ".join(want), f"{name} {text}, slide {i + 1} at {at:.1f}s: lit {page.evaluate(shown)!r}, wanted {want}"
+                # Everything reached, nothing cut off, marks where they belong.
+                seek(page, max(c[2] for c in cues + [("m", None, t) for t in mark_times(i)]) + 0.4)
+                page.wait_for_timeout(900)
+                over = page.evaluate("""() => {
+                  const box = document.querySelector('main section > div');
+                  return [box.scrollHeight - box.clientHeight, box.scrollWidth - box.clientWidth,
+                          document.documentElement.scrollHeight - innerHeight]; }""")
+                if max(over) > 1:
+                    page.screenshot(path=SHOTS / f"diagram-{name}-{text}-slide{i + 1}-cut.png")
+                    print(page.evaluate("""() => { const box=document.querySelector('main section > div'); const r=box.getBoundingClientRect(); const out=[];
+                      for (const e of box.querySelectorAll('*')) { const q=e.getBoundingClientRect(); if (q.bottom > r.bottom + 1 && q.height>0) out.push([e.tagName, String(e.getAttribute('class')).slice(0,60), Math.round(q.bottom-r.bottom), Math.round(q.top), Math.round(q.height), Math.round(q.width), e.parentElement.textContent.slice(0,40), e.childElementCount]); }
+                      return out.slice(0,10); }"""))
+                assert max(over) <= 1, f"{name} {text}, slide {i + 1}: content is cut off {over}"
+                assert page.evaluate(DRAWN) == len(slide["marks"]), f"{name} {text}, slide {i + 1}: marks missing"
+                assert not page.evaluate(MISPLACED), f"{name} {text}, slide {i + 1}: {page.evaluate(MISPLACED)}"
+                if name not in ("small",):
+                    box = page.evaluate("() => { const d = document.querySelector('[data-testid=diagram] svg'); if (!d) return null; const r = d.getBoundingClientRect(); return [r.width, r.height]; }")
+                    assert box and min(box) > 80, f"{name} {text}, slide {i + 1}: the diagram is too small {box}"
+                page.screenshot(path=SHOTS / f"diagram-{name}-{text}-slide{i + 1}.png")
+            print(f"  {name}, {text} text: right diagram and parts after every seek, and everything fits")
+    print("  diagrams follow the narration on every screen")
+
+
+PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large, usage, diagrams)}
 
 if __name__ == "__main__":
     part = sys.argv[1]

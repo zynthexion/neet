@@ -1,4 +1,4 @@
-import type { Mark } from "./marks.ts";
+import type { Mark, SlideDiagrams } from "./marks.ts";
 
 export type Timings = {
   voice: string;
@@ -13,6 +13,8 @@ export type PlayerSlide = {
   points: string[];
   marks: Mark[];
   subtitles: string[];
+  /** Diagrams shown beside the points, if any, with the markup of each. */
+  figure?: SlideDiagrams & { svgs: Record<string, string> };
 };
 
 // A seek can land a hair before the requested time.

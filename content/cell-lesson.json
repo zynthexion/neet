@@ -45,6 +45,15 @@
         "Both have ribosomes"
       ],
       "diagram": "the two cell types side by side, DNA highlighted",
+      "diagrams": [
+        { "name": "bacterial-cell" },
+        { "name": "animal-cell", "line": 3, "word": "Eukaryotic" }
+      ],
+      "parts": [
+        { "part": "genomic-dna", "line": 2, "word": "DNA" },
+        { "part": "nucleus", "line": 3, "word": "nucleus" },
+        { "part": "ribosomes", "line": 4, "word": "ribosomes" }
+      ],
       "marks": [
         { "type": "underline", "on": "no true nucleus", "line": 2, "word": "nucleus" },
         { "type": "write", "text": "DNA in the nucleoid", "line": 2, "word": "nucleoid" },
@@ -119,6 +128,17 @@
         "Vacuole stores"
       ],
       "diagram": "ER to Golgi to lysosome and plasma membrane, with arrows",
+      "diagrams": [
+        { "name": "animal-cell" },
+        { "name": "plant-cell", "line": 4, "word": "Vacuole" }
+      ],
+      "parts": [
+        { "part": "rough-er", "line": 2, "word": "Rough" },
+        { "part": "smooth-er", "line": 2, "word": "Smooth" },
+        { "part": "golgi-apparatus", "line": 3, "word": "Golgi" },
+        { "part": "lysosomes", "line": 4, "word": "Lysosome" },
+        { "part": "vacuole", "line": 4, "word": "Vacuole" }
+      ],
       "marks": [
         { "type": "underline", "on": "ER", "line": 2, "word": "ER" },
         { "type": "underline", "on": "Golgi", "line": 3, "word": "Golgi" },
@@ -193,6 +213,13 @@
         "70S and 80S"
       ],
       "diagram": "large and small subunits; 50S + 30S = 70S and 60S + 40S = 80S",
+      "diagrams": [
+        { "name": "ribosome" }
+      ],
+      "parts": [
+        { "part": "ribosome-70s", "line": 3, "word": "70S" },
+        { "part": "ribosome-80s", "line": 3, "word": "80S" }
+      ],
       "marks": [
         { "type": "underline", "on": "Makes proteins", "line": 1, "word": "protein" },
         { "type": "circle", "on": "No membrane", "line": 2, "word": "membrane" },
@@ -230,6 +257,18 @@
         "Plant cell: wall, plastids, large vacuole"
       ],
       "diagram": "plant and animal cell side by side, differences highlighted",
+      "diagrams": [
+        { "name": "animal-cell" },
+        { "name": "plant-cell", "line": 2, "word": "Plant" },
+        { "name": "animal-cell", "line": 3, "word": "Animal" }
+      ],
+      "parts": [
+        { "part": "nucleus", "line": 1, "word": "nucleus" },
+        { "part": "cell-wall", "line": 2, "word": "cell wall" },
+        { "part": "chloroplasts", "line": 2, "word": "plastids" },
+        { "part": "vacuole", "line": 2, "word": "vacuole" },
+        { "part": "centrosome", "line": 3, "word": "centrioles" }
+      ],
       "marks": [
         { "type": "box", "on": "Two membranes:", "line": 1, "word": "membranes" },
         { "type": "underline", "on": "wall, plastids, large vacuole", "line": 2, "word": "cell wall" },

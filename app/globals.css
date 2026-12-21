@@ -241,7 +241,51 @@ html[data-usage] .min-h-dvh {
   stroke-dasharray: 1;
   animation: ink-draw 450ms ease-out both;
 }
+/* rough-notation draws in a 100px box with overflow visible. The box adds nothing but
+   stray overflow at the slide's edge, so it takes no space; the ink still shows. */
+svg.rough-annotation {
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Slide diagrams: the part being talked about glows in the pen colour. */
+.slide-diagram svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* On the shapes only: a glow on text makes it fuzzy. */
+.slide-diagram :is(path, circle, rect, ellipse, line)[data-lit],
+.slide-diagram [data-lit]:not([id^="label-"]) :is(path, circle, rect, ellipse, line) {
+  filter: drop-shadow(0 0 1.5px var(--ink)) drop-shadow(0 0 7px color-mix(in srgb, var(--ink) 60%, transparent));
+}
+.slide-diagram [id^="label-"][data-lit] text {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.slide-diagram [id^="label-"][data-lit] .lead {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+.slide-diagram [data-lit="fresh"] {
+  animation: part-lit 400ms ease-out both;
+}
+@keyframes part-lit {
+  from {
+    opacity: 0.55;
+  }
+}
+.diagram-in {
+  animation: diagram-in 350ms ease-out both;
+}
+@keyframes diagram-in {
+  from {
+    opacity: 0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
+  .slide-diagram [data-lit="fresh"],
+  .diagram-in,
   .ink-write,
   .ink-draw,
   .board-step,
