@@ -1,6 +1,7 @@
 import { MAX_DOUBT_LENGTH } from "@/lib/doubt";
 import { toManglish } from "@/lib/manglish";
 import { transcribe } from "@/lib/listen";
+import { recordListening } from "@/lib/usage";
 
 const TIMEOUT_MS = 8000;
 const MAX_BYTES = 2_000_000; // 25 seconds of speech is well under this
@@ -14,6 +15,9 @@ export async function POST(request: Request) {
   try {
     const signal = AbortSignal.any([request.signal, AbortSignal.timeout(TIMEOUT_MS)]);
     const heard = (await transcribe(recording, signal)).slice(0, MAX_DOUBT_LENGTH);
+    // The browser says how long it was held. Capped, so a wrong number cannot inflate the count.
+    const seconds = Math.min(60, Math.max(0, Number(request.headers.get("X-Recording-Seconds")) || 0));
+    recordListening(seconds);
     // On screen it is always English letters. That text is also what gets asked.
     return Response.json({ heard: toManglish(heard) });
   } catch (error) {

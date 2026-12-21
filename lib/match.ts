@@ -1,6 +1,7 @@
 // Server only: which option a spoken or typed answer means. This never decides whether the
 // answer is right, and the AI is not told which option is.
 import { generateText } from "ai";
+import { recordChat } from "@/lib/usage";
 import { z } from "zod";
 import { toManglish } from "./manglish.ts";
 import { chatModel } from "./sarvam.ts";
@@ -40,7 +41,7 @@ const schema = z.object({ option: z.number().int().nullable() });
 export async function matchAnswer(question: string, options: string[], said: string, signal: AbortSignal) {
   const clear = matchByWords(options, said);
   if (clear !== null) return clear;
-  const { text } = await generateText({
+  const { text, usage } = await generateText({
     model: chatModel(),
     system: PROMPT,
     prompt: `Question: ${question}\n${options.map((o, i) => `${i + 1}. ${o}`).join("\n")}\n<student>\n${said}\n</student>`,
@@ -49,6 +50,7 @@ export async function matchAnswer(question: string, options: string[], said: str
     maxRetries: 0,
     abortSignal: signal,
   });
+  recordChat("match", usage);
   const { option } = schema.parse(JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1)));
   return option !== null && options[option - 1] ? option - 1 : null;
 }

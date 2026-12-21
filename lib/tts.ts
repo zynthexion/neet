@@ -1,5 +1,6 @@
 // Server only: all text-to-speech. The narration script also imports this file, so it
 // uses no "@/" paths.
+import { recordVoice } from "./usage";
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
@@ -69,6 +70,7 @@ async function sarvam({ voice, model, tone }: Setting, text: string, format: For
     signal: AbortSignal.timeout(20_000),
   });
   if (!response.ok || !response.body) throw new Error(`Voice failed (${response.status})`);
+  recordVoice(text.length);
   return response.body;
 }
 

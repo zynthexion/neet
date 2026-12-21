@@ -2,6 +2,7 @@
 // what is asked. Its reading is checked against the student's own words, then
 // lib/motion.ts does all the arithmetic.
 import { generateText } from "ai";
+import { recordChat } from "@/lib/usage";
 import { z } from "zod";
 import { toManglish } from "./manglish.ts";
 import { MEASURES, NoSolution, solve, UNITS, type Given, type Quantity, type Solved, type Unit } from "./motion.ts";
@@ -176,7 +177,7 @@ export async function askNumerical(question: string, signal: AbortSignal): Promi
   const model = chatModel();
   let problem: string | null = null;
   for (let tries = 0; tries < 2; tries++) {
-    const { text } = await generateText({
+    const { text, usage } = await generateText({
       model,
       system: PROMPT,
       prompt: `<question>\n${question}\n</question>${problem ? `\nYour last reply was rejected: ${problem}. Read it again.` : ""}`,
@@ -185,6 +186,7 @@ export async function askNumerical(question: string, signal: AbortSignal): Promi
       maxRetries: 0,
       abortSignal: signal,
     });
+    recordChat("numerical", usage);
     const reading = parse(text);
     if (!reading) {
       problem = "it was not the JSON asked for";

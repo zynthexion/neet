@@ -1,6 +1,7 @@
 // Server only: this file uses the Sarvam key and the `speech` text, which is never shown.
 // The doubt checks (scripts/check-doubts.mts) also import it, so it uses relative paths.
 import { generateText } from "ai";
+import { recordChat } from "@/lib/usage";
 import { z } from "zod";
 import { fixEndings, hasManglish, toManglish } from "./manglish.ts";
 import { chatModel } from "./sarvam.ts";
@@ -172,6 +173,9 @@ export async function askTutor(
       maxOutputTokens: 1200,
       maxRetries: 0,
       abortSignal: signal,
+    }).then((result) => {
+      recordChat("doubt", result.usage);
+      return result;
     });
 
   try {

@@ -171,6 +171,20 @@
     font-size: 130%;
   }
 }
+/* The usage bar (?cost=1, for the team only) sits above the page and pushes it down. */
+:root {
+  --usage-h: 2.25rem;
+}
+html[data-usage] body {
+  padding-top: var(--usage-h);
+}
+html[data-usage] .h-dvh {
+  height: calc(100dvh - var(--usage-h));
+}
+html[data-usage] .min-h-dvh {
+  min-height: calc(100dvh - var(--usage-h));
+}
+
 /* A projector is usually 1920 wide and read from far away. */
 @media (min-width: 1600px) {
   html[data-text="large"] {

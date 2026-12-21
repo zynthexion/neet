@@ -1795,7 +1795,58 @@ def large(page):
         print(f"  {name}: Home, roadmap, report, progress and the end question fit")
 
 
-PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large)}
+def usage(page):
+    """The AI usage bar: only with ?cost=1, never on the presenter link, and it covers nothing."""
+    bar = page.get_by_test_id("usage-bar")
+    page.set_viewport_size({"width": 1366, "height": 768})
+    page.goto(BASE)
+    assert bar.count() == 0, "Shown without ?cost=1"
+    page.request.delete(f"{BASE}/api/usage")
+    counts = page.request.get(f"{BASE}/api/usage").json()
+    assert counts["chat"]["calls"] == counts["voice"]["calls"] == counts["listening"]["calls"] == 0, counts
+    assert set(counts) >= {"since", "chat", "voice", "listening", "cost", "ratesSet", "ratesTotal"}, counts
+
+    page.goto(f"{BASE}/?cost=1")
+    bar.wait_for()
+    page.get_by_text("chat 0 tokens in 0 calls").wait_for()
+    text = bar.inner_text()
+    assert ("Add rates" in text) == (counts["cost"] is None), text
+    print(f"  shown with ?cost=1: {text.splitlines()[0][:90]}")
+
+    # It stays while moving around, and pushes the page down instead of covering it.
+    for path in ("report", "lesson/cell", "doubt", "subjects"):
+        page.goto(f"{BASE}/{path}")
+        bar.wait_for()
+        page.wait_for_timeout(200)
+        bottom = page.locator("header").first.bounding_box()["y"]
+        assert bottom >= bar.bounding_box()["height"] - 1, f"/{path}: the bar covers the page"
+        size = page.evaluate("[document.documentElement.scrollWidth, document.documentElement.scrollHeight]")
+        assert size[0] <= 1366, f"/{path}: sideways scrolling"
+        if path in ("lesson/cell", "doubt"):
+            assert size[1] <= 768, f"/{path}: {size[1]} high with the bar, does not fit"
+    raise_hand_box = page.goto(f"{BASE}/lesson/cell") and button(page, "Raise Hand").bounding_box()
+    assert raise_hand_box["y"] + raise_hand_box["height"] <= 768, "Raise Hand is pushed off the screen"
+    print("  stays across screens, covers nothing, and the lesson still fits")
+
+    page.goto(f"{URL}?presenter=1")
+    phase(page, "paused")
+    assert bar.count() == 0, "Shown on the presenter link"
+    page.goto(f"{BASE}/progress")
+    bar.wait_for()
+    page.get_by_role("button", name="Reset").click()
+    page.get_by_role("button", name="Hide").click()
+    assert bar.count() == 0
+    page.reload()
+    assert bar.count() == 0, "Hide did not last"
+    page.goto(f"{BASE}/?cost=1")
+    bar.wait_for()
+    page.goto(f"{BASE}/?cost=0")
+    page.wait_for_timeout(300)
+    assert bar.count() == 0, "?cost=0 did not hide it"
+    print("  never on the presenter link; Reset, Hide and ?cost=0 work")
+
+
+PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large, usage)}
 
 if __name__ == "__main__":
     part = sys.argv[1]

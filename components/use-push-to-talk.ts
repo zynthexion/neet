@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { recordingSeconds } from "@/lib/hear";
 
 const TOO_SHORT_MS = 400;
 const LONGEST_MS = 25_000; // Sarvam takes up to 30 seconds
@@ -73,7 +74,10 @@ export function usePushToTalk(onRecorded: (recording: Blob) => void) {
       recorder.onstop = () => {
         stream.getTracks().forEach((track) => track.stop());
         void meter.close();
-        if (keep && longEnough) onRecorded(new Blob(parts, { type: recorder.mimeType }));
+        if (!keep || !longEnough) return;
+        const recording = new Blob(parts, { type: recorder.mimeType });
+        recordingSeconds.set(recording, (performance.now() - started) / 1000);
+        onRecorded(recording);
       };
       recorder.stop();
       setStatus(keep && !longEnough ? "too-short" : "idle");

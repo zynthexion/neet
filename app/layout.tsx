@@ -5,6 +5,7 @@ import "@fontsource/baloo-chettan-2/700.css";
 import "@fontsource/kalam/latin-400.css";
 import "./globals.css";
 import { TEXT_SIZE_SCRIPT } from "@/components/text-size";
+import { UsageBar } from "@/components/usage-bar";
 
 export const metadata: Metadata = {
   title: "LearnWithAI",
@@ -18,6 +19,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         {/* First in the body, not in the head that Next.js manages: it runs before anything is drawn. */}
         <script dangerouslySetInnerHTML={{ __html: TEXT_SIZE_SCRIPT }} />
+        <UsageBar />
         {children}
       </body>
     </html>

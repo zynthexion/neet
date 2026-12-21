@@ -192,6 +192,9 @@ arithmetic.
 ## Honesty with investors
 - Label saved answers "Saved answer" and mock screens "Sample data".
 - Do not fake live AI, usage numbers, testimonials or student results.
+- The AI usage bar (`?cost=1`) is for Jino only: real counts from this server, rupee costs
+  only from rates Jino fills in (`lib/ai-rates.ts`). Never on the presenter link or in
+  front of investors.
 - No rank or result guarantees.
 - Do not put prices, budget or cost figures in the app; prices are still proposals.
 - "Kerala's first" is our claim, not a verified fact. Keep it out of the app unless
