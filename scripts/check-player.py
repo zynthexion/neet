@@ -4,6 +4,7 @@ Needs the production server:  npm run build && npm start
 Run one part:   .venv/bin/python scripts/check-player.py resume
 Parts: resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, mock, screens, api.
 They use stand-in doubt replies and no credit.
+`livedemo` runs the 8-step demo script online with two real typed doubts, and saves a screenshot of each step.
 `live` (typed) and `livemic` (spoken) are separate: each sends one real doubt to Sarvam. They are independent, so run them together.
 `offline`, `boards`, `script` and `slow` need their own servers: scripts/start-offline.sh, and scripts/slow-internet.mjs.
 `visuals` also takes screen names, for example: visuals phone laptop
@@ -1481,6 +1482,82 @@ def saved_answer(page, entry, spoken=True):
             assert board.get_by_text(text, exact=True).is_visible(), f"{text} is not on the board"
 
 
+def livedemo(page):
+    """The 8-step demo script, online, on the projector size, with real answers. Uses a little credit:
+    two typed doubts and their two voices. A screenshot at each step goes to SHOTS/demo-*.png."""
+    page.set_viewport_size({"width": 1920, "height": 1080})
+    cell, physics = SAVED[0], SAVED[-1]
+    SHOTS.mkdir(parents=True, exist_ok=True)
+    shot = lambda name: page.screenshot(path=SHOTS / f"demo-{name}.png")
+
+    # 1. Home: today's roadmap, then open the Cell lesson.
+    page.goto(BASE)
+    assert page.get_by_text("Sample data", exact=True).is_visible()
+    shot("1-home")
+    page.get_by_role("link", name="Open the Cell lesson").click()
+
+    # 2. Narrated slides, with subtitles.
+    button(page, "Play lesson").click()
+    page.wait_for_function("document.querySelector('audio').currentTime > 6")
+    assert page.get_by_test_id("subtitle").inner_text().strip(), "No subtitle"
+    shot("2-lesson")
+
+    # 3. Raise Hand: the lesson pauses and its position is saved.
+    button(page, "Raise Hand").click()
+    phase(page, "hand")
+    held = now(page)
+    page.wait_for_timeout(1000)
+    assert now(page) == held, "The lesson moved while the hand was up"
+    shot("3-hand")
+
+    # 4 and 5. A Cell doubt, typed in Manglish. Answered by voice, with the steps on the Smartboard.
+    def answered(doubt, label):
+        sent = time.monotonic()
+        with page.expect_response("**/api/doubt", timeout=30_000) as got:
+            ask(page, doubt)
+        reply = got.value.json()
+        took = time.monotonic() - sent
+        # Shown in the student's own words, after a "You asked:" label.
+        assert page.get_by_text(f"You asked: {doubt}").filter(visible=True).count() == 1, "The student's own words are not shown"
+        assert reply.get("saved") is False and page.get_by_text("Saved answer").count() == 0, \
+            f"{label}: live AI failed, and the saved answer was used: {reply}"
+        wait_for_voice(page)
+        voice = time.monotonic() - sent
+        page.locator("ol li.invisible").first.wait_for(state="detached", timeout=30_000)
+        print(f"  {label}: answer in {took:.1f}s, voice in {voice:.1f}s, {steps_shown(page)} board steps")
+        return reply
+
+    reply = answered(cell["doubt"], "Cell doubt")
+    assert reply["kind"] == "answer", reply
+    shot("5-answer")
+
+    # 6. Resume: from the saved second, with the answer's voice stopped.
+    page.evaluate("window.__log.length = 0")
+    button(page, "Resume lesson").click()
+    check_restart(page, held, "resume")
+    assert talking(page) == [0, 1], "The answer is talking over the lesson"
+    shot("6-resumed")
+
+    # 7. The prepared Physics numerical, with a calculator-checked result.
+    page.get_by_role("link", name="Home").click()
+    page.get_by_role("link", name="Ask a doubt").click()
+    answered(physics["doubt"], "Physics numerical")
+    board = physics["board"]
+    worked_out(page, *board["given"], *board["formula"], board["result"])
+    shot("7-physics")
+    button(page, "^Stop$").click()
+    button(page, "Back to Home").click()
+
+    # 8. The parent report, then back to Home, which offers to continue the lesson.
+    page.get_by_role("link", name="Parent report").click()
+    page.get_by_role("heading", name="studied on").wait_for()
+    assert page.get_by_text("Sample data", exact=True).is_visible()
+    shot("8-report")
+    page.get_by_role("link", name="Home").click()
+    page.get_by_role("link", name="Continue the lesson").wait_for()
+    print("  all 8 steps, live")
+
+
 def offline(page):
     """The whole demo with no internet. Needs scripts/start-offline.sh."""
     page.context.grant_permissions(["microphone"])
@@ -1555,7 +1632,7 @@ def slow(page):
         print(f"  {then}: after {took:.1f}s")
 
 
-PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, script, skip, progress, say, liveknow, liveanswer)}
+PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, script, livedemo, skip, progress, say, liveknow, liveanswer)}
 
 if __name__ == "__main__":
     part = sys.argv[1]
