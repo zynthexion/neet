@@ -8,6 +8,7 @@ import {
   ListChecks,
   LogIn,
   Map as MapIcon,
+  Megaphone,
   MessageCircleQuestion,
   PencilLine,
   Play,
@@ -29,6 +30,7 @@ const working: Item[] = [
 ];
 // In the order a new student meets them. The colours take turns, so neighbours differ.
 const samples: Item[] = [
+  ["Landing page", "/landing", Megaphone, "chem"],
   ["Welcome", "/welcome", Sparkles, "bio"],
   ["Create account", "/signup", UserPlus, "phy"],
   ["Log in", "/login", LogIn, "chem"],

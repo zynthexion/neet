@@ -1241,7 +1241,7 @@ def screens(page):
             assert page.request.get(href).ok, f"{path}: {href}"
             if path == "menu":
                 reached.add(href.removeprefix(BASE).strip("/"))
-    missing = {*NEW_SCREENS, "", "?view=roadmap", "lesson/cell", "doubt", "progress", "report"} - {"menu"} - reached
+    missing = {*NEW_SCREENS, "", "?view=roadmap", "lesson/cell", "doubt", "progress", "report", "landing"} - {"menu"} - reached
     assert not missing, f"Not in the menu: {missing}"
 
     # The same student, with the same plan, on every screen.
