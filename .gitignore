@@ -39,3 +39,6 @@ __pycache__/
 
 # Voice answers already paid for
 .cache/
+
+# Screenshots of other products, kept on this laptop only
+/design/reference/

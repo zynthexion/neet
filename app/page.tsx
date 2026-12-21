@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Mic } from "lucide-react";
+import { LessonStatus } from "@/components/lesson-status";
 import { Path, Stop } from "@/components/roadmap-line";
 import { SampleLabel } from "@/components/sample-label";
 import { textLink } from "@/components/sample-screen";
@@ -61,18 +63,13 @@ export default function HomePage() {
             <Stop state="now" />
             <Path travelled={false} />
             <div className="flex flex-col items-start gap-4 rounded-3xl bg-card p-5 md:gap-6 md:p-8 lg:mr-10">
-              <div>
-                <p className={detail}>Lesson, {Math.round(timings.duration / 60)} min</p>
-                <h2 className="font-heading text-[clamp(1.75rem,3vw,3.5rem)] leading-[1.05] font-bold text-balance">
-                  {lesson.title}
-                </h2>
-              </div>
-              <Link
-                href="/lesson/cell"
-                className={cn(buttonVariants(), "h-14 rounded-2xl px-6 text-xl md:h-18 md:px-10 md:text-3xl")}
-              >
-                Open the Cell lesson
-              </Link>
+              <LessonStatus
+                lessonId={lesson.id}
+                title={lesson.title}
+                timings={timings}
+                parts={lesson.slides.length}
+                detail={detail}
+              />
             </div>
           </li>
           <li className={stop}>
@@ -82,19 +79,26 @@ export default function HomePage() {
                 {today.after.kind}, {today.after.minutes} min
               </p>
               <p className="text-xl leading-tight font-semibold text-balance md:text-3xl">{today.after.title}</p>
+              <p className={cn(detail, "mt-3 md:mt-5")}>Tomorrow: {today.tomorrow}</p>
             </div>
           </li>
         </ol>
       </div>
 
-      <footer className="flex flex-col-reverse gap-4 md:flex-row md:items-center md:justify-between">
-        <p className={detail}>Tomorrow: {today.tomorrow}</p>
+      <footer className="flex flex-col gap-4 md:flex-row md:items-center md:gap-5">
+        {/* Opens the doubt screen, where typing and speaking happen. */}
+        <Link
+          href="/doubt"
+          className="flex min-h-16 items-center gap-4 rounded-2xl border-2 border-foreground/20 bg-card px-5 py-3 text-lg text-muted-foreground transition-colors hover:border-foreground/40 focus-visible:outline-3 focus-visible:outline-ring md:min-h-18 md:gap-6 md:px-8 md:text-3xl md:flex-1"
+        >
+          <Mic aria-hidden className="size-7 shrink-0 text-foreground md:size-10" />
+          <span>
+            <span className="font-semibold text-foreground">Ask a doubt.</span> Type it or say it.
+          </span>
+        </Link>
         <nav aria-label="More" className="flex gap-2 md:gap-5">
           <Link href="/progress" className={footerLink}>
             My progress
-          </Link>
-          <Link href="/doubt" className={footerLink}>
-            Ask a doubt
           </Link>
           <Link href="/menu" className={footerLink}>
             Menu
