@@ -42,3 +42,6 @@ __pycache__/
 
 # Screenshots of other products, kept on this laptop only
 /design/reference/
+
+# Competitor research: internal only, never committed or deployed
+competitor-research/
