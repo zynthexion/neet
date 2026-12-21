@@ -45,3 +45,6 @@ __pycache__/
 
 # Competitor research: internal only, never committed or deployed
 competitor-research/
+
+# Copyrighted source text: kept on this laptop only
+content/cell.txt

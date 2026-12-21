@@ -88,7 +88,7 @@ Slide kinds: **Teach** (new facts), **Think** (a pause question, no new facts), 
 | 4 | Teach | Cytoplasm | Semi-fluid matrix; main arena of cell activity; keeps the cell living [L25] |
 | 5 | Teach | Rooms with walls | Eukaryotes have ER, Golgi, lysosomes, mitochondria, microbodies, vacuoles [L25] |
 | 6 | Teach | Parts without membranes | Ribosomes in all cells; centrosome in animal cells helps division [L25] |
-| 7 | Teach | Tiny and huge | Mycoplasma smallest (G1); bacteria 3-5 μm; ostrich egg largest single cell; RBC about 7.0 μm; nerve cells among the longest [L25] |
+| 7 | Teach | Tiny and huge | Mycoplasma smallest, about 0.3 μm; bacteria 3-5 μm; ostrich egg largest single cell; RBC about 7.0 μm; nerve cells among the longest [L25] |
 | 8 | Teach | Shapes follow jobs | Disc, polygon, column, cube, thread, irregular; shape can depend on function [L25] |
 | 9 | Recap | What every cell has | Membrane, cytoplasm, ribosomes, genetic material |
 
@@ -304,9 +304,9 @@ and chloroplast cut open, 9+2 axoneme, centriole cartwheel, chromosome types.
 
 ## Gaps and problems in the source
 
-- **G1. Mycoplasma size.** The source says 0.3 mm. Elsewhere it gives bacteria as 3 to 5 μm
-  and calls Mycoplasma the smallest, so 0.3 mm (300 μm) contradicts it. Likely a misprint
-  for μm. With "source only" I can't fix it myself: your call.
+Mycoplasma size: the source printed 0.3 mm; corrected to 0.3 μm (the NCERT value) on 21 Dec 2026.
+The gaps keep their numbers, G2 to G7, because the parts refer to them.
+
 - **G2. Plastids.** The body says "all plant cells and euglenoides"; the summary says "plant
   cells only". I follow the body.
 - **G3. Microbodies.** One sentence: no types, no jobs. Peroxisomes are named only as "not
