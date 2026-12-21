@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="ribosome" viewBox="0 0 960 480" role="img" aria-labelledby="ribosome-title ribosome-desc" data-reviewed="false">
+<!-- reviewed: false. Drawn by us from content/cell.txt (lines 25, 37, 73, 77, 81). A person must check the science. -->
+<title id="ribosome-title">Ribosomes: 70S and 80S</title>
+<desc id="ribosome-desc">Two ribosomes, each made of a larger and a smaller subunit, made of RNA and protein, with no membrane. The 70S ribosome of prokaryotes, mitochondria and chloroplasts is 50S plus 30S. The 80S ribosome of the eukaryotic cytoplasm is 60S plus 40S.</desc>
+<style>
+  text { font-family: 'Anek Latin Variable','Anek Latin',system-ui,sans-serif; font-size: 19px; font-weight: 500; fill: #1F1A3A; }
+  .lead { stroke: #6A6486; stroke-width: 1.5; fill: none; }
+  .dot { fill: #6A6486; }
+</style>
+<g id="ribosome-70s"><path id="ribosome-70s-larger-subunit" d="M249.25,210 C240.75,108.0 419.25,108.0 410.75,210 Z" fill="#B7A9EE"/><path id="ribosome-70s-smaller-subunit" d="M262.0,218.5 C270.5,269.5 389.5,269.5 398.0,218.5 Z" fill="#DCD5FB"/><text x="330" y="179.4" text-anchor="middle" style="font-size:26px;font-weight:600">50S</text><text x="330" y="244.0" text-anchor="middle" style="font-size:22px;font-weight:600">30S</text><text x="330" y="328" text-anchor="middle" style="font-family:'Baloo Chettan 2','Anek Latin Variable','Anek Latin',system-ui,sans-serif;font-size:36px;font-weight:600;fill:#5F45C2">70S</text><text x="330" y="360" text-anchor="middle" style="fill:#6A6486"><tspan x="330" dy="0">Prokaryotes; also inside</tspan><tspan x="330" dy="22">mitochondria and chloroplasts</tspan></text></g>
+<g id="ribosome-80s"><path id="ribosome-80s-larger-subunit" d="M590.25,210 C579.75,84.0 800.25,84.0 789.75,210 Z" fill="#B7A9EE"/><path id="ribosome-80s-smaller-subunit" d="M606.0,220.5 C616.5,283.5 763.5,283.5 774.0,220.5 Z" fill="#DCD5FB"/><text x="690" y="172.2" text-anchor="middle" style="font-size:26px;font-weight:600">60S</text><text x="690" y="252.0" text-anchor="middle" style="font-size:22px;font-weight:600">40S</text><text x="690" y="328" text-anchor="middle" style="font-family:'Baloo Chettan 2','Anek Latin Variable','Anek Latin',system-ui,sans-serif;font-size:36px;font-weight:600;fill:#5F45C2">80S</text><text x="690" y="360" text-anchor="middle" style="fill:#6A6486"><tspan x="690" dy="0">Eukaryotic cytoplasm</tspan></text></g>
+<line x1="510" y1="70" x2="510" y2="390" stroke="#D9D3E8" stroke-width="2"/>
+<g id="label-larger-subunit"><path class="lead" d="M198,170 L250,170"/><circle class="dot" cx="250" cy="170" r="3"/><text x="190" y="176" text-anchor="end"><tspan x="190" dy="0">Larger subunit</tspan></text></g>
+<g id="label-smaller-subunit"><path class="lead" d="M198,235 L268,235"/><circle class="dot" cx="268" cy="235" r="3"/><text x="190" y="241" text-anchor="end"><tspan x="190" dy="0">Smaller subunit</tspan></text></g>
+<text id="ribosome-note" x="480" y="460" text-anchor="middle" style="fill:#6A6486">RNA and protein, no membrane. S = Svedberg unit (sedimentation coefficient).</text>
+</svg>
