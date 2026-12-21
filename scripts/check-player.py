@@ -1182,7 +1182,7 @@ def mock(page):
         text = page.locator("main").inner_text()
         assert not re.search("[\u0d00-\u0d7f]|₹|rank|guarantee|predict", text, re.I), text
         # Everything that can be tapped goes somewhere.
-        assert page.locator("main button").count() == 0
+        assert page.locator("main button:not([role=tab])").count() == 0
         for href in page.locator("main a").evaluate_all("all => all.map(a => a.href)"):
             assert page.request.get(href).ok, href
     text = " ".join(text.split())  # the report
@@ -1217,7 +1217,7 @@ def mock(page):
     print("  both fit every screen")
 
 
-NEW_SCREENS = ("welcome", "login", "signup", "diagnostic", "diagnostic/result", "roadmap", "subjects", "practice", "profile", "menu")
+NEW_SCREENS = ("welcome", "login", "signup", "diagnostic", "diagnostic/result", "subjects", "practice", "profile", "menu")
 
 
 def screens(page):
@@ -1234,15 +1234,15 @@ def screens(page):
             assert page.request.get(href).ok, f"{path}: {href}"
             if path == "menu":
                 reached.add(href.removeprefix(BASE).strip("/"))
-    missing = {*NEW_SCREENS, "", "lesson/cell", "doubt", "progress", "report"} - {"menu"} - reached
+    missing = {*NEW_SCREENS, "", "?view=roadmap", "lesson/cell", "doubt", "progress", "report"} - {"menu"} - reached
     assert not missing, f"Not in the menu: {missing}"
 
     # The same student, with the same plan, on every screen.
     first, later = SAMPLE["diagnostic"]["first"], SAMPLE["diagnostic"]["later"]
-    today, plan = SAMPLE["today"], [t for week in SAMPLE["roadmap"] for t in week["topics"]]
+    today = SAMPLE["today"]
+    biology = [c["title"] for c in SAMPLE["subjects"][0]["chapters"]]
     assert [t["topic"] for t in first] == [LESSON["title"], today["tomorrow"], today["before"]["title"]]
-    assert {t["topic"] for t in first + later} <= {t["title"] for t in plan}
-    assert {t["topic"] for t in first + later} == set(SAMPLE["subjects"][0]["chapters"])
+    assert {t["topic"] for t in first + later} == set(biology)
     assert max(t["correct"] for t in first) < min(t["correct"] for t in later)
     assert SAMPLE["practice"]["sets"][0]["title"] == today["after"]["title"]
     # Subjects: real part lengths that add up to the lesson, and tabs that switch.
@@ -1260,7 +1260,7 @@ def screens(page):
 
     # A new student, from the first screen to the lesson.
     page.goto(f"{BASE}/welcome")
-    for name in ("Create account", "Create account", "Go to the result", "See today’s roadmap", "Menu", "Full roadmap", "Open Cell"):
+    for name in ("Create account", "Create account", "Go to the result", "See today’s plan", "Menu", "Full roadmap", "Open the lesson"):
         before = page.url
         page.get_by_role("link", name=name).click()
         page.wait_for_function("before => location.href !== before", arg=before)
@@ -1280,6 +1280,78 @@ def screens(page):
                 tall.append(f"{name} {path}: {size}")
     assert not tall, tall
     print("  all fit every screen")
+
+
+STATUS_WORD = {"done": "Done", "doing": "In progress", "todo": "Not started", "revise": "Revise"}
+
+
+def roadmap(page):
+    """The full roadmap on Home: every status named, a summary that adds up, and the Cell chapter live."""
+    cell = LESSON["title"]
+    chapter = page.locator(f"li[data-chapter='{cell}']")
+
+    def statuses():
+        return chapter.get_attribute("data-status"), chapter.locator("ol li").evaluate_all("all => all.map(t => t.dataset.status)")
+
+    # The tabs: Today's plan first, the address keeps the choice, and a link can open either.
+    page.goto(BASE)
+    assert page.get_by_role("tab", name="Today’s plan").get_attribute("aria-selected") == "true"
+    page.get_by_role("tab", name="Full roadmap").click()
+    page.get_by_test_id("roadmap-summary").wait_for()
+    assert page.url.endswith("/?view=roadmap"), page.url
+    page.get_by_role("tab", name="Today’s plan").click()
+    page.get_by_role("link", name="Open the Cell lesson").wait_for()
+    page.goto(f"{BASE}/roadmap")
+    page.get_by_test_id("roadmap-summary").wait_for()
+
+    # Every chapter and topic has one of the four statuses, with its word shown.
+    rows = page.locator("[data-chapter]")
+    assert rows.count() == sum(len(s["chapters"]) for s in SAMPLE["subjects"])
+    for row in rows.all():
+        status = row.get_attribute("data-status")
+        assert status in STATUS_WORD and STATUS_WORD[status] in row.locator("summary").inner_text(), row.inner_text()
+        for topic in row.locator("ol li").all():
+            # Closed chapters hide their topics, so read the text itself.
+            assert STATUS_WORD[topic.get_attribute("data-status")] in topic.text_content()
+    found = rows.evaluate_all("all => all.map(r => r.dataset.status)")
+    summary = page.get_by_test_id("roadmap-summary").inner_text()
+    want = (f"{len(found)} chapters: {found.count('done')} done, {found.count('doing')} in progress, "
+            f"{found.count('revise')} to revise, {found.count('todo')} not started")
+    assert summary == want, f"{summary!r}, not {want!r}"
+    assert page.get_by_text("Sample data", exact=True).is_visible()
+    assert statuses() == ("todo", ["todo"] * len(LESSON["slides"])), statuses()
+    print(f"  {summary}")
+
+    # The presenter link changes nothing.
+    open_lesson(page)
+    button(page, "Play lesson").click()
+    play_from(page, 30)
+    page.goto(f"{BASE}/?view=roadmap")
+    assert statuses()[0] == "todo", "The presenter link changed the roadmap"
+
+    # A student who heard two parts and stopped in the third.
+    third = next(l["start"] for l in LINES if l["slide"] == 2) + 3
+    start_with(page, {"heard": [0, 1]})
+    page.evaluate("([k, t]) => localStorage.setItem(k, t)", [f"resume:cell:{TIMINGS['duration']}", str(third)])
+    page.goto(f"{BASE}/?view=roadmap")
+    want = ["done", "done", "doing"] + ["todo"] * (len(LESSON["slides"]) - 3)
+    page.wait_for_function("s => document.querySelector(s).dataset.status === 'doing'", arg=f"li[data-chapter='{cell}']")
+    assert statuses() == ("doing", want), statuses()
+    assert "2 of 7 topics done" in chapter.locator("summary").inner_text()
+
+    # Marked Revise at the end question.
+    page.evaluate("localStorage.setItem('progress:cell', JSON.stringify({heard: [0,1,2,3,4,5,6], check: {result: 'revise'}}))")
+    page.reload()
+    page.wait_for_function("s => document.querySelector(s).dataset.status === 'revise'", arg=f"li[data-chapter='{cell}']")
+    print("  Cell chapter: Not started, then In progress where the lesson stopped, then Revise")
+
+    for name, (width, height) in SCREENS.items():
+        page.set_viewport_size({"width": width, "height": height})
+        page.wait_for_timeout(600)
+        page.screenshot(path=SHOTS / f"{name}-full-roadmap.png", full_page=True)
+        wide = page.evaluate("document.documentElement.scrollWidth")
+        assert wide <= width, f"{name}: sideways scrolling"
+    print("  fits every screen")
 
 
 def script(page):
@@ -1660,7 +1732,7 @@ def slow(page):
         print(f"  {then}: after {took:.1f}s")
 
 
-PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, script, livedemo, writing, skip, progress, say, liveknow, liveanswer)}
+PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer)}
 
 if __name__ == "__main__":
     part = sys.argv[1]

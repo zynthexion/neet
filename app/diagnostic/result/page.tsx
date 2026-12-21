@@ -18,7 +18,7 @@ export default function DiagnosticResultPage() {
           <p className={lead}>
             {student.name} got {correct} of {all.length * each} Biology questions right. The topics with the fewest right answers come first.
           </p>
-          <GoTo href="/">See today&rsquo;s roadmap</GoTo>
+          <GoTo href="/">See today&rsquo;s plan</GoTo>
         </section>
         <div className="flex flex-col gap-7 md:gap-[3vh]">
           <section className={list}>

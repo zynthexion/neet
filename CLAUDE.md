@@ -39,7 +39,7 @@ from the same second.
 - Calculator check for numericals
 
 **Mock screens, sample data only:** welcome, login, sign-up, first test (diagnostic)
-and its result, roadmap, subjects, practice and tests, profile, parent report. They show
+and its result, today's plan and the full roadmap (the Cell chapter is live), subjects, practice and tests, profile, parent report. They show
 how the full app will look: fields are filled in and read-only, and nothing is saved or
 sent. Menu on Home lists every screen. They are not part of the demo script.
 
