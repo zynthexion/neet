@@ -2004,6 +2004,35 @@ def colour(page):
         n = page.evaluate(running)
         assert n == 0, f"{path}: {n} animations with reduced motion"
     print(f"  {sum(moved)} entrance animations, none with reduced motion")
+    page.emulate_media(reduced_motion="no-preference")
+
+    # The lesson: colour in the frame, the slide as it was, and yellow only where the hand is.
+    board = hex_of("board")
+    assert ratio(board, "#FFFFFF") >= 4.5, f"Smartboard text: {ratio(board, '#FFFFFF'):.2f}"
+    yellow_on = """() => [...document.querySelectorAll('main *')].filter(e => {
+        if (e.closest('[inert]') || !e.checkVisibility()) return false;
+        const s = getComputedStyle(e);
+        return [s.color, s.backgroundColor, s.borderTopColor, s.fill, s.stroke].includes('rgb(255, 176, 0)');
+    }).map(e => e.closest('button')?.innerText.trim() || e.tagName)"""
+    for width, height in ((390, 844), (1366, 768)):
+        page.set_viewport_size({"width": width, "height": height})
+        for query in ("", "?presenter=1"):
+            page.goto(f"{URL}{query}")
+            button(page, "Play lesson|Resume from").wait_for()
+            found = set(page.evaluate(yellow_on))
+            assert found == {"Raise Hand"}, f"{width}{query}: yellow on {found}"
+            card = page.locator("section[aria-label^='Slide ']")
+            looks = card.evaluate("c => [getComputedStyle(c).backgroundColor, getComputedStyle(c.querySelector('h2')).color]")
+            assert looks == ["rgb(255, 255, 255)", "rgb(31, 26, 58)"], f"The slide changed: {looks}"
+            sizes = page.locator("main button").evaluate_all(
+                "all => all.filter(b => !b.closest('[inert]') && b.checkVisibility()).map(b => [b.innerText.trim(), b.offsetWidth * b.offsetHeight])")
+            biggest = max(sizes, key=lambda x: x[1])[0]
+            assert "Raise Hand" in biggest, f"{width}{query}: the biggest control is {biggest}"
+        button(page, "Raise Hand").click()
+        phase(page, "hand")
+        found = set(page.evaluate(yellow_on))
+        assert found <= {"Hold to speak"} and found, f"{width} hand up: yellow on {found}"
+    print("  lesson: yellow only on Raise Hand and Hold to speak, it is the biggest control, the slide is unchanged")
 
 
 PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large, usage, diagrams, invite, colour)}

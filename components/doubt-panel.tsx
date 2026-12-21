@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { MessageCircleQuestion } from "lucide-react";
 import { Distress } from "@/components/distress";
 import { HelperVoice } from "@/components/helper-voice";
 import { Smartboard } from "@/components/smartboard";
@@ -236,7 +237,7 @@ export function DoubtPanel({ open, slideIndex, rehearsed, onKnowThis, exitLabel,
             begin();
             onExit();
           }}
-          className="h-14 rounded-xl px-6 text-body font-semibold md:text-h2 [&_svg:not([class*='size-'])]:size-5"
+          className="h-14 rounded-xl bg-ink px-6 text-body font-semibold text-white hover:bg-ink/90 md:text-h2 [&_svg:not([class*='size-'])]:size-5"
         >
           {exitLabel}
         </Button>
@@ -255,8 +256,9 @@ function Rehearsed({ doubts, onPick }: { doubts: string[]; onPick: (doubt: strin
           <button
             type="button"
             onClick={() => onPick(doubt)}
-            className="cursor-pointer rounded-xl border border-line bg-card px-4 py-2.5 text-left text-body leading-snug font-medium transition-colors hover:border-ink/40 hover:bg-ink-wash focus-visible:outline-3 focus-visible:outline-ring md:px-5"
+            className="lift flex cursor-pointer items-start gap-2.5 rounded-xl border border-line bg-card px-4 py-2.5 text-left text-body leading-snug font-medium hover:border-ink/40 hover:bg-ink-wash focus-visible:outline-3 focus-visible:outline-ring md:px-5"
           >
+            <MessageCircleQuestion aria-hidden className="mt-0.5 size-5 shrink-0 text-ink" />
             {doubt}
           </button>
         </li>

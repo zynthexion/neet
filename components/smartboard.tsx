@@ -60,7 +60,7 @@ export function Smartboard({ board, saved, voiceStatus, voiceProgress }: Props) 
     <section
       aria-label="Smartboard"
       // First on a phone, where the answer text would push it off the screen.
-      className="flex flex-col gap-4 rounded-[20px] bg-primary p-5 text-primary-foreground shadow-lift max-lg:order-first md:gap-[min(1.25rem,2.4vh)] md:p-[min(2rem,4vh)]"
+      className="flex flex-col gap-4 rounded-[20px] bg-(--board) p-5 text-white shadow-lift max-lg:order-first md:gap-[min(1.25rem,2.4vh)] md:p-[min(2rem,4vh)]"
     >
       {saved && (
         <p className="self-start rounded-full border border-current/60 px-3 text-small font-semibold lg:hidden">
@@ -72,13 +72,13 @@ export function Smartboard({ board, saved, voiceStatus, voiceProgress }: Props) 
       </h3>
       {given && formula && (
         // What was heard and the rule to use, up first, so a wrong number is seen at once.
-        <dl className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-1.5 border-b border-primary-foreground/20 pb-3 text-body leading-tight font-medium md:gap-x-8 md:gap-y-2 md:pb-4 md:text-[1.25rem]">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-1.5 border-b border-white/20 pb-3 text-body leading-tight font-medium md:gap-x-8 md:gap-y-2 md:pb-4 md:text-[1.25rem]">
           {[
             { name: "Given", values: given },
             { name: "Formula", values: formula },
           ].map(({ name, values }) => (
             <div key={name} className="contents">
-              <dt className="text-primary-foreground/75">{name}</dt>
+              <dt className="text-white/75">{name}</dt>
               <dd className="flex flex-wrap gap-x-[1.5em] gap-y-1">
                 {values.map((value) => (
                   <span key={value} className="whitespace-nowrap">
@@ -92,8 +92,15 @@ export function Smartboard({ board, saved, voiceStatus, voiceProgress }: Props) 
       )}
       <ol className="flex flex-col gap-3 text-[1.1875rem] leading-tight font-medium md:gap-[min(1rem,2vh)] md:text-[min(var(--text-h2),3.4vh)]">
         {steps.map((step, i) => (
-          <li key={i} className={cn("flex gap-4", i >= shown && "invisible")}>
-            <span className={cn("w-[1ch] shrink-0 font-heading font-bold", i < shown && "board-step")}>{i + 1}</span>
+          <li key={i} className={cn("flex gap-3 md:gap-4", i >= shown && "invisible")}>
+            <span
+              className={cn(
+                "grid size-[1.4em] shrink-0 place-items-center rounded-full bg-white/15 font-heading text-[0.8em] leading-none font-bold",
+                i < shown && "board-step",
+              )}
+            >
+              {i + 1}
+            </span>
             <Chalk text={step} writing={i < shown} />
           </li>
         ))}
@@ -105,7 +112,7 @@ export function Smartboard({ board, saved, voiceStatus, voiceProgress }: Props) 
             <Chalk text={result.replace(/(≈ )?(-?[\d.]+) /g, (value) => value.replaceAll(" ", "\u00a0"))} writing={shown === total} />
           </p>
           <p
-            className={cn("flex items-center gap-2 text-small md:text-body", shown === total && "board-step")}
+            className={cn("flex items-center gap-2 self-start rounded-full bg-white/15 py-1 pr-3.5 pl-2.5 text-small font-semibold md:text-body", shown === total && "board-step")}
             style={{ animationDelay: `${writeMs(result)}ms` }}
           >
             <Calculator aria-hidden className="size-5" />

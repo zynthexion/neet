@@ -230,8 +230,9 @@ arithmetic.
 - On-screen text in English, except the written answer and the distress message
   (Manglish in English letters). Malayalam script is for speech only.
 - Our own visual style. Do not copy another product's layout or colours.
-- Lesson screen: one accent, Raise Hand yellow, the most prominent control. Everything
-  else there stays neutral, and the slides keep the narrator theme.
+- Lesson screen: the slides keep the narrator theme (white, purple pen). The frame around
+  them (controls, progress, question, doubt panel, Smartboard) uses the subject colour and
+  the purple pen. Raise Hand yellow stays the only yellow and the most prominent control.
 - Other screens: each subject has its own colour (Biology green, Physics blue, Chemistry
   pink), plus the purple pen. Yellow stays only for Raise Hand. Calm motion: one entrance
   per page, filling bars, reacting cards, all off for reduced motion.

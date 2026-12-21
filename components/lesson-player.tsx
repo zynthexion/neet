@@ -344,6 +344,9 @@ export function LessonPlayer({
           <ArrowLeft className="size-5" />
         </Link>
         <h1 className="truncate font-semibold">{title}</h1>
+        <span className="shrink-0 rounded-full bg-bio-wash px-3 py-0.5 text-small font-semibold text-bio-deep max-sm:hidden">
+          Biology
+        </span>
         {(presenter || timings.voice === "placeholder") && (
           <span className="ml-auto shrink-0 rounded-full border border-foreground/40 px-3 py-0.5 text-small font-semibold text-muted-foreground">
             {presenter ? "Presenter" : "Placeholder voice"}
@@ -445,7 +448,7 @@ export function LessonPlayer({
           )}
         >
           <span className="truncate font-heading text-h2 font-semibold md:text-h1">{slide.title}</span>
-          <span className="shrink-0 text-body font-semibold text-muted-foreground tabular-nums md:text-h2">
+          <span className="shrink-0 text-body font-semibold text-bio-deep tabular-nums md:text-h2">
             Paused at {formatTime(time)}
           </span>
         </div>
@@ -520,12 +523,12 @@ export function LessonPlayer({
                           "block h-1.5 overflow-hidden rounded-full transition-[height] md:h-2",
                           // A locked slide is only an outline.
                           open
-                            ? "bg-[#DDD9E8] group-hover:h-2.5 md:group-hover:h-3"
-                            : "border border-[#C4BFD6]",
+                            ? "bg-bio-wash group-hover:h-2.5 md:group-hover:h-3"
+                            : "border border-bio/40",
                         )}
                       >
                         <span
-                          className="block h-full origin-left bg-primary"
+                          className="block h-full origin-left bg-bio"
                           style={{ transform: `scaleX(${filled})` }}
                         />
                       </span>
@@ -533,7 +536,7 @@ export function LessonPlayer({
                   );
                 })}
               </nav>
-              <span className="w-[4ch] text-right text-body font-semibold text-muted-foreground tabular-nums">
+              <span className="w-[4ch] text-right text-body font-semibold text-bio-deep tabular-nums">
                 {formatTime(time)}
               </span>
             </div>
@@ -548,15 +551,17 @@ export function LessonPlayer({
                     ? () => playSlide(slideIndex)
                     : play
               }
-              className="h-12 rounded-xl px-3 text-body font-semibold md:order-1 md:h-14 md:px-4 [&_svg:not([class*='size-'])]:size-5"
+              className="h-12 rounded-xl px-1.5 pr-3 text-body font-semibold md:order-1 md:h-14 md:px-2 md:pr-4 [&_svg:not([class*='size-'])]:size-5"
             >
-              {phase === "playing" ? (
-                <Pause fill="currentColor" />
-              ) : slideEnded ? (
-                <RotateCcw />
-              ) : (
-                <Play fill="currentColor" />
-              )}
+              <span aria-hidden className="grid size-9 place-items-center rounded-lg bg-ink-wash text-ink md:size-10">
+                {phase === "playing" ? (
+                  <Pause fill="currentColor" />
+                ) : slideEnded ? (
+                  <RotateCcw />
+                ) : (
+                  <Play fill="currentColor" />
+                )}
+              </span>
               {playLabel}
             </Button>
 
@@ -566,7 +571,10 @@ export function LessonPlayer({
               disabled={controlsOff || (!nextReady && !canSkip)}
               // Same button, but after a double tap on Next it already says "I know this".
               onClick={(e) => e.detail < 2 && (canSkip ? knowThis() : goNext())}
-              className="ml-auto h-12 rounded-xl px-4 text-body font-semibold md:order-3 md:ml-0 md:h-14 md:px-5 [&_svg:not([class*='size-'])]:size-5"
+              className={cn(
+                "ml-auto h-12 rounded-xl px-4 text-body font-semibold md:order-3 md:ml-0 md:h-14 md:px-5 [&_svg:not([class*='size-'])]:size-5",
+                canSkip ? "bg-ink-wash text-ink hover:bg-ink-wash/70" : "bg-ink text-white hover:bg-ink/90",
+              )}
             >
               {canSkip ? "I know this" : nextLabel}
               {!canSkip && <ArrowRight className="max-md:hidden" />}

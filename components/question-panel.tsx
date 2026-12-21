@@ -95,8 +95,9 @@ export function QuestionPanel({ question, praise, onAnswer, continueLabel, onCon
                 aria-pressed={chosen === i}
                 className={cn(
                   "flex min-h-14 w-full items-center rounded-xl border border-line bg-background px-5 py-3 text-left text-body leading-tight font-medium transition-colors focus-visible:outline-3 focus-visible:outline-ring md:min-h-18 md:px-6 md:text-h2",
-                  chosen === null && "cursor-pointer hover:border-foreground/30 hover:bg-card",
-                  chosen === i && "border-foreground/40 bg-secondary",
+                  chosen === null && "cursor-pointer hover:border-ink/40 hover:bg-ink-wash",
+                  chosen !== null && isAnswer && "border-bio bg-bio-wash text-bio-deep",
+                  chosen === i && !isAnswer && "border-chem/50 bg-chem-wash text-chem-deep",
                   chosen !== null && chosen !== i && !isAnswer && "text-muted-foreground",
                 )}
               >
@@ -125,7 +126,12 @@ export function QuestionPanel({ question, praise, onAnswer, continueLabel, onCon
           <div className="flex flex-col gap-2 md:gap-3">
             {heard && <p className="text-small break-words text-muted-foreground md:text-body">We heard: {heard}</p>}
             <HelperVoice status={voice.status} onStop={voice.stop} onPlay={() => voice.play(reply)} />
-            <p className="max-w-[56ch] text-body leading-snug font-medium text-pretty md:text-h2">
+            <p
+              className={cn(
+                "max-w-[56ch] text-body leading-snug font-medium text-pretty md:text-h2",
+                chosen === question.answer && "text-bio-deep",
+              )}
+            >
               {reply.display}
             </p>
           </div>
@@ -135,7 +141,7 @@ export function QuestionPanel({ question, praise, onAnswer, continueLabel, onCon
               voice.stop();
               onContinue();
             }}
-            className={cn(bigButton, "shrink-0")}
+            className={cn(bigButton, "shrink-0 bg-ink text-white hover:bg-ink/90")}
           >
             {continueLabel}
           </Button>
@@ -272,8 +278,19 @@ export function TopicResult({ topic, revise, onWatchAgain }: ResultProps) {
         <h2
           ref={headingRef}
           tabIndex={-1}
-          className="font-heading text-[2.5rem] leading-none font-semibold outline-none md:text-slide"
+          className={cn(
+            "relative self-start font-heading text-[2.5rem] leading-none font-semibold outline-none md:text-slide",
+            revise ? "text-chem-deep" : "text-bio-deep",
+          )}
         >
+          {/* The one celebration: a burst of subject colours, once. */}
+          {!revise && (
+            <span aria-hidden className="burst">
+              {Array.from({ length: 14 }, (_, i) => (
+                <span key={i} style={{ "--a": `${i * (360 / 14)}deg`, "--d": `${i % 2 ? 4.5 : 6}rem` } as React.CSSProperties} />
+              ))}
+            </span>
+          )}
           {revise ? "Worth another look" : "Topic done"}
         </h2>
         <p className="max-w-[44ch] text-body leading-snug font-medium text-pretty md:text-h2">
@@ -283,7 +300,7 @@ export function TopicResult({ topic, revise, onWatchAgain }: ResultProps) {
         </p>
       </div>
       <div className="flex flex-col gap-3 md:flex-row">
-        <Link href="/" className={cn(buttonVariants(), bigButton)}>
+        <Link href="/" className={cn(buttonVariants(), bigButton, "bg-ink text-white hover:bg-ink/90")}>
           Back to Home
         </Link>
         <Link href="/progress" className={cn(buttonVariants({ variant: "secondary" }), bigButton)}>
