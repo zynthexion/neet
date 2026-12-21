@@ -77,9 +77,12 @@ export function LessonPlayer({
   const slide = slides[slideIndex];
   const handRaised = phase === "hand";
 
+  // The presenter link saves nothing, so rehearsals never change what Home shows.
   const save = useCallback(
-    (at: number) => saveResumePoint(lessonId, timings, at),
-    [lessonId, timings],
+    (at: number) => {
+      if (!presenter) saveResumePoint(lessonId, timings, at);
+    },
+    [lessonId, timings, presenter],
   );
 
   // Load: go back to the saved second, if there is one.

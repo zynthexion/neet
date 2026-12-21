@@ -142,11 +142,23 @@ def resume(page):
 
 
 def refresh(page):
+    """A student's lesson comes back at the same second, with the same marks. The presenter's does not."""
     open_lesson(page)
     button(page, "Play lesson").click()
-    phase(page, "playing")
+    play_from(page, 85.4)
+    page.get_by_role("link", name="Home").click()
+    page.get_by_role("link", name="Open the Cell lesson").wait_for()
+    assert not page.evaluate("Object.keys(localStorage).filter(k => k.startsWith('resume:'))"), "The presenter link saved"
+    print("  presenter link: nothing saved")
+
+    everything = {"heard": list(range(len(LESSON["slides"])))}
+    key = f"resume:cell:{TIMINGS['duration']}"
     for label, raise_hand in [("refresh, hand raised", True), ("refresh, still playing", False)]:
-        play_from(page, 85.4)
+        start_with(page, everything)
+        page.evaluate("([k, t]) => localStorage.setItem(k, t)", [key, "85.4"])
+        open_lesson(page, presenter=False)
+        button(page, "Resume from 1:25").click()
+        page.wait_for_function("document.querySelector('audio').currentTime > 85.65")
         if raise_hand:
             button(page, "Raise Hand").click()
             phase(page, "hand")
@@ -157,6 +169,9 @@ def refresh(page):
             held = now(page)
             assert 85.4 <= held < 87.5, f"{label}: came back at {held}"
         assert shown(page) == expected(held), f"{label}: wrong slide or subtitle"
+        slide = expected(held)[0]
+        assert page.evaluate(DRAWN) == sum(m <= held for m in mark_times(slide)), f"{label}: wrong marks"
+        page.evaluate("window.__log.length = 0")
         button(page, "Resume from 1:2").click()
         check_restart(page, held, label)
 
@@ -804,16 +819,13 @@ def marks(page):
     page.wait_for_timeout(600)
     assert page.evaluate(DRAWN) == sum(m <= now(page) for m in mark_times(5)) >= want
     assert not page.evaluate(MISPLACED), page.evaluate(MISPLACED)
-    page.reload()
-    phase(page, "paused")
-    page.wait_for_timeout(300)
-    assert page.evaluate(DRAWN) == sum(m <= now(page) for m in mark_times(5)), "Wrong marks after a refresh"
+    # After a refresh: in the refresh check, because the presenter link saves nothing.
     seek(page, mark_times(5)[-1] + 0.5)
     for width, height in [*SCREENS.values(), (390, 844)]:
         page.set_viewport_size({"width": width, "height": height})
         page.wait_for_timeout(700)  # the library waits 0.4s before redrawing
         assert not page.evaluate(MISPLACED), f"{width}: {page.evaluate(MISPLACED)}"
-    print("  right after Raise Hand, a refresh and four screen sizes")
+    print("  right after Raise Hand and on four screen sizes")
 
 
 def raise_hand(page):

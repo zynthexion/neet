@@ -138,6 +138,7 @@ Do NOT copy its `content/` folder or `.env`.
     explanation, and the narration plays from where they were.
   - Log every skip and its result for the progress screen.
 - **Presenter link:** `?presenter=1` unlocks every slide and shows a "Presenter" label.
+  It saves nothing, neither progress nor position, so rehearsals never change Home.
 
 ## Answer format
 On-screen Manglish is always in English letters. Malayalam script is used only in
