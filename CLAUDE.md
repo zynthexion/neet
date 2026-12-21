@@ -42,6 +42,8 @@ from the same second.
 and its result, today's plan and the full roadmap (the Cell chapter is live), subjects, practice and tests, profile, parent report. They show
 how the full app will look: fields are filled in and read-only, and nothing is saved or
 sent. Menu on Home lists every screen. They are not part of the demo script.
+The "Invite classmate" preview on the lesson is also a mock: presenter link only, labelled
+"Coming in pilot" and "Sample data", and nothing is sent or copied. Group rooms stay unbuilt.
 
 **Do not build:** real login or accounts, payments, pricing pages, database, group rooms,
 a working mock-test engine, student offline app (downloading lessons to a phone), Android app, admin

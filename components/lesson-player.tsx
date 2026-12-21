@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Hand, Pause, Play, RotateCcw } from "lucide-react";
 import { DoubtPanel } from "@/components/doubt-panel";
 import { QuestionPanel, TopicResult } from "@/components/question-panel";
+import { InviteMock } from "@/components/invite-mock";
 import { SlideDiagram } from "@/components/slide-diagram";
 import { MarkedPoints } from "@/components/slide-marks";
 import { TextSize } from "@/components/text-size";
@@ -348,6 +349,8 @@ export function LessonPlayer({
             {presenter ? "Presenter" : "Placeholder voice"}
           </span>
         )}
+        {/* A preview for investors, not a feature: on the presenter link only. */}
+        {presenter && <InviteMock onOpen={() => audioRef.current!.pause()} />}
         <TextSize
           className={cn("max-md:hidden", !(presenter || timings.voice === "placeholder") && "ml-auto")}
         />

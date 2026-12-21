@@ -1914,7 +1914,41 @@ def diagrams(page):
     print("  diagrams follow the narration on every screen")
 
 
-PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large, usage, diagrams)}
+def invite(page):
+    """The 'Invite classmate' mock: presenter link only, clearly a preview, pauses the lesson."""
+    SHOTS.mkdir(parents=True, exist_ok=True)
+    open_lesson(page, presenter=False)
+    assert not page.get_by_role("button", name="Invite classmate").count(), "the mock shows on the student link"
+    for name in ("laptop", "projector", "phone", "small"):
+        width, height = SCREENS[name]
+        page.set_viewport_size({"width": width, "height": height})
+        open_lesson(page)
+        button(page, "Play lesson|Resume from").click()
+        phase(page, "playing")
+        page.wait_for_function("document.querySelector('audio').currentTime > 1")
+        page.get_by_role("button", name="Invite classmate").click()
+        dialog = page.get_by_role("dialog")
+        dialog.wait_for()
+        phase(page, "paused")
+        held = now(page)
+        for text in ("Learn together", "Coming in pilot", "Sample data", "Anu joined", "Sample only, nothing is sent."):
+            assert dialog.get_by_text(text, exact=True).is_visible(), f"{name}: {text!r} is missing"
+        assert dialog.get_by_test_id("invite-link").inner_text() == "learnwithai.example/join/CELL-7K2Q"
+        assert dialog.get_by_role("button", name="Copy link").is_disabled(), "Copy link must do nothing"
+        over = dialog.evaluate("e => [e.scrollWidth - e.clientWidth, e.scrollHeight - e.clientHeight]")
+        assert max(over) <= 1, f"{name}: the dialog is cut off {over}"
+        page.screenshot(path=SHOTS / f"invite-{name}.png")
+        page.keyboard.press("Escape")
+        dialog.wait_for(state="detached")
+        page.wait_for_timeout(300)
+        assert abs(now(page) - held) < 0.05, f"{name}: the lesson moved while the dialog was open"
+        size = page.evaluate("[document.documentElement.scrollWidth - innerWidth, document.documentElement.scrollHeight - innerHeight]")
+        assert max(size) <= 1, f"{name}: the lesson header no longer fits {size}"
+        print(f"  {name}: labelled, read-only, paused the lesson at {held:.2f}s, Esc closes it")
+    print("  presenter link only, and clearly a preview")
+
+
+PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large, usage, diagrams, invite)}
 
 if __name__ == "__main__":
     part = sys.argv[1]
