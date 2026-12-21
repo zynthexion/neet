@@ -1,190 +1,306 @@
-# Cell chapter: course outline (draft for Jino's OK)
+# Cell chapter: course outline (draft, reshaped)
 
-Source: `content/cell.txt` only. Every key point below is in it; nothing is added.
-Key points are in our own words. `[Lnn]` is the line of `cell.txt` the point comes from.
-`reviewed: false` for everything until a person checks the science.
+Reshaped 21 Dec 2026 so it does not follow JEET AI's Cell chapter (four 35-minute sessions
+named Cell / Prokaryotic / Eukaryotic / Prokaryotic vs Eukaryotic, then a 20-minute test).
+The built demo lesson (`/lesson/cell`) is separate and unchanged.
 
-Slide kinds: **Teach** (new facts), **Think** (a pause question the source itself asks or
-that recalls earlier facts, no new facts), **Recap** (repeats earlier facts).
+Source: `content/cell.txt` only. Every key point is in it; nothing is added. Key points are in
+our own words. `[Lnn]` is the line of `cell.txt` the point comes from. Everything is
+`reviewed: false` until a person checks the science.
 
----
+## The idea: one job at a time, with every kind of cell side by side
 
-## Session 1: Cell (cell theory, overview), 30 slides
+The two kinds of cell are set up early, in part 4. After that, each part follows one job in
+the cell (borders, delivery, clean-up, power, protein making, movement, control) and shows the
+bacterial version beside the plant and animal one. The comparison runs through the whole
+chapter, and the Smartboard keeps two diagrams side by side.
 
-Source: opening, "What is a cell?", "Cell theory", "An overview of cell", unit intro [L3, L9-25, L7].
+- **Parts:** 12, each 8-12 minutes of narration, about 120 minutes in all. Slides are about 70 s each (about 150 words), 106 slides in all.
+- **Each part ends with:**
+  - **Check:** one question from a new bank, written by us.
+  - **Quick-fire round:** 2-3 timed NEET-pattern single-answer MCQs (about 2 minutes) instead of a separate chapter test. Not labelled KEAM: KEAM has no Biology paper.
+  - The source's exercises [L107+] only guide topics; they are never copied.
+- **Raise Hand moment:** a planned point where students usually get confused. The answer must be in cell.txt, and it goes into the rehearsed doubts.
+- **Smartboard:** the diagram parts lit on that slide (`diagram #id`). The diagrams are in `public/diagrams/`.
 
-| # | Kind | Title | Key points |
-|---|---|---|---|
-| 1 | Think | What makes something alive? | Living and non-living things around us; what does a living thing have that a stone lacks? [L9] |
-| 2 | Teach | The cell is the answer | Every living organism has cells; the cell is the basic unit of life [L9] |
-| 3 | Teach | One cell or many | Unicellular: a single cell. Multicellular: many cells, like us [L9] |
-| 4 | Teach | What one cell can do alone | A unicellular organism lives independently and carries out all essential life functions [L13] |
-| 5 | Teach | Why the whole cell matters | Less than a complete cell cannot live on its own, so the cell is the basic unit of both structure and function [L13] |
-| 6 | Teach | The first live cell seen | Antonie von Leeuwenhoek first saw and described a live cell [L13] |
-| 7 | Teach | The nucleus is found | Robert Brown discovered the nucleus (1831) [L13, L97] |
-| 8 | Teach | Better microscopes, more detail | The microscope, improved into the electron microscope, revealed the cell's structural details [L13] |
-| 9 | Teach | Schleiden looks at plants | 1838, German botanist: all plants are made of different kinds of cells that form tissues [L17] |
-| 10 | Teach | Schwann looks at animals | 1839, German zoologist: animal cells have a thin outer layer, today called the plasma membrane [L17] |
-| 11 | Teach | Schwann on the cell wall | From plant tissues he concluded the cell wall is unique to plant cells [L17] |
-| 12 | Teach | Schwann's hypothesis | Bodies of animals and plants are made of cells and products of cells [L17] |
-| 13 | Teach | The first cell theory, and its gap | Schleiden and Schwann together gave the cell theory; it did not explain how new cells form [L17] |
-| 14 | Teach | Virchow fills the gap | 1855: cells divide; new cells come from pre-existing cells, "Omnis cellula-e cellula"; he gave the theory its final shape [L17] |
-| 15 | Teach | Cell theory today | (1) All living organisms are made of cells and products of cells. (2) All cells arise from pre-existing cells [L19-21] |
-| 16 | Recap | Who found what, in order | Leeuwenhoek, Brown 1831, Schleiden 1838, Schwann 1839, Virchow 1855 |
-| 17 | Teach | An onion peel cell | A typical plant cell: cell wall is the outer boundary, cell membrane just inside it [L25] |
-| 18 | Teach | A cheek cell | Human cheek cells: an outer membrane is the boundary [L25] |
-| 19 | Teach | The nucleus inside | Dense, membrane-bound; holds chromosomes, which carry DNA, the genetic material [L25] |
-| 20 | Teach | Two kinds of cells | Membrane-bound nucleus: eukaryotic. No membrane-bound nucleus: prokaryotic [L25] |
-| 21 | Teach | Cytoplasm | Semi-fluid matrix filling both kinds of cell; main arena of cell activity; its reactions keep the cell in the living state [L25] |
-| 22 | Teach | Membrane-bound organelles | Eukaryotes have ER, Golgi complex, lysosomes, mitochondria, microbodies, vacuoles; prokaryotes lack them [L25] |
-| 23 | Teach | Ribosomes are everywhere | Non-membrane-bound, in all cells; in cytoplasm, chloroplasts (plants), mitochondria and on rough ER [L25] |
-| 24 | Teach | Centrosome | Non-membrane-bound organelle in animal cells; helps in cell division [L25] |
-| 25 | Teach | Small cells | Mycoplasma: smallest cells (see gap G1); bacteria 3 to 5 μm [L25] |
-| 26 | Teach | Big and long cells | Ostrich egg: largest isolated single cell; human RBC about 7.0 μm across; nerve cells among the longest [L25] |
-| 27 | Teach | Cell shapes | Disc-like, polygonal, columnar, cuboid, thread-like, irregular; shape can depend on function [L25] |
-| 28 | Teach | Studying life with physics and chemistry | Reductionist biology: study compounds and cell-free systems to explain life processes at the molecular level [L3] |
-| 29 | Teach | A scientist from near Kochi | G.N. Ramachandran, born 1922 near Cochin; triple helix of collagen (1954); the Ramachandran plot [L7] (optional) |
-| 30 | Recap | Session 1 in one slide | Cell = unit of structure and function; two statements of cell theory; prokaryotic vs eukaryotic; next: prokaryotes |
+Slide kinds: **Teach** (new facts), **Think** (a pause question, no new facts), **Recap**.
 
-## Session 2: Prokaryotic Cells, 30 slides
-
-Source: "Prokaryotic cells", "Cell envelope and its modifications", "Ribosomes and inclusion bodies" [L29-37], plus the S unit [L81].
-
-| # | Kind | Title | Key points |
-|---|---|---|---|
-| 1 | Teach | Who are the prokaryotes? | Bacteria, blue-green algae, mycoplasma, PPLO (Pleuro Pneumonia Like Organisms) [L29] |
-| 2 | Teach | Small and fast | Usually smaller than eukaryotic cells and multiply faster; vary in shape and size [L29] |
-| 3 | Teach | Four bacterial shapes | Bacillus (rod), coccus (sphere), vibrio (comma), spirillum (spiral) [L29] |
-| 4 | Teach | Same plan inside | Many shapes and functions, but basically the same organisation [L29] |
-| 5 | Teach | Wall and cytoplasm | Cell wall around the cell membrane in all except mycoplasma; cytoplasm fills the cell [L29] |
-| 6 | Teach | No real nucleus | No well-defined nucleus; genetic material is naked, with no nuclear membrane [L29] |
-| 7 | Teach | The main DNA | Genomic DNA: a single chromosome, circular DNA [L29] |
-| 8 | Teach | Plasmids | Small circular DNA outside the genomic DNA in many bacteria [L29] |
-| 9 | Teach | What plasmids do | Give unique characters, such as antibiotic resistance; used to monitor transformation with foreign DNA [L29] |
-| 10 | Teach | Only one kind of organelle | No eukaryote-type organelles except ribosomes; inclusions are unique to them [L29] |
-| 11 | Teach | The cell envelope | Most bacteria: three tightly bound layers, glycocalyx (outside), cell wall, plasma membrane [L33] |
-| 12 | Teach | One protective unit | Each layer has its own job, but together they protect as one unit [L33] |
-| 13 | Teach | Gram staining | Bacteria that take up Gram's stain: Gram positive; those that don't: Gram negative [L33] |
-| 14 | Teach | Slime layer or capsule | Glycocalyx varies: loose sheath = slime layer; thick and tough = capsule [L33] |
-| 15 | Teach | The cell wall's job | Sets the cell's shape; strong support so the bacterium neither bursts nor collapses [L33] |
-| 16 | Teach | The plasma membrane | Selectively permeable; interacts with the outside; similar in structure to the eukaryotic membrane [L33] |
-| 17 | Teach | Mesosomes | Infoldings of the plasma membrane: vesicles, tubules, lamellae; a feature of prokaryotes [L29, L33] |
-| 18 | Teach | Mesosome jobs (1) | Cell wall formation; DNA replication and sharing it with daughter cells [L33] |
-| 19 | Teach | Mesosome jobs (2) | Respiration, secretion; more membrane surface area and enzyme content [L33] |
-| 20 | Teach | Chromatophores | In cyanobacteria: membrane extensions into cytoplasm that hold pigments [L33] |
-| 21 | Teach | Moving bacteria | Motile or non-motile; motile ones have flagella, thin filaments from the cell wall; number and arrangement vary [L33] |
-| 22 | Teach | Parts of a bacterial flagellum | Filament, hook, basal body; the filament is longest and reaches outside [L33] |
-| 23 | Teach | Pili | Long tubes of a special protein; not used for movement [L33] |
-| 24 | Teach | Fimbriae | Small bristle-like fibres; in some bacteria they attach to stream rocks and host tissues [L33] |
-| 25 | Teach | Prokaryotic ribosomes | Attached to the plasma membrane; about 15 nm by 20 nm [L37] |
-| 26 | Teach | 70S = 50S + 30S | Two subunits; S is the Svedberg unit, the sedimentation coefficient, an indirect measure of density and size [L37, L81] |
-| 27 | Teach | Polysomes | Ribosomes make proteins; several on one mRNA form a polysome that translates it [L37] |
-| 28 | Teach | Inclusion bodies | Stored reserves, free in cytoplasm, no membrane: phosphate, cyanophycean and glycogen granules [L37] |
-| 29 | Teach | Gas vacuoles | In blue-green, purple and green photosynthetic bacteria [L37] |
-| 30 | Recap | Build a bacterium | Outside in: flagellum, pili, fimbriae; glycocalyx, wall, membrane; cytoplasm with DNA, plasmid, ribosomes, inclusions |
-
-## Session 3: Eukaryotic Cells, 30 slides
-
-Source: "Eukaryotic cells" to "Centrosome and centrioles" [L41-93]. The nucleus moves to session 4 (see decision D2).
-
-| # | Kind | Title | Key points |
-|---|---|---|---|
-| 1 | Teach | Who are the eukaryotes? | All protists, plants, animals, fungi [L41] |
-| 2 | Teach | A cell with rooms | Membrane-bound organelles divide the cytoplasm; organised nucleus with envelope; chromosomes; complex movement and cytoskeleton structures [L41] |
-| 3 | Teach | Plant cell vs animal cell | Plants: cell wall, plastids, large central vacuole. Animals: centrioles (absent in almost all plant cells) [L41] |
-| 4 | Teach | How the membrane was worked out | Electron microscope in the 1950s; earlier chemical studies on human RBCs; mainly lipids and proteins [L45] |
-| 5 | Teach | The lipid bilayer | Phospholipids in two layers; polar heads outward, water-fearing tails inward, kept away from water; cholesterol too [L45] |
-| 6 | Teach | Membrane proteins | Protein:lipid ratio varies (RBC about 52% protein, 40% lipid); peripheral on the surface, integral partly or fully buried [L45] |
-| 7 | Teach | Fluid mosaic model | Singer and Nicolson, 1972: fluid lipids let proteins move sideways; this is fluidity; needed for growth, junctions, secretion, endocytosis, division [L45] |
-| 8 | Teach | Passive transport | Selectively permeable; no energy needed; neutral solutes diffuse high to low; osmosis is water moving by diffusion [L45] |
-| 9 | Teach | Carriers and active transport | Polar molecules need carrier proteins; moving against the gradient uses ATP: active transport, e.g. Na+/K+ pump [L45] |
-| 10 | Teach | The cell wall | Non-living, rigid cover outside the membrane in fungi and plants; shape, protection, cell-to-cell interaction, blocks unwanted macromolecules [L49] |
-| 11 | Teach | What walls are made of | Algae: cellulose, galactans, mannans, minerals like calcium carbonate. Other plants: cellulose, hemicellulose, pectins, proteins [L49] |
-| 12 | Teach | Primary, secondary, middle lamella | Primary wall grows; secondary wall forms on the inner side; middle lamella (mainly calcium pectate) glues cells; plasmodesmata connect cytoplasms [L49] |
-| 13 | Teach | The endomembrane system | ER, Golgi, lysosomes, vacuoles work together; mitochondria, chloroplast, peroxisomes are not included, because their work isn't coordinated with these [L53] |
-| 14 | Teach | Endoplasmic reticulum | Network of tiny tubes; splits the inside into luminal (inside ER) and extra-luminal (cytoplasm) spaces [L57] |
-| 15 | Teach | Rough ER and smooth ER | RER has ribosomes, common in protein-making and secreting cells, continuous with the outer nuclear membrane; SER makes lipids, and steroid hormones in animals [L57] |
-| 16 | Teach | Golgi apparatus: structure | Camillo Golgi, 1898; stacks of flat disc-shaped cisternae, 0.5 to 1.0 μm; convex cis (forming) face, concave trans (maturing) face [L61] |
-| 17 | Teach | Golgi apparatus: job | Vesicles from ER join the cis face, move to trans; proteins are modified and packed for inside the cell or for secretion; makes glycoproteins and glycolipids [L61] |
-| 18 | Teach | Lysosomes | Packed by the Golgi; full of hydrolases (lipases, proteases, carbohydrases), best at acidic pH; digest carbohydrates, proteins, lipids, nucleic acids [L65] |
-| 19 | Teach | Vacuoles | Space with water, sap, waste; single membrane, the tonoplast; up to 90% of a plant cell; tonoplast pumps ions in against the gradient [L69] |
-| 20 | Teach | Special vacuoles | Contractile vacuole in Amoeba: osmoregulation and excretion; food vacuoles in protists [L69] |
-| 21 | Teach | Mitochondria: shape and number | Hard to see unless stained; number depends on cell activity; sausage or cylinder, about 0.5 μm wide, 1.0 to 4.1 μm long [L73] |
-| 22 | Teach | Mitochondria: structure | Double membrane, outer and inner compartments; matrix; inner membrane folds into cristae for more surface area [L73] |
-| 23 | Teach | Powerhouse of the cell | Aerobic respiration makes ATP; matrix has circular DNA, some RNA, 70S ribosomes; divide by fission [L73] |
-| 24 | Teach | Plastids | In all plant cells and euglenoids; by pigment: chloroplasts, chromoplasts (carotene, xanthophylls: yellow, orange, red), leucoplasts [L77] |
-| 25 | Teach | Leucoplasts store food | Colourless: amyloplasts (starch, e.g. potato), elaioplasts (oils, fats), aleuroplasts (proteins) [L77] |
-| 26 | Teach | Chloroplasts: where and how many | Mostly in leaf mesophyll; lens, oval, disc or ribbon shapes; 5 to 10 μm by 2 to 4 μm; 1 in Chlamydomonas, 20 to 40 per mesophyll cell [L77] |
-| 27 | Teach | Inside a chloroplast | Double membrane, inner less permeable; stroma; thylakoids stacked as grana; stroma lamellae; chlorophyll in thylakoids; stroma has enzymes, circular DNA, 70S ribosomes [L77] |
-| 28 | Teach | Cytoskeleton | Microtubules, microfilaments, intermediate filaments; support, movement, cell shape [L85] |
-| 29 | Teach | Cilia and flagella | Hair-like outgrowths; cilia beat like oars; flagella are longer; core axoneme in a 9+2 array, radial spokes, linkers; grow from basal bodies [L89] |
-| 30 | Teach | Centrosome and centrioles | Two centrioles at right angles, cartwheel of nine tubulin triplets, hub and spokes; form basal bodies and the spindle in animal cells [L93] |
-
-## Session 4: Prokaryotic vs Eukaryotic Cells, 30 slides
-
-Source: "Nucleus", "Microbodies", and comparisons drawn from facts across the chapter [L25-41, L73-105].
-
-| # | Kind | Title | Key points |
-|---|---|---|---|
-| 1 | Recap | The big divide | Membrane-bound nucleus or not [L25] |
-| 2 | Teach | Naming the nucleus | Robert Brown described it in 1831; Flemming named the stained material chromatin [L97] |
-| 3 | Teach | The resting nucleus | Interphase nucleus: chromatin, nuclear matrix, one or more nucleoli [L97] |
-| 4 | Teach | The nuclear envelope | Two membranes with a 10 to 50 nm perinuclear space; outer one continuous with ER and carries ribosomes [L97] |
-| 5 | Teach | Nuclear pores | Where the two membranes fuse; RNA and proteins pass both ways [L97] |
-| 6 | Think | Cells with no nucleus | Usually one nucleus; some mature cells have none: mammal RBCs, sieve tubes. Are they living? (source asks, gives no answer; see G4) [L97] |
-| 7 | Teach | Nucleolus | Not membrane-bound; site of rRNA synthesis; larger and more in protein-making cells [L97] |
-| 8 | Teach | Chromatin | DNA, histones, non-histone proteins, RNA; seen as chromosomes during division [L97] |
-| 9 | Teach | Two metres of DNA | About 2 m of DNA in one human cell, in 46 chromosomes (23 pairs) [L97] |
-| 10 | Teach | Centromere and kinetochores | Primary constriction holds two chromatids; disc-shaped kinetochores on its sides [L97] |
-| 11 | Teach | Metacentric, sub-metacentric | Middle: two equal arms. Slightly off-middle: one short, one long arm [L97] |
-| 12 | Teach | Acrocentric, telocentric | Near the end: one very short arm. At the end: terminal centromere [L97] |
-| 13 | Teach | Satellite | Some chromosomes: a non-staining secondary constriction gives a small fragment, the satellite [L97] |
-| 14 | Teach | Microbodies | Tiny membrane-bound vesicles with enzymes, in plant and animal cells (all the source says; see G3) [L101] |
-| 15 | Recap | Who is in each group | Bacteria, blue-green algae, mycoplasma, PPLO vs protists, plants, animals, fungi |
-| 16 | Recap | Size and speed | Prokaryotes usually smaller and multiply faster |
-| 17 | Recap | Where the DNA is | Naked circular genomic DNA plus plasmids vs chromosomes inside a nuclear envelope |
-| 18 | Recap | Organelles | Only ribosomes vs many membrane-bound compartments |
-| 19 | Teach | 70S vs 80S ribosomes | 70S = 50S + 30S; 80S = 60S + 40S; Palade first saw them (1953); RNA and protein, no membrane [L81] |
-| 20 | Recap | Where ribosomes sit | Prokaryotes: on the plasma membrane. Eukaryotes: cytoplasm, rough ER, outer nuclear membrane, inside mitochondria and chloroplasts |
-| 21 | Teach | A surprise inside eukaryotes | Mitochondria and chloroplasts carry their own circular DNA and 70S ribosomes, like prokaryotes (no "why"; see G5) [L73, L77] |
-| 22 | Recap | Membrane folds | Mesosomes and chromatophores vs the endomembrane system |
-| 23 | Recap | Cell walls | All prokaryotes except mycoplasma, inside a three-layer envelope vs plants and fungi only |
-| 24 | Teach | Two different flagella | Bacterial: filament, hook, basal body, from the cell wall. Eukaryotic: membrane-covered 9+2 axoneme from a basal body; structurally different [L33, L89] |
-| 25 | Recap | Storage | Inclusion bodies and gas vacuoles vs vacuoles and leucoplasts |
-| 26 | Recap | Plant vs animal, again | Wall, plastids, central vacuole vs centrioles |
-| 27 | Recap | Comparison table (1) | Group, size, DNA, nucleus, organelles |
-| 28 | Recap | Comparison table (2) | Ribosomes, wall, flagella, membrane folds, storage |
-| 29 | Recap | What all cells share | Membrane, cytoplasm, ribosomes, DNA; both follow cell theory |
-| 30 | Recap | Chapter close | The cell is the structural and functional unit of life [L105]; next: the practice test |
-
-## Chapter-end practice test, 20 minutes
-
-About 20 questions, written by us, never copied from the source's exercises, mostly
-multiple choice, `reviewed: false`. Topics in proportion to the sessions.
-See decision D3.
+| # | Part | Minutes | Slides | cell.txt sections |
+| --- | --- | --- | --- | --- |
+| 1 | Why every living thing is made of cells | 9 | 8 | What is a cell [L9-13] |
+| 2 | Three scientists, one big idea | 10 | 9 | Cell theory [L15-21] |
+| 3 | Peek inside: an onion peel and a cheek cell | 10 | 9 | Overview [L23-25] |
+| 4 | Nucleus or no nucleus: the two big kinds of cells | 9 | 8 | Overview [L25], Prokaryotic cells [L27-29], Eukaryotic cells [L39-41] |
+| 5 | Borders: membranes, walls and the bacterial coat | 11 | 10 | Cell envelope [L31-33], Cell membrane [L43-45], Cell wall [L47-49] |
+| 6 | The delivery team: ER and Golgi | 10 | 9 | Endomembrane system [L51-53], ER [L55-57], Golgi [L59-61] |
+| 7 | Clean-up crew and storage tanks: lysosomes and vacuoles | 8 | 7 | Lysosomes [L63-65], Vacuoles [L67-69], inclusion bodies [L37] |
+| 8 | Power stations and food factories: mitochondria and plastids | 11 | 10 | Mitochondria [L71-73], Plastids [L75-77], Summary [L105] |
+| 9 | Protein makers in every cell: ribosomes | 9 | 8 | Ribosomes and inclusion bodies [L35-37], Ribosomes [L79-81] |
+| 10 | Holding shape and moving | 10 | 9 | Cytoskeleton [L83-85], Cilia and flagella [L87-89], Centrosome [L91-93], bacterial flagella [L33] |
+| 11 | The control room: nucleus, and the tiny microbodies | 12 | 10 | Nucleus [L95-97], Microbodies [L99-101] |
+| 12 | Build a cell from memory | 11 | 9 | Summary [L103-105], unit intro [L3], Ramachandran [L7] |
+| | **Total** | **120** | **106** | |
 
 ---
 
-## How cell.txt maps to the sessions
+## Part 1: Why every living thing is made of cells (9 min)
 
-| cell.txt part | Lines | Session |
-|---|---|---|
-| Unit intro (reductionist biology) | L3 | 1 (slide 28) |
-| Ramachandran profile | L7 | 1 (slide 29, optional) |
-| Opening, What is a cell? | L9-13 | 1 |
-| Cell theory | L17-21 | 1 |
-| Overview of cell | L25 | 1 (also feeds 4) |
-| Prokaryotic cells, envelope, ribosomes and inclusions | L29-37 | 2 |
-| Eukaryotic cells intro | L41 | 3 |
-| Cell membrane, cell wall | L45-49 | 3 |
-| Endomembrane: ER, Golgi, lysosomes, vacuoles | L53-69 | 3 |
-| Mitochondria, plastids | L73-77 | 3 |
-| Ribosomes | L81 | 2 (S unit), 4 (70S vs 80S) |
-| Cytoskeleton, cilia and flagella, centrosome | L85-93 | 3 |
-| Nucleus | L97 | 4 |
-| Microbodies | L101 | 4 |
-| Summary | L105 | Recap slides in all four |
-| Exercises | L107-end | Not used as text; topics guide the practice test |
+| # | Kind | Title | Key points |
+|---|---|---|---|
+| 1 | Think | A stone and a sparrow | What does a living thing have that a stone lacks? [L9] |
+| 2 | Teach | The answer is the cell | Every living organism has cells; the cell is the basic unit of life [L9] |
+| 3 | Teach | One cell or many | Unicellular: one cell. Multicellular: many cells, like us [L9] |
+| 4 | Teach | One cell can do it all | A unicellular organism lives independently and does every essential life function [L13] |
+| 5 | Teach | Why half a cell won't do | Less than a complete cell cannot live on its own: the cell is the unit of structure and function [L13] |
+| 6 | Teach | The first live cell | Leeuwenhoek first saw and described a live cell [L13] |
+| 7 | Teach | Sharper eyes | Robert Brown found the nucleus; the electron microscope showed fine detail [L13] |
+| 8 | Recap | What we know so far | Cell = smallest unit that can live; one or many cells |
+
+- **Raise Hand:** "Why can't part of a cell live on its own?" [L13]
+- **Smartboard:** none; a hand-drawn "one cell / many cells" mark only.
+- **Check:** unit of structure and function.
+
+## Part 2: Three scientists, one big idea (10 min)
+
+| # | Kind | Title | Key points |
+|---|---|---|---|
+| 1 | Teach | Schleiden and plants | 1838, German botanist: plants are made of different kinds of cells forming tissues [L17] |
+| 2 | Teach | Schwann and animals | 1839, German zoologist: animal cells have a thin outer layer, today's plasma membrane [L17] |
+| 3 | Teach | Schwann on walls | From plant tissues: the cell wall is unique to plant cells [L17] |
+| 4 | Teach | Schwann's big guess | Animals and plants are made of cells and products of cells [L17] |
+| 5 | Teach | The missing piece | Schleiden and Schwann's cell theory did not say how new cells form [L17] |
+| 6 | Teach | Virchow's answer | 1855: cells divide; new cells come from pre-existing cells, "Omnis cellula-e cellula" [L17] |
+| 7 | Teach | Cell theory now | (1) All living things are made of cells and their products. (2) All cells come from pre-existing cells [L19-21] |
+| 8 | Recap | A timeline | Leeuwenhoek, Brown 1831, Schleiden 1838, Schwann 1839, Virchow 1855 |
+| 9 | Think | Which statement is Virchow's? | Recall only |
+
+- **Raise Hand:** "Schwann said walls are only in plants, so do animal cells have nothing outside?" (They have the plasma membrane [L17].)
+- **Smartboard:** `plant-cell #cell-wall` beside `animal-cell #plasma-membrane`.
+- **Check:** the two statements of cell theory.
+
+## Part 3: Peek inside: an onion peel and a cheek cell (10 min)
+
+| # | Kind | Title | Key points |
+|---|---|---|---|
+| 1 | Teach | Onion peel | Cell wall is the outer boundary; cell membrane just inside it [L25] |
+| 2 | Teach | Cheek cell | An outer membrane is the boundary [L25] |
+| 3 | Teach | The nucleus | Dense, membrane-bound; chromosomes inside carry DNA [L25] |
+| 4 | Teach | Cytoplasm | Semi-fluid matrix; main arena of cell activity; keeps the cell living [L25] |
+| 5 | Teach | Rooms with walls | Eukaryotes have ER, Golgi, lysosomes, mitochondria, microbodies, vacuoles [L25] |
+| 6 | Teach | Parts without membranes | Ribosomes in all cells; centrosome in animal cells helps division [L25] |
+| 7 | Teach | Tiny and huge | Mycoplasma smallest (G1); bacteria 3-5 μm; ostrich egg largest single cell; RBC about 7.0 μm; nerve cells among the longest [L25] |
+| 8 | Teach | Shapes follow jobs | Disc, polygon, column, cube, thread, irregular; shape can depend on function [L25] |
+| 9 | Recap | What every cell has | Membrane, cytoplasm, ribosomes, genetic material |
+
+- **Raise Hand:** "Is the cell wall the same as the cell membrane?" [L25]
+- **Smartboard:** `plant-cell #cell-wall #plasma-membrane #nucleus`, `animal-cell #cytoplasm #ribosomes #centrosome`.
+- **Check:** which boundary the onion cell has that the cheek cell lacks.
+
+## Part 4: Nucleus or no nucleus: the two big kinds of cells (9 min)
+
+| # | Kind | Title | Key points |
+|---|---|---|---|
+| 1 | Teach | The big divide | Membrane-bound nucleus: eukaryotic. None: prokaryotic [L25] |
+| 2 | Teach | Who has no nucleus | Bacteria, blue-green algae, mycoplasma, PPLO [L29] |
+| 3 | Teach | Who has one | All protists, plants, animals, fungi [L41] |
+| 4 | Teach | Small, fast, many shapes | Prokaryotes usually smaller, multiply faster; bacillus, coccus, vibrio, spirillum; same basic organisation [L29] |
+| 5 | Teach | DNA without a room | Naked genetic material: single circular chromosome, no nuclear membrane [L29] |
+| 6 | Teach | Plasmids | Small circular DNA outside the genome; traits like antibiotic resistance; used to track transformation [L29] |
+| 7 | Teach | A cell with rooms | Eukaryotes: membrane-bound organelles, nuclear envelope, cytoskeleton; prokaryotes have only ribosomes [L29, L41] |
+| 8 | Teach | Plant or animal | Plants: wall, plastids, big central vacuole. Animals: centrioles [L41] |
+
+- **Raise Hand:** "No nucleus, so no DNA?" (No: naked circular DNA [L29].)
+- **Smartboard:** `bacterial-cell #genomic-dna #plasmids` beside `animal-cell #nucleus`.
+- **Check:** where a bacterium keeps its DNA.
+
+## Part 5: Borders: membranes, walls and the bacterial coat (11 min)
+
+| # | Kind | Title | Key points |
+|---|---|---|---|
+| 1 | Teach | What a membrane is made of | 1950s electron microscope, RBC studies: lipids and proteins; phospholipid bilayer, heads out, tails in; cholesterol [L45] |
+| 2 | Teach | Proteins in the membrane | Ratio varies (RBC about 52% protein, 40% lipid); peripheral and integral [L45] |
+| 3 | Teach | A fluid mosaic | Singer and Nicolson 1972; proteins move sideways; fluidity needed for growth, secretion, endocytosis, division [L45] |
+| 4 | Teach | Getting in and out | Diffusion and osmosis need no energy; carriers for polar molecules; active transport uses ATP, e.g. Na+/K+ pump [L45] |
+| 5 | Teach | Plant and fungal walls | Non-living, rigid; shape, protection, interaction; algae vs other plants' materials [L49] |
+| 6 | Teach | Layers of a plant wall | Primary, secondary, middle lamella (calcium pectate); plasmodesmata link neighbours [L49] |
+| 7 | Teach | The bacterial coat | Three layers: glycocalyx, wall, membrane; one protective unit [L33] |
+| 8 | Teach | Slime layer or capsule | Loose sheath vs thick, tough capsule; Gram positive vs negative by stain [L33] |
+| 9 | Teach | Mesosomes and chromatophores | Membrane infoldings: wall making, DNA copying, respiration, secretion; pigment-holding extensions in cyanobacteria [L33] |
+| 10 | Recap | Three borders compared | Plant: wall + membrane. Animal: membrane. Bacterium: three-layer envelope (no wall in mycoplasma [L29]) |
+
+- **Raise Hand:** "Slime layer or capsule: what's the difference?" [L33]
+- **Smartboard:** `bacterial-cell #cell-envelope #glycocalyx #cell-wall #mesosome` beside `plant-cell #cell-wall #plasmodesmata`. Lipid bilayer close-up: not drawn yet.
+- **Check:** what makes active transport different.
+
+## Part 6: The delivery team: ER and Golgi (10 min)
+
+| # | Kind | Title | Key points |
+|---|---|---|---|
+| 1 | Teach | Organelles that work as a team | ER, Golgi, lysosomes, vacuoles: the endomembrane system [L53] |
+| 2 | Teach | Who is not on the team | Mitochondria, chloroplast, peroxisomes: work not coordinated with the others [L53] |
+| 3 | Teach | The ER network | Tiny tubes; luminal and extra-luminal spaces [L57] |
+| 4 | Teach | Rough ER | Ribosomes on it; common in protein-making, secreting cells; joins the outer nuclear membrane [L57] |
+| 5 | Teach | Smooth ER | Makes lipids; steroid hormones in animal cells [L57] |
+| 6 | Teach | Meet the Golgi | Camillo Golgi, 1898; stacked flat cisternae, 0.5-1.0 μm [L61] |
+| 7 | Teach | Two faces | Convex cis (forming) face, concave trans (maturing) face [L61] |
+| 8 | Teach | Pack and ship | ER vesicles join cis, move to trans; proteins modified, packed, secreted; glycoproteins and glycolipids made [L61] |
+| 9 | Recap | Follow one protein | Rough ER → vesicle → cis Golgi → trans Golgi → out |
+
+- **Raise Hand:** "Rough vs smooth ER: which makes what?" [L57]
+- **Smartboard:** `animal-cell #rough-er #rough-er-ribosomes #smooth-er #golgi-apparatus #golgi-cisternae #golgi-vesicles`. Golgi close-up: not drawn yet.
+- **Check:** which ER makes steroid hormones.
+
+## Part 7: Clean-up crew and storage tanks: lysosomes and vacuoles (8 min)
+
+| # | Kind | Title | Key points |
+|---|---|---|---|
+| 1 | Teach | Lysosomes are packed by the Golgi | Membrane-bound vesicles from the Golgi [L65] |
+| 2 | Teach | A bag of enzymes | Hydrolases (lipases, proteases, carbohydrases), best at acidic pH; digest carbohydrates, proteins, lipids, nucleic acids [L65] |
+| 3 | Teach | The vacuole | Membrane-bound space with water, sap, waste [L69] |
+| 4 | Teach | The tonoplast | The vacuole's single membrane; pumps ions in against the gradient [L69] |
+| 5 | Teach | Up to 90% of a plant cell | Large central vacuole in plants [L69] |
+| 6 | Teach | Special vacuoles | Contractile vacuole in Amoeba (osmoregulation, excretion); food vacuoles in protists [L69] |
+| 7 | Teach | How bacteria store | Inclusion bodies (phosphate, cyanophycean, glycogen granules); gas vacuoles in some photosynthetic bacteria [L37] |
+
+- **Raise Hand:** "Vacuole vs tonoplast: what's the difference?" The tonoplast is the vacuole's single membrane, and it moves ions in against the concentration gradient [L69].
+- **Smartboard:** `animal-cell #lysosomes` beside `plant-cell #vacuole #tonoplast`, then `bacterial-cell #inclusion-bodies`.
+- **Check:** what the tonoplast does.
+
+## Part 8: Power stations and food factories: mitochondria and plastids (11 min)
+
+| # | Kind | Title | Key points |
+|---|---|---|---|
+| 1 | Teach | Hard to see | Mitochondria are visible only when stained; number depends on activity [L73] |
+| 2 | Teach | Shape and size | Sausage or cylinder, about 0.5 μm wide, 1.0-4.1 μm long [L73] |
+| 3 | Teach | Two membranes, many folds | Outer and inner compartments; matrix; cristae add surface area [L73] |
+| 4 | Teach | The powerhouse | Aerobic respiration makes ATP [L73] |
+| 5 | Teach | Their own kit | Matrix has circular DNA, some RNA, 70S ribosomes; divide by fission [L73] |
+| 6 | Teach | Plastids and their colours | All plant cells and euglenoids (G2); chloroplasts, chromoplasts (carotene, xanthophylls), leucoplasts [L77] |
+| 7 | Teach | Storage plastids | Amyloplasts (starch, potato), elaioplasts (oils, fats), aleuroplasts (proteins) [L77] |
+| 8 | Teach | Chloroplasts: where and how many | Leaf mesophyll; 5-10 μm by 2-4 μm; 1 in Chlamydomonas, 20-40 per mesophyll cell [L77] |
+| 9 | Teach | Inside a chloroplast | Double membrane, stroma, thylakoids in grana, stroma lamellae; chlorophyll in thylakoids; circular DNA and 70S ribosomes [L77] |
+| 10 | Teach | Light and dark jobs | Grana: light reactions; stroma: dark reactions (G6, summary only) [L105] |
+
+- **Raise Hand:** "Do mitochondria have their own DNA and ribosomes?" (Yes: circular DNA and 70S ribosomes [L73].)
+- **Smartboard:** `animal-cell #mitochondria` beside `plant-cell #chloroplasts #grana-1 #grana-2 #grana-3`. Cut-open views: not drawn yet.
+- **Check:** where cristae are.
+
+## Part 9: Protein makers in every cell: ribosomes (9 min)
+
+| # | Kind | Title | Key points |
+|---|---|---|---|
+| 1 | Teach | Found by Palade | George Palade saw them first, 1953; RNA and protein, no membrane [L81] |
+| 2 | Teach | In every cell | Prokaryotes and eukaryotes alike [L25] |
+| 3 | Teach | Where bacteria keep them | Attached to the plasma membrane; about 15 nm by 20 nm [L37] |
+| 4 | Teach | Two pieces | 70S = 50S + 30S (prokaryotes); 80S = 60S + 40S (eukaryotic cytoplasm) [L37, L81] |
+| 5 | Teach | What S means | Svedberg unit: sedimentation coefficient, an indirect measure of density and size [L81] |
+| 6 | Teach | Polysomes | Several ribosomes on one mRNA translate it into protein [L37] |
+| 7 | Teach | Where eukaryotes keep them | Cytoplasm, rough ER, outer nuclear membrane, inside mitochondria and chloroplasts (70S there) [L25, L73, L77] |
+| 8 | Recap | One job everywhere | Ribosomes make protein in every cell |
+
+- **Raise Hand:** "What does the S in 70S mean?" [L81]
+- **Smartboard:** `ribosome #ribosome-70s #ribosome-80s` beside `bacterial-cell #ribosomes`.
+- **Check:** subunits of the 80S ribosome.
+
+## Part 10: Holding shape and moving (10 min)
+
+| # | Kind | Title | Key points |
+|---|---|---|---|
+| 1 | Teach | The cell's skeleton | Microtubules, microfilaments, intermediate filaments; support, movement, shape [L85] |
+| 2 | Teach | Cilia and flagella | Hair-like outgrowths; cilia beat like oars; flagella are longer [L89] |
+| 3 | Teach | Inside: 9+2 | Axoneme: 9 outer doublets, 2 central; radial spokes and linkers; membrane-covered [L89] |
+| 4 | Teach | Where they grow from | Basal bodies (centriole-like) [L89] |
+| 5 | Teach | Centrosome and centrioles | Two centrioles at right angles; cartwheel of nine tubulin triplets, hub and spokes [L93] |
+| 6 | Teach | What centrioles do | Form basal bodies, and the spindle in animal cell division [L93] |
+| 7 | Teach | The bacterial flagellum | Filament, hook, basal body, from the cell wall; number and arrangement vary [L33] |
+| 8 | Teach | Pili and fimbriae | Pili: long protein tubes, not for moving. Fimbriae: bristles that attach to rocks or host tissue [L33] |
+| 9 | Recap | Two flagella, two designs | Bacterial vs eukaryotic: structurally different [L33, L89] |
+
+- **Raise Hand:** "Bacterial vs eukaryotic flagellum: same thing?" [L33, L89]
+- **Smartboard:** `bacterial-cell #flagellum #flagellum-filament #flagellum-hook #flagellum-basal-body #pili #fimbriae` beside `animal-cell #centrosome #centrioles`. 9+2 and cartwheel: not drawn yet.
+- **Check:** the 9+2 arrangement.
+
+## Part 11: The control room: nucleus, and the tiny microbodies (12 min)
+
+| # | Kind | Title | Key points |
+|---|---|---|---|
+| 1 | Teach | Named and stained | Brown described the nucleus (1831); Flemming named chromatin [L97] |
+| 2 | Teach | The resting nucleus | Chromatin, nuclear matrix, one or more nucleoli [L97] |
+| 3 | Teach | A double envelope | Two membranes, 10-50 nm perinuclear space; outer one joins ER and has ribosomes [L97] |
+| 4 | Teach | Pores | Where membranes fuse; RNA and protein pass both ways [L97] |
+| 5 | Think | Cells with no nucleus | Mammal RBCs, sieve tubes: are they living? (source asks, no answer; G4) [L97] |
+| 6 | Teach | Nucleolus | No membrane; rRNA made here; bigger in protein-making cells [L97] |
+| 7 | Teach | Chromatin into chromosomes | DNA, histones, non-histone proteins, RNA; about 2 m of DNA in 46 chromosomes [L97] |
+| 8 | Teach | The centromere | Primary constriction, two chromatids, kinetochores; satellites on some [L97] |
+| 9 | Teach | Four chromosome shapes | Metacentric, sub-metacentric, acrocentric, telocentric [L97] |
+| 10 | Teach | Microbodies | Tiny membrane-bound vesicles with enzymes in plant and animal cells (all the source says; G3) [L101] |
+
+- **Raise Hand:** "Chromatin or chromosome: when is which?" (Chromatin in the resting nucleus, seen as chromosomes during division [L97].)
+- **Smartboard:** `animal-cell #nucleus #nuclear-envelope #nuclear-pores #chromatin #nucleolus #microbodies`. Chromosome types: not drawn yet.
+- **Check:** where rRNA is made.
+
+## Part 12: Build a cell from memory (11 min)
+
+| # | Kind | Title | Key points |
+|---|---|---|---|
+| 1 | Think | Draw a bacterium | Recall, part by part, outside in |
+| 2 | Think | Draw an animal cell | Recall |
+| 3 | Think | Turn it into a plant cell | Add wall, plastids, central vacuole; remove centrioles [L41] |
+| 4 | Recap | Only in prokaryotes | Mesosomes, plasmids, inclusion bodies, three-layer envelope |
+| 5 | Recap | Only in eukaryotes | Nucleus, membrane-bound organelles, 80S in cytoplasm |
+| 6 | Recap | In every cell | Membrane, cytoplasm, ribosomes, DNA; cell theory holds for all |
+| 7 | Teach | Life explained by molecules | Reductionist biology: physics and chemistry explain life at the molecular level [L3] |
+| 8 | Teach | A scientist from near Kochi | G.N. Ramachandran, born 1922; collagen triple helix (1954); the Ramachandran plot [L7] (optional) |
+| 9 | Recap | One line for the chapter | The cell is the structural and functional unit of life [L105] |
+
+- **Raise Hand:** "Which parts do only plants have?" [L41]
+- **Smartboard:** all three cells; each part lights up as the student names it.
+- **Check:** a short "spot the odd part" question.
+
+---
+
+## How cell.txt maps to the parts
+
+| cell.txt section | Lines | Part |
+| --- | --- | --- |
+| Unit intro (reductionist biology) | L3 | 12 |
+| Ramachandran profile | L7 | 12 (optional) |
+| What is a cell | L9-13 | 1 |
+| Cell theory | L15-21 | 2 |
+| Overview of cell | L23-25 | 3, 4 |
+| Prokaryotic cells | L27-29 | 4 |
+| Cell envelope and its modifications | L31-33 | 5, 10 (flagella, pili, fimbriae) |
+| Ribosomes and inclusion bodies | L35-37 | 9, 7 (inclusions) |
+| Eukaryotic cells | L39-41 | 4 |
+| Cell membrane | L43-45 | 5 |
+| Cell wall | L47-49 | 5 |
+| Endomembrane system, ER, Golgi | L51-61 | 6 |
+| Lysosomes, vacuoles | L63-69 | 7 |
+| Mitochondria | L71-73 | 8 |
+| Plastids | L75-77 | 8 |
+| Ribosomes | L79-81 | 9 |
+| Cytoskeleton, cilia and flagella, centrosome | L83-93 | 10 |
+| Nucleus | L95-97 | 11 |
+| Microbodies | L99-101 | 11 |
+| Summary | L103-105 | 8 (grana/stroma), 12 |
+| Exercises | L107-end | Topics only, for checks and quick-fire rounds; never copied |
+
+
+## Diagrams (`public/diagrams/`, reviewed: false)
+
+Every part has its own `id` for annotation cues. Repeated parts are grouped (`#mitochondria`,
+`#ribosomes`, `#chloroplasts`); labels are `#label-<id>`. Rebuild with
+`python3 scripts/build-diagrams.py public/diagrams`. Every id named above exists in these files.
+
+| Diagram | Course parts | Current demo lesson |
+| --- | --- | --- |
+| `animal-cell.svg` | 2, 3, 4, 6, 7, 8, 10, 11, 12 | cell-2, cell-4, cell-7 |
+| `plant-cell.svg` | 2, 3, 5, 7, 8, 12 | cell-7 |
+| `bacterial-cell.svg` | 4, 5, 7, 9, 10, 12 | cell-2 |
+| `ribosome.svg` | 9 | cell-6 |
+
+Not drawn yet (needed by parts 5, 6, 8, 10, 11): lipid bilayer, Golgi close-up, mitochondrion
+and chloroplast cut open, 9+2 axoneme, centriole cartwheel, chromosome types.
 
 ## Gaps and problems in the source
 
@@ -194,7 +310,7 @@ See decision D3.
 - **G2. Plastids.** The body says "all plant cells and euglenoides"; the summary says "plant
   cells only". I follow the body.
 - **G3. Microbodies.** One sentence: no types, no jobs. Peroxisomes are named only as "not
-  endomembrane". So slide 14 of session 4 is thin, and the source never says peroxisomes are microbodies.
+  endomembrane". So the microbodies slide in part 11 is thin, and the source never says peroxisomes are microbodies.
 - **G4. Questions it never answers.** "Are cells without a nucleus living?" and "Which organisms have
   more than one nucleus?" The slides can ask them, but can't answer them.
 - **G5. No "why".** No explanation of why mitochondria and chloroplasts resemble prokaryotes;
@@ -206,18 +322,3 @@ See decision D3.
 - **G7. No figures.** cell.txt refers to Figures 8.1 to 8.13 but contains none. We draw our own
   diagrams from the text (CLAUDE.md: redraw all diagrams).
 
-## Diagrams (`public/diagrams/`, reviewed: false)
-
-Every part has its own `id` for annotation cues, e.g. `#nucleus`, `#rough-er`, `#mesosome`,
-`#ribosome-70s-larger-subunit`. Repeated parts are grouped (`#mitochondria`, `#ribosomes`,
-`#chloroplasts`); labels are `#label-<id>`. Rebuild with `python3 scripts/build-diagrams.py public/diagrams`.
-
-| Diagram | Course slides | Current demo lesson |
-|---|---|---|
-| `animal-cell.svg` | S1: 18, 19, 21-24. S3: 2, 13-23, 28-30. S4: 3-5, 7, 26 | cell-2, cell-4, cell-7 |
-| `plant-cell.svg` | S1: 17. S3: 3, 10-12, 19, 24-27. S4: 26 | cell-7 |
-| `bacterial-cell.svg` | S2: 1-30 (all). S4: 17, 22-25 | cell-2 |
-| `ribosome.svg` | S1: 23. S2: 25-27. S4: 19-21 | cell-6 |
-
-Not drawn yet: lipid bilayer, Golgi close-up, mitochondrion and chloroplast cut open,
-9+2 axoneme, centriole cartwheel, chromosome types. Say if you want them.

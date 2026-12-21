@@ -10,7 +10,7 @@ import { TONE, tone } from "@/lib/subject-tone";
 import { cn } from "@/lib/utils";
 
 type Topic = { title: string; status: string };
-type Chapter = { title: string; topics?: Topic[]; live?: string };
+type Chapter = { title: string; topics?: Topic[]; live?: string; course?: string };
 type Props = {
   subjects: { name: string; chapters: Chapter[] }[];
   lesson: { id: string; title: string; href: string; timings: Timings; parts: string[] };
@@ -36,7 +36,7 @@ export function FullRoadmap({ subjects, lesson }: Props) {
     name: s.name,
     chapters: s.chapters.map((c) => {
       const topics = c.live ? liveTopics : (c.topics ?? []).map((t) => ({ ...t, status: t.status as Status }));
-      return { title: c.title, live: !!c.live, topics, status: c.live ? liveStatus : chapterStatus(topics.map((t) => t.status)) };
+      return { title: c.title, live: !!c.live, course: c.course, topics, status: c.live ? liveStatus : chapterStatus(topics.map((t) => t.status)) };
     }),
   }));
   const all = rows.flatMap((s) => s.chapters);
@@ -93,6 +93,11 @@ export function FullRoadmap({ subjects, lesson }: Props) {
                           </li>
                         ))}
                       </ol>
+                      {c.course && (
+                        <p className={cn(detail, "-mt-2 pb-3 pl-1")} data-testid="course-note">
+                          {c.course}
+                        </p>
+                      )}
                       {c.live && (
                         <Link
                           href={lesson.href}
