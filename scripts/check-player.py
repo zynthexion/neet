@@ -2111,7 +2111,105 @@ def together(page):
     print("  after 2 minutes: Skip, Anu continues alone")
 
 
-PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large, usage, diagrams, invite, colour, together)}
+def landing(page):
+    """The story page: every section, honest labels, no promises, saved audio only, fits every size."""
+    SHOTS.mkdir(parents=True, exist_ok=True)
+    asked = []
+    page.on("request", lambda r: asked.append(r.url))
+    page.set_viewport_size({"width": 1366, "height": 768})
+    page.goto(f"{BASE}/landing")
+    sections = page.locator("main > section")
+    assert sections.count() == 10, sections.count()
+    for name in ["An AI teacher that speaks your language", "Learn it, don", "Raise Hand, any time", "Numericals, checked by a calculator",
+                 "Study together", "Your day, planned", "Mistakes come back", "For parents", "Checked by real teachers", "Join the free beta"]:
+        assert page.get_by_role("heading", name=re.compile(re.escape(name))).count(), name
+    print("  10 sections, in order")
+
+    # Honest: labels where they belong, and none of the things CLAUDE.md rules out.
+    text = page.locator("main").inner_text()
+    for banned in ["\u20b9", "Kerala's first", "Kerala\u2019s first", "guarantee", "JEET", "NEET WITH AI", "Extramarks", "650"]:
+        assert banned.lower() not in text.lower(), banned
+    # The one place "marks" and "ranks" may appear is the line that refuses to promise them.
+    assert "rank" not in text.lower().replace("marks or ranks", ""), "rank promise"
+    for testid in ["together-demo", "mistakes-demo", "teachers"]:
+        section = page.get_by_test_id(testid).locator("xpath=ancestor::section")
+        assert "Coming in pilot" in section.inner_text(), testid
+    for testid in ["plan-demo", "parent-demo"]:
+        assert "Sample data" in page.get_by_test_id(testid).inner_text(), testid
+    print("  pilot and sample labels shown; no prices, promises or other names")
+
+    # Every section's demo, played as a visitor scrolls.
+    for i in range(10):
+        sections.nth(i).scroll_into_view_if_needed()
+        page.wait_for_timeout(400)
+    hero = page.get_by_test_id("hero-slide")
+    hero.scroll_into_view_if_needed()
+    page.wait_for_function("document.querySelector('[data-testid=marks]').dataset.drawn > 1", timeout=30_000)
+    print("  hero: the pen draws in time with the narration")
+
+    # Raise Hand: pause, saved voice with the chime, board, resume from the same second.
+    demo = page.get_by_test_id("hand-demo")
+    demo.scroll_into_view_if_needed()
+    page.wait_for_timeout(1500)
+    demo.get_by_role("button", name="Raise Hand").click()
+    held = demo.get_by_test_id("clock").inner_text()
+    assert f"Paused at {held}" in demo.get_by_test_id("hand-status").inner_text()
+    page.wait_for_timeout(1500)
+    assert demo.get_by_test_id("clock").inner_text() == held, "the clock kept running"
+    assert "Saved answer" in demo.inner_text() and demo.get_by_label("Smartboard").is_visible()
+    page.wait_for_function("window.__voices.some(v => v.src.includes('/audio/saved/'))")
+    demo.get_by_role("button", name="Resume").click()
+    assert f"Carried on from {held}" in demo.get_by_test_id("hand-status").inner_text()
+    print(f"  Raise Hand: paused at {held}, saved answer spoken, carried on from {held}")
+
+    # The beta form sends nothing.
+    before = len(asked)
+    form = page.get_by_test_id("beta-form")
+    form.scroll_into_view_if_needed()
+    form.get_by_label("Your first name").fill("Test")
+    form.get_by_role("button", name="Join the beta").click()
+    form.get_by_text("nothing was sent").wait_for()
+    page.wait_for_timeout(500)
+    sent = [u for u in asked[before:] if "/_next/" not in u]
+    assert not sent, sent
+    audio = [u for u in asked if re.search(r"\.(mp3|wav)", u)]
+    assert audio and all("/audio/" in u for u in audio), audio
+    assert not [u for u in asked if "/api/" in u and "/api/usage" not in u], "landing called an API"
+    print("  beta form sends nothing; sound only from saved files; no AI calls")
+
+    # Yellow only on Raise Hand.
+    yellow = page.evaluate("""[...document.querySelectorAll('main *')].filter(e => {
+        const s = getComputedStyle(e);
+        return e.checkVisibility() && [s.color, s.backgroundColor, s.borderTopColor].includes('rgb(255, 176, 0)');
+    }).map(e => e.innerText.trim())""")
+    assert all(y == "Raise Hand" for y in yellow), yellow
+
+    # Fits: phone, laptop, projector with Large text.
+    for w, h, big in [(390, 844, False), (1366, 768, False), (1440, 900, True)]:
+        page.set_viewport_size({"width": w, "height": h})
+        page.evaluate(f"localStorage.setItem('text-size', '{'large' if big else 'normal'}')")
+        page.reload()
+        over = page.evaluate("document.documentElement.scrollWidth - innerWidth")
+        assert over <= 0, f"{w}px: {over}px too wide"
+        page.screenshot(path=SHOTS / f"landing-{w}.png")
+    page.evaluate("localStorage.removeItem('text-size')")
+    print("  fits phone, laptop and projector (Large)")
+
+    # Reduced motion: finished states, nothing playing by itself.
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 1366, "height": 768})
+    page.reload()
+    drawn = int(page.get_by_test_id("marks").get_attribute("data-drawn"))
+    assert drawn >= 3, f"reduced motion: only {drawn} marks shown"
+    for testid, last in [("together-demo", "4"), ("mistakes-demo", "3")]:
+        assert page.get_by_test_id(testid).get_attribute("data-step") == last, testid
+    running = page.evaluate("document.getAnimations().filter(a => a.playState === 'running').length")
+    assert running == 0, f"{running} animations running"
+    assert page.evaluate("window.__voices.length") == 0, "a sound played by itself"
+    print("  reduced motion: finished states, nothing moves or plays by itself")
+
+
+PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large, usage, diagrams, invite, colour, together, landing)}
 
 if __name__ == "__main__":
     part = sys.argv[1]

@@ -47,6 +47,9 @@ The "Invite classmate" preview on the lesson is also a mock: presenter link only
 "Study together" run, also presenter only: Anu (sample data) joins, answers her end question
 wrong as scripted, and the presenter explains it by voice, checked live. No networking. Group
 rooms stay unbuilt.
+The landing page (`/landing`) tells the product story for investors: sample data and saved audio
+only, every unbuilt feature labelled "Coming in pilot", and a beta sign-up form that sends and saves
+nothing. It is not linked from Home and not part of the demo script.
 
 **Do not build:** real login or accounts, payments, pricing pages, database, group rooms,
 a working mock-test engine, student offline app (downloading lessons to a phone), Android app, admin

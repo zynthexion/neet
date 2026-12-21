@@ -1,0 +1,257 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { BetaForm } from "@/components/landing/beta-form";
+import { CheckDemo } from "@/components/landing/check-demo";
+import { HeroSlide } from "@/components/landing/hero-slide";
+import { MistakesDemo } from "@/components/landing/mistakes-demo";
+import { NumericalDemo } from "@/components/landing/numerical-demo";
+import { ParentDemo } from "@/components/landing/parent-demo";
+import { PlanDemo } from "@/components/landing/plan-demo";
+import { RaiseHandDemo } from "@/components/landing/raise-hand-demo";
+import { Reveal } from "@/components/landing/reveal";
+import { Teachers } from "@/components/landing/teachers";
+import { TogetherDemo } from "@/components/landing/together-demo";
+import { TextSize } from "@/components/text-size";
+import { buttonVariants } from "@/components/ui/button";
+import lesson from "@/content/cell-lesson.json";
+import saved from "@/content/saved-answers.json";
+import sample from "@/content/sample.json";
+import timings from "@/content/cell-timings.json";
+import { slideRanges } from "@/lib/lesson";
+import { toLine } from "@/lib/line";
+import { resolveMarks } from "@/lib/marks";
+import { skipQuestions, topicQuestions } from "@/lib/questions";
+import { cn } from "@/lib/utils";
+
+export const metadata: Metadata = { title: "LearnWithAI: an AI teacher that speaks Manglish" };
+
+// The hero plays slide 5 of the real Cell lesson: it has the most pen work.
+const HERO = 4;
+const heroSlide = lesson.slides[HERO];
+const range = slideRanges(timings)[HERO];
+const hero = {
+  title: heroSlide.title,
+  points: heroSlide.points,
+  marks: resolveMarks(heroSlide, HERO, timings),
+  start: range.start,
+  end: range.end,
+  // Only the English subtitles reach the browser, never the narration script.
+  lines: timings.lines
+    .filter((l) => l.slide === HERO)
+    .map((l) => ({ start: l.start, end: l.end, subtitle: heroSlide.narration[l.line].subtitle })),
+};
+
+function answer(id: string) {
+  const a = saved.find((s) => s.id === id);
+  if (!a) throw new Error(`No saved answer ${id}`);
+  return { doubt: a.doubt, board: a.board, ...toLine("saved", a.speech) };
+}
+const ribosome = answer("doubt-3");
+const physics = answer("physics-1");
+const ribosomeSlide = lesson.slides[5];
+
+// Section 2: the end-of-topic question, and the "I know this" question for the same slide.
+const pick = ({ question, options, answer }: { question: string; options: string[]; answer: number }) => ({ question, options, answer });
+const check = pick(topicQuestions[0]);
+const skip = pick(skipQuestions[topicQuestions[0].slide]);
+
+const biology = sample.subjects[0].chapters.slice(0, 6).map((c) => ({
+  title: c.title,
+  status: c.live
+    ? ("doing" as const)
+    : c.topics?.every((t) => t.status === "done")
+      ? ("done" as const)
+      : c.topics?.some((t) => t.status === "revise")
+        ? ("revise" as const)
+        : ("todo" as const),
+}));
+
+const section = "mx-auto grid w-full max-w-6xl scroll-mt-4 items-center gap-8 px-5 py-16 md:px-10 md:py-24 lg:min-h-svh lg:grid-cols-2 lg:gap-16";
+const heading = "font-heading text-h1 leading-[1.05] font-semibold text-balance md:text-[2.75rem]";
+const lead = "max-w-[34rem] text-body text-pretty text-muted-foreground md:text-h2 md:leading-snug";
+
+export default function LandingPage() {
+  return (
+    <main className="overflow-x-clip">
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 pt-4 md:px-10 md:pt-6">
+        <p className="flex items-center gap-2 font-heading text-h2 leading-none font-bold">
+          <span aria-hidden className="flex gap-1">
+            <span className="size-2.5 rounded-full bg-bio" />
+            <span className="size-2.5 rounded-full bg-phy" />
+            <span className="size-2.5 rounded-full bg-chem" />
+          </span>
+          LearnWithAI
+        </p>
+        <TextSize className="max-md:hidden" />
+      </header>
+
+      {/* 1. Hero */}
+      <section aria-labelledby="hero" className={cn(section, "pt-8 md:pt-12 lg:min-h-[calc(100svh-4rem)]")}>
+        <Reveal className="flex flex-col gap-6">
+          <h1 id="hero" className="font-heading text-[2.5rem] leading-[1.02] font-bold text-balance md:text-[3.75rem]">
+            An AI teacher that speaks your language: <span className="font-hand font-bold text-ink">Manglish.</span>
+          </h1>
+          <p className={lead}>
+            Every lesson is taught out loud, in Manglish, with the science words kept in English. The pen marks the slide as it
+            talks, just like a teacher at the board.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/lesson/cell" className={cn(buttonVariants(), "lift h-12 rounded-xl bg-ink px-6 text-body font-semibold text-white hover:bg-ink/90")}>
+              Try a lesson
+            </Link>
+            <a
+              href="#learn"
+              className={cn(buttonVariants({ variant: "outline" }), "lift h-12 rounded-xl border-ink/40 px-6 text-body font-semibold text-ink")}
+            >
+              Watch how it works
+            </a>
+          </div>
+        </Reveal>
+        <HeroSlide {...hero} />
+      </section>
+
+      {/* 2. Learn, don't just watch */}
+      <section id="learn" aria-labelledby="learn-h" className={section}>
+        <Reveal className="flex flex-col gap-4">
+          <h2 id="learn-h" className={heading}>
+            Learn it, don&rsquo;t just watch it
+          </h2>
+          <p className={lead}>
+            The lesson moves on only when you have understood it. Already know a slide? Tap &ldquo;I know this&rdquo;, answer one
+            question, and skip ahead.
+          </p>
+        </Reveal>
+        <CheckDemo check={check} skip={skip} />
+      </section>
+
+      {/* 3. Raise Hand */}
+      <section aria-labelledby="hand-h" className={section}>
+        <Reveal className="flex flex-col gap-4 lg:order-2">
+          <h2 id="hand-h" className={heading}>
+            Raise Hand, any time
+          </h2>
+          <p className={lead}>
+            Stuck in the middle of a lesson? Tap Raise Hand and ask in your own words. The answer comes by voice, worked out on the
+            Smartboard. Then the lesson carries on from the same second.
+          </p>
+        </Reveal>
+        <RaiseHandDemo
+          slide={{ title: ribosomeSlide.title, points: ribosomeSlide.points, start: slideRanges(timings)[5].start + 6 }}
+          answer={ribosome}
+        />
+      </section>
+
+      {/* 4. Numericals */}
+      <section aria-labelledby="calc-h" className={section}>
+        <Reveal className="flex flex-col gap-4">
+          <h2 id="calc-h" className={heading}>
+            Numericals, checked by a calculator
+          </h2>
+          <p className={lead}>
+            Given values, units, the formula, then every step. The final number is worked out by a calculator, not guessed.
+          </p>
+        </Reveal>
+        <NumericalDemo answer={physics} />
+      </section>
+
+      {/* 5. Study together */}
+      <section aria-labelledby="together-h" className={section}>
+        <Reveal className="flex flex-col gap-4 lg:order-2">
+          <Pilot />
+          <h2 id="together-h" className={heading}>
+            Study together
+          </h2>
+          <p className={lead}>
+            Invite a classmate to the same lesson. You each get your own questions. When one of you is stuck, talk it through, then
+            carry on together.
+          </p>
+        </Reveal>
+        <TogetherDemo />
+      </section>
+
+      {/* 6. Your day */}
+      <section aria-labelledby="plan-h" className={section}>
+        <Reveal className="flex flex-col gap-4">
+          <h2 id="plan-h" className={heading}>
+            Your day, planned
+          </h2>
+          <p className={lead}>
+            Open the app and today&rsquo;s plan is ready. The roadmap shows every chapter: done, in progress, or one to revise.
+          </p>
+        </Reveal>
+        <PlanDemo today={sample.today} chapters={biology} />
+      </section>
+
+      {/* 7. Mistakes */}
+      <section aria-labelledby="mistakes-h" className={section}>
+        <Reveal className="flex flex-col gap-4 lg:order-2">
+          <Pilot />
+          <h2 id="mistakes-h" className={heading}>
+            Mistakes come back
+          </h2>
+          <p className={lead}>
+            A question you missed returns a few days later, and again, until you get it right. Nothing slips through.
+          </p>
+        </Reveal>
+        <MistakesDemo question={pick(topicQuestions[1] ?? topicQuestions[0])} />
+      </section>
+
+      {/* 8. Parents */}
+      <section aria-labelledby="parents-h" className={section}>
+        <Reveal className="flex flex-col gap-4">
+          <h2 id="parents-h" className={heading}>
+            For parents
+          </h2>
+          <p className={lead}>
+            A short weekly report: minutes studied, chapters done, and one question to ask your child at dinner.
+          </p>
+        </Reveal>
+        <ParentDemo week={sample.week} name={sample.student.name} />
+      </section>
+
+      {/* 9. Teachers */}
+      <section aria-labelledby="teachers-h" className={section}>
+        <Reveal className="flex flex-col gap-4 lg:order-2">
+          <Pilot />
+          <h2 id="teachers-h" className={heading}>
+            Checked by real teachers
+          </h2>
+          <p className={lead}>
+            The AI teaches, but people will stand behind every lesson. From the pilot, a subject teacher checks each one before
+            students see it, and a mentor steps in when a student is struggling.
+          </p>
+        </Reveal>
+        <Teachers />
+      </section>
+
+      {/* 10. Beta */}
+      <section aria-labelledby="beta-h" className={cn(section, "lg:min-h-0")}>
+        <Reveal className="flex flex-col gap-4">
+          <h2 id="beta-h" className={heading}>
+            Join the free beta
+          </h2>
+          <p className={lead}>Starting April 2027, for Class 11 and 12 students in Kerala.</p>
+        </Reveal>
+        <BetaForm />
+      </section>
+
+      <footer className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 border-t border-line px-5 py-8 md:px-10">
+        <p className="text-small text-muted-foreground md:text-body">LearnWithAI. Lessons in Manglish, science in English.</p>
+        <nav aria-label="Footer" className="flex gap-5 text-small font-semibold md:text-body">
+          <Link href="/lesson/cell" className="underline underline-offset-4">
+            Try a lesson
+          </Link>
+          <Link href="/" className="underline underline-offset-4">
+            Home
+          </Link>
+        </nav>
+      </footer>
+    </main>
+  );
+}
+
+function Pilot() {
+  return (
+    <p className="self-start rounded-full border border-ink/50 bg-ink-wash px-3 py-0.5 text-small font-semibold text-ink">Coming in pilot</p>
+  );
+}
