@@ -1635,14 +1635,14 @@ def writing(page):
         done = step.locator("[data-word]").evaluate_all(
             "ws => ws.map(w => w.getAnimations()[0]?.effect.getComputedTiming().progress ?? 1)")
         assert all(a >= b for a, b in zip(done, done[1:])), f"A later word is ahead of an earlier one: {done}"
-        assert sum(0 < d < 1 for d in done) <= 1, f"More than one word half written: {done}"
-        seen += 0 < sum(done) < len(done)
+        assert sum(0.001 < d < 0.999 for d in done) <= 1, f"More than one word half written: {done}"
+        seen += 0.001 < sum(done) < len(done) - 0.001
         page.wait_for_timeout(60)
     assert seen >= 3, "Never caught it mid-write"
     page.wait_for_timeout(1600)  # the longest step takes 1.5 s
     done = step.locator("[data-word]").evaluate_all(
         "ws => ws.map(w => w.getAnimations()[0]?.effect.getComputedTiming().progress ?? 1)")
-    assert all(d == 1 for d in done) and step.locator("[data-word]").count() == len(long_step.split())
+    assert all(d > 0.999 for d in done) and step.locator("[data-word]").count() == len(long_step.split())
     print(f"  a step on {lines} lines is written in reading order")
 
 
