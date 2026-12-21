@@ -16,7 +16,7 @@ export default function SubjectsPage() {
           <h1 className={heading}>Class 11 chapters</h1>
           <p className={lead}>A few from each subject. Only the Cell lesson opens in this demo.</p>
         </div>
-        <SubjectTabs subjects={sample.subjects} lesson={{ id: lesson.id, title: lesson.title, href: "/lesson/cell", parts }} />
+        <SubjectTabs subjects={sample.subjects.map((s) => ({ name: s.name, chapters: s.chapters.map((c) => c.title) }))} lesson={{ id: lesson.id, title: lesson.title, href: "/lesson/cell", parts }} />
       </div>
     </SampleScreen>
   );

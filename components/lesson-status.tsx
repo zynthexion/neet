@@ -11,18 +11,26 @@ const subscribe = (changed: () => void) => {
   return () => window.removeEventListener("storage", changed);
 };
 
-type Props = { lessonId: string; title: string; timings: Timings; parts: number; detail: string };
-
-/** Today's lesson on Home: where this student stopped, read from this browser. */
-export function LessonStatus({ lessonId, title, timings, parts, detail }: Props) {
+/** Where this student stopped, and what they have done: read from this browser. Null on the server. */
+export function useSavedLesson(lessonId: string, timings: Timings) {
   // A string, so React can tell when it changes. Empty on the server, which cannot know.
   const stored = useSyncExternalStore(
     subscribe,
     () => `${loadResumePoint(lessonId, timings)}|${storedProgress(lessonId)}`,
     () => "",
   );
-  const [at, progress] = stored ? [Number(stored.split("|")[0]), readProgress(stored.slice(stored.indexOf("|") + 1))] : [0, null];
-  const result = progress?.check.result;
+  if (!stored) return null;
+  const split = stored.indexOf("|");
+  return { at: Number(stored.slice(0, split)), progress: readProgress(stored.slice(split + 1)) };
+}
+
+type Props = { lessonId: string; title: string; timings: Timings; parts: number; detail: string };
+
+/** Today's lesson on Home: where this student stopped. */
+export function LessonStatus({ lessonId, title, timings, parts, detail }: Props) {
+  const saved = useSavedLesson(lessonId, timings);
+  const at = saved?.at ?? 0;
+  const result = saved?.progress.check.result;
 
   let status = `Lesson, ${Math.round(timings.duration / 60)} min`;
   let action = "Open the Cell lesson";

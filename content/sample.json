@@ -1,76 +1,459 @@
 {
-  "note": "Invented data for the mock screens. Anu is not a real student. Screens that use this file must show the Sample data label.",
-  "student": { "name": "Anu", "class": "Class 11", "exam": "NEET" },
+  "note": "Invented data for the mock screens. Anu is not a real student. Screens that use this file must show the Sample data label. Chapter topics are short names in our own words, not textbook headings.",
+  "student": {
+    "name": "Anu",
+    "class": "Class 11",
+    "exam": "NEET"
+  },
   "today": {
-    "before": { "kind": "Revise", "title": "Biological classification", "minutes": 10 },
-    "after": { "kind": "Practice", "title": "10 questions on the cell", "minutes": 15 },
+    "before": {
+      "kind": "Revise",
+      "title": "Biological classification",
+      "minutes": 10
+    },
+    "after": {
+      "kind": "Practice",
+      "title": "10 questions on the cell",
+      "minutes": 15
+    },
     "tomorrow": "Cell cycle and cell division"
   },
   "week": {
     "minutes": [
-      { "day": "Monday", "minutes": 40 },
-      { "day": "Tuesday", "minutes": 35 },
-      { "day": "Wednesday", "minutes": 0 },
-      { "day": "Thursday", "minutes": 45 },
-      { "day": "Friday", "minutes": 0 },
-      { "day": "Saturday", "minutes": 30 },
-      { "day": "Sunday", "minutes": 40 }
+      {
+        "day": "Monday",
+        "minutes": 40
+      },
+      {
+        "day": "Tuesday",
+        "minutes": 35
+      },
+      {
+        "day": "Wednesday",
+        "minutes": 0
+      },
+      {
+        "day": "Thursday",
+        "minutes": 45
+      },
+      {
+        "day": "Friday",
+        "minutes": 0
+      },
+      {
+        "day": "Saturday",
+        "minutes": 30
+      },
+      {
+        "day": "Sunday",
+        "minutes": 40
+      }
     ],
-    "lessons": { "finished": 4, "planned": 5 },
-    "practice": { "correct": 34, "questions": 45 },
-    "doubts": { "answered": 5, "teacher": 1 },
+    "lessons": {
+      "finished": 4,
+      "planned": 5
+    },
+    "practice": {
+      "correct": 34,
+      "questions": 45
+    },
+    "doubts": {
+      "answered": 5,
+      "teacher": 1
+    },
     "goingWell": "Parts of the cell and what they do",
     "needsTime": "Ribosomes, where the cell makes proteins",
-    "ask": { "question": "Does a ribosome have a membrane?", "answer": "No. It is made of only RNA and proteins." },
+    "ask": {
+      "question": "Does a ribosome have a membrane?",
+      "answer": "No. It is made of only RNA and proteins."
+    },
     "next": "Cell cycle and cell division"
   },
-  "account": { "phone": "90000 00000", "code": "123456", "parentPhone": "90000 00001", "voice": "Manglish", "screen": "English" },
+  "account": {
+    "phone": "90000 00000",
+    "code": "123456",
+    "parentPhone": "90000 00001",
+    "voice": "Manglish",
+    "screen": "English"
+  },
   "diagnostic": {
     "each": 10,
     "question": {
       "reviewed": false,
       "text": "Which group of plants has seeds but no fruits?",
-      "options": ["Mosses", "Ferns", "Gymnosperms", "Angiosperms"],
+      "options": [
+        "Mosses",
+        "Ferns",
+        "Gymnosperms",
+        "Angiosperms"
+      ],
       "chosen": 2
     },
     "first": [
-      { "topic": "Cell: The Unit of Life", "correct": 3, "plan": "Today’s lesson" },
-      { "topic": "Cell cycle and cell division", "correct": 4, "plan": "Tomorrow’s lesson" },
-      { "topic": "Biological classification", "correct": 5, "plan": "Learned last week, revised today" }
+      {
+        "topic": "Cell: The Unit of Life",
+        "correct": 3,
+        "plan": "Today’s lesson"
+      },
+      {
+        "topic": "Cell cycle and cell division",
+        "correct": 4,
+        "plan": "Tomorrow’s lesson"
+      },
+      {
+        "topic": "Biological classification",
+        "correct": 5,
+        "plan": "Learned last week, revised today"
+      }
     ],
     "later": [
-      { "topic": "Plant kingdom", "correct": 7 },
-      { "topic": "Animal kingdom", "correct": 8 },
-      { "topic": "The living world", "correct": 9 }
+      {
+        "topic": "Plant kingdom",
+        "correct": 7
+      },
+      {
+        "topic": "Animal kingdom",
+        "correct": 8
+      },
+      {
+        "topic": "The living world",
+        "correct": 9
+      }
     ]
   },
-  "roadmap": [
-    { "week": "Last week", "state": "done", "topics": [{ "title": "Biological classification", "when": "Done" }] },
+  "subjects": [
     {
-      "week": "This week", "state": "now",
-      "topics": [
-        { "title": "Cell: The Unit of Life", "when": "Today" },
-        { "title": "Cell cycle and cell division", "when": "Tomorrow" }
+      "name": "Biology",
+      "chapters": [
+        {
+          "title": "The living world",
+          "topics": [
+            {
+              "title": "What living things have in common",
+              "status": "done"
+            },
+            {
+              "title": "Naming species with two names",
+              "status": "done"
+            },
+            {
+              "title": "Ranks from kingdom to species",
+              "status": "done"
+            },
+            {
+              "title": "Where specimens are kept",
+              "status": "done"
+            }
+          ]
+        },
+        {
+          "title": "Biological classification",
+          "topics": [
+            {
+              "title": "The five kingdoms",
+              "status": "done"
+            },
+            {
+              "title": "Bacteria and other monera",
+              "status": "done"
+            },
+            {
+              "title": "Protists",
+              "status": "revise"
+            },
+            {
+              "title": "Fungi",
+              "status": "done"
+            },
+            {
+              "title": "Viruses and lichens",
+              "status": "revise"
+            }
+          ]
+        },
+        {
+          "title": "Plant kingdom",
+          "topics": [
+            {
+              "title": "Algae",
+              "status": "todo"
+            },
+            {
+              "title": "Mosses and liverworts",
+              "status": "todo"
+            },
+            {
+              "title": "Ferns and their relatives",
+              "status": "todo"
+            },
+            {
+              "title": "Gymnosperms",
+              "status": "todo"
+            },
+            {
+              "title": "Angiosperms",
+              "status": "todo"
+            }
+          ]
+        },
+        {
+          "title": "Animal kingdom",
+          "topics": [
+            {
+              "title": "How animals are grouped",
+              "status": "todo"
+            },
+            {
+              "title": "Animals without a backbone",
+              "status": "todo"
+            },
+            {
+              "title": "Chordates",
+              "status": "todo"
+            },
+            {
+              "title": "Fish, amphibians and reptiles",
+              "status": "todo"
+            },
+            {
+              "title": "Birds and mammals",
+              "status": "todo"
+            }
+          ]
+        },
+        {
+          "title": "Cell: The Unit of Life",
+          "live": "cell"
+        },
+        {
+          "title": "Cell cycle and cell division",
+          "topics": [
+            {
+              "title": "Phases of the cell cycle",
+              "status": "todo"
+            },
+            {
+              "title": "Mitosis",
+              "status": "todo"
+            },
+            {
+              "title": "Meiosis",
+              "status": "todo"
+            },
+            {
+              "title": "Why division matters",
+              "status": "todo"
+            }
+          ]
+        }
       ]
     },
-    { "week": "Next week", "state": "next", "topics": [{ "title": "Plant kingdom", "when": "Lesson" }, { "title": "Animal kingdom", "when": "Lesson" }] },
-    { "week": "In two weeks", "state": "next", "topics": [{ "title": "The living world", "when": "Lesson" }, { "title": "Biology practice test", "when": "Test" }] }
-  ],
-  "subjects": [
-    { "name": "Biology", "chapters": ["The living world", "Biological classification", "Plant kingdom", "Animal kingdom", "Cell: The Unit of Life", "Cell cycle and cell division"] },
-    { "name": "Physics", "chapters": ["Units and measurements", "Motion in a straight line", "Motion in a plane", "Laws of motion"] },
-    { "name": "Chemistry", "chapters": ["Some basic concepts of chemistry", "Structure of atom", "Chemical bonding", "Thermodynamics"] }
+    {
+      "name": "Physics",
+      "chapters": [
+        {
+          "title": "Units and measurements",
+          "topics": [
+            {
+              "title": "SI units",
+              "status": "todo"
+            },
+            {
+              "title": "Significant figures",
+              "status": "todo"
+            },
+            {
+              "title": "Dimensions",
+              "status": "todo"
+            }
+          ]
+        },
+        {
+          "title": "Motion in a straight line",
+          "topics": [
+            {
+              "title": "Position and displacement",
+              "status": "todo"
+            },
+            {
+              "title": "Speed and velocity",
+              "status": "todo"
+            },
+            {
+              "title": "Acceleration",
+              "status": "todo"
+            },
+            {
+              "title": "Equations of motion",
+              "status": "todo"
+            },
+            {
+              "title": "Graphs of motion",
+              "status": "todo"
+            }
+          ]
+        },
+        {
+          "title": "Motion in a plane",
+          "topics": [
+            {
+              "title": "Vectors",
+              "status": "todo"
+            },
+            {
+              "title": "Projectile motion",
+              "status": "todo"
+            },
+            {
+              "title": "Circular motion",
+              "status": "todo"
+            }
+          ]
+        },
+        {
+          "title": "Laws of motion",
+          "topics": [
+            {
+              "title": "Newton’s three laws",
+              "status": "todo"
+            },
+            {
+              "title": "Momentum",
+              "status": "todo"
+            },
+            {
+              "title": "Friction",
+              "status": "todo"
+            },
+            {
+              "title": "Forces in circular motion",
+              "status": "todo"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chemistry",
+      "chapters": [
+        {
+          "title": "Some basic concepts of chemistry",
+          "topics": [
+            {
+              "title": "Matter and its states",
+              "status": "todo"
+            },
+            {
+              "title": "Atomic and molecular mass",
+              "status": "todo"
+            },
+            {
+              "title": "The mole",
+              "status": "todo"
+            },
+            {
+              "title": "Formulas and equations",
+              "status": "todo"
+            }
+          ]
+        },
+        {
+          "title": "Structure of atom",
+          "topics": [
+            {
+              "title": "Finding the electron and proton",
+              "status": "todo"
+            },
+            {
+              "title": "Models of the atom",
+              "status": "todo"
+            },
+            {
+              "title": "Quantum numbers",
+              "status": "todo"
+            },
+            {
+              "title": "Filling orbitals",
+              "status": "todo"
+            }
+          ]
+        },
+        {
+          "title": "Chemical bonding",
+          "topics": [
+            {
+              "title": "Ionic and covalent bonds",
+              "status": "todo"
+            },
+            {
+              "title": "Shapes of molecules",
+              "status": "todo"
+            },
+            {
+              "title": "Hybridisation",
+              "status": "todo"
+            },
+            {
+              "title": "Hydrogen bonding",
+              "status": "todo"
+            }
+          ]
+        },
+        {
+          "title": "Thermodynamics",
+          "topics": [
+            {
+              "title": "System and surroundings",
+              "status": "todo"
+            },
+            {
+              "title": "The first law",
+              "status": "todo"
+            },
+            {
+              "title": "Enthalpy",
+              "status": "todo"
+            },
+            {
+              "title": "Entropy and spontaneity",
+              "status": "todo"
+            }
+          ]
+        }
+      ]
+    }
   ],
   "practice": {
     "sets": [
-      { "title": "10 questions on the cell", "status": "Today, 15 min" },
-      { "title": "10 questions on classification", "status": "Done, 8 of 10 correct" },
-      { "title": "10 questions on motion", "status": "This week, 20 min" }
+      {
+        "title": "10 questions on the cell",
+        "status": "Today, 15 min"
+      },
+      {
+        "title": "10 questions on classification",
+        "status": "Done, 8 of 10 correct"
+      },
+      {
+        "title": "10 questions on motion",
+        "status": "This week, 20 min"
+      }
     ],
     "mock": [
-      { "subject": "Biology", "correct": 63, "questions": 90 },
-      { "subject": "Physics", "correct": 24, "questions": 45 },
-      { "subject": "Chemistry", "correct": 27, "questions": 45 }
+      {
+        "subject": "Biology",
+        "correct": 63,
+        "questions": 90
+      },
+      {
+        "subject": "Physics",
+        "correct": 24,
+        "questions": 45
+      },
+      {
+        "subject": "Chemistry",
+        "correct": 27,
+        "questions": 45
+      }
     ]
   }
 }
