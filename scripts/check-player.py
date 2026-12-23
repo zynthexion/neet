@@ -2211,7 +2211,20 @@ def landing(page):
     running = page.evaluate("document.getAnimations().filter(a => a.playState === 'running').length")
     assert running == 0, f"{running} animations running"
     assert page.evaluate("window.__voices.length") == 0, "a sound played by itself"
+    strips = page.get_by_test_id("formula-strip")
+    assert strips.count() == 2 and all(h == "true" for h in strips.evaluate_all("all => all.map(s => s.getAttribute('aria-hidden'))"))
+    notes = page.locator("[data-note]")
+    assert notes.count() >= 9 and all(n == "true" for n in notes.evaluate_all("all => all.map(n => n.getAttribute('aria-hidden'))"))
+    ratio = page.evaluate("""(() => {
+        const rgb = s => s.match(/[\\d.]+/g).slice(0, 3).map(Number).map(v => v / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+        const lum = s => { const [r, g, b] = rgb(s); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+        const a = lum(getComputedStyle(document.querySelector('[data-note]')).color);
+        const b = lum(getComputedStyle(document.body).backgroundColor);
+        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    })()""")
+    assert ratio >= 4.5, f"handwritten notes: contrast {ratio:.1f}"
     print("  reduced motion: finished states, nothing moves or plays by itself")
+    print(f"  notebook: notes and formulas hidden from screen readers, notes {ratio:.1f}:1 against the paper")
 
 
 def planner(page):

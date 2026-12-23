@@ -7,7 +7,9 @@ import { NumericalDemo } from "@/components/landing/numerical-demo";
 import { ParentDemo } from "@/components/landing/parent-demo";
 import { PlanDemo } from "@/components/landing/plan-demo";
 import { RaiseHandDemo } from "@/components/landing/raise-hand-demo";
+import { FormulaStrip } from "@/components/landing/formula-strip";
 import { Reveal } from "@/components/landing/reveal";
+import { HandCircle, MarginNote, Pencil, Sparkle, Squiggle } from "@/components/landing/sketch";
 import { Teachers } from "@/components/landing/teachers";
 import { TogetherDemo } from "@/components/landing/together-demo";
 import { TextSize } from "@/components/text-size";
@@ -71,7 +73,7 @@ const lead = "max-w-[34rem] text-body text-pretty text-muted-foreground md:text-
 
 export function LandingPage() {
   return (
-    <main className="overflow-x-clip">
+    <main className="notebook overflow-x-clip">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 pt-4 md:px-10 md:pt-6">
         <p className="flex items-center gap-2 font-heading text-h2 leading-none font-bold">
           <span aria-hidden className="flex gap-1">
@@ -89,7 +91,7 @@ export function LandingPage() {
           >
             Log in
           </Link>
-          <Link href="/signup" className={cn(buttonVariants(), "lift h-10 rounded-xl bg-ink px-4 text-small font-semibold text-white hover:bg-ink/90 md:text-body")}>
+          <Link href="/signup" className={cn(buttonVariants(), "press h-10 rounded-xl bg-ink px-4 text-small font-semibold text-white hover:bg-ink/90 md:text-body")}>
             Join
           </Link>
         </nav>
@@ -98,15 +100,19 @@ export function LandingPage() {
       {/* 1. Hero */}
       <section aria-labelledby="hero" className={cn(section, "pt-8 md:pt-12 lg:min-h-[calc(100svh-4rem)]")}>
         <Reveal className="flex flex-col gap-6">
-          <h1 id="hero" className="font-heading text-[2.5rem] leading-[1.02] font-bold text-balance md:text-[3.75rem]">
-            An AI teacher that speaks your language: <span className="font-hand font-bold text-ink">Manglish.</span>
+          <h1 id="hero" className="relative font-heading text-[2.5rem] leading-[1.02] font-bold text-balance md:text-[3.75rem]">
+            An AI teacher that speaks your language: <span className="relative ml-2 inline-block font-hand font-bold text-ink">
+              Manglish.
+              <HandCircle />
+            </span>
+            <Sparkle className="absolute -top-7 right-[8%] max-md:hidden" />
           </h1>
           <p className={lead}>
             Every lesson is taught out loud, in Manglish, with the science words kept in English. The pen marks the slide as it
             talks, just like a teacher at the board.
           </p>
           <div className="flex flex-wrap gap-3">
-            <Link href="/lesson/cell" className={cn(buttonVariants(), "lift h-12 rounded-xl bg-ink px-6 text-body font-semibold text-white hover:bg-ink/90")}>
+            <Link href="/lesson/cell" className={cn(buttonVariants(), "press h-12 rounded-xl bg-ink px-6 text-body font-semibold text-white hover:bg-ink/90")}>
               Try a lesson
             </Link>
             <Link
@@ -120,8 +126,12 @@ export function LandingPage() {
             Watch how it works
           </a>
         </Reveal>
-        <HeroSlide {...hero} />
+        <Noted note="watch the pen" noteClass="mb-4">
+          <HeroSlide {...hero} />
+        </Noted>
       </section>
+
+      <FormulaStrip />
 
       {/* 2. Learn, don't just watch */}
       <section id="learn" aria-labelledby="learn-h" className={section}>
@@ -129,12 +139,15 @@ export function LandingPage() {
           <h2 id="learn-h" className={heading}>
             Learn it, don&rsquo;t just watch it
           </h2>
+          <Squiggle />
           <p className={lead}>
             The lesson moves on only when you have understood it. Already know a slide? Tap &ldquo;I know this&rdquo;, answer one
             question, and skip ahead.
           </p>
         </Reveal>
-        <CheckDemo check={check} skip={skip} />
+        <Noted note="no skipping, unless you know it">
+          <CheckDemo check={check} skip={skip} />
+        </Noted>
       </section>
 
       {/* 3. Raise Hand */}
@@ -143,15 +156,18 @@ export function LandingPage() {
           <h2 id="hand-h" className={heading}>
             Raise Hand, any time
           </h2>
+          <Squiggle />
           <p className={lead}>
             Stuck in the middle of a lesson? Tap Raise Hand and ask in your own words. The answer comes by voice, worked out on the
             Smartboard. Then the lesson carries on from the same second.
           </p>
         </Reveal>
-        <RaiseHandDemo
+        <Noted note="same second!">
+          <RaiseHandDemo
           slide={{ title: ribosomeSlide.title, points: ribosomeSlide.points, start: slideRanges(timings)[5].start + 6 }}
           answer={ribosome}
         />
+        </Noted>
       </section>
 
       {/* 4. Numericals */}
@@ -160,11 +176,14 @@ export function LandingPage() {
           <h2 id="calc-h" className={heading}>
             Numericals, checked by a calculator
           </h2>
+          <Squiggle />
           <p className={lead}>
             Given values, units, the formula, then every step. The final number is worked out by a calculator, not guessed.
           </p>
         </Reveal>
-        <NumericalDemo answer={physics} />
+        <Noted note="calculator, not guesswork">
+          <NumericalDemo answer={physics} />
+        </Noted>
       </section>
 
       {/* 5. Study together */}
@@ -174,12 +193,15 @@ export function LandingPage() {
           <h2 id="together-h" className={heading}>
             Study together
           </h2>
+          <Squiggle />
           <p className={lead}>
             Invite a classmate to the same lesson. You each get your own questions. When one of you is stuck, talk it through, then
             carry on together.
           </p>
         </Reveal>
-        <TogetherDemo />
+        <Noted note="talk it through">
+          <TogetherDemo />
+        </Noted>
       </section>
 
       {/* 6. Your day */}
@@ -188,11 +210,14 @@ export function LandingPage() {
           <h2 id="plan-h" className={heading}>
             Your day, planned
           </h2>
+          <Squiggle />
           <p className={lead}>
             Open the app and today&rsquo;s plan is ready. The roadmap shows every chapter: done, in progress, or one to revise.
           </p>
         </Reveal>
-        <PlanDemo today={sample.today} chapters={biology} />
+        <Noted note="made from your test">
+          <PlanDemo today={sample.today} chapters={biology} />
+        </Noted>
       </section>
 
       {/* 7. Mistakes */}
@@ -202,11 +227,14 @@ export function LandingPage() {
           <h2 id="mistakes-h" className={heading}>
             Mistakes come back
           </h2>
+          <Squiggle />
           <p className={lead}>
             A question you missed returns a few days later, and again, until you get it right. Nothing slips through.
           </p>
         </Reveal>
-        <MistakesDemo question={pick(topicQuestions[1] ?? topicQuestions[0])} />
+        <Noted note="until it sticks">
+          <MistakesDemo question={pick(topicQuestions[1] ?? topicQuestions[0])} />
+        </Noted>
       </section>
 
       {/* 8. Parents */}
@@ -215,11 +243,14 @@ export function LandingPage() {
           <h2 id="parents-h" className={heading}>
             For parents
           </h2>
+          <Squiggle />
           <p className={lead}>
             A short weekly report: minutes studied, chapters done, and one question to ask your child at dinner.
           </p>
         </Reveal>
-        <ParentDemo week={sample.week} name={sample.student.name} />
+        <Noted note="one question for dinner">
+          <ParentDemo week={sample.week} name={sample.student.name} />
+        </Noted>
       </section>
 
       {/* 9. Teachers */}
@@ -229,13 +260,18 @@ export function LandingPage() {
           <h2 id="teachers-h" className={heading}>
             Checked by real teachers
           </h2>
+          <Squiggle />
           <p className={lead}>
             The AI teaches, but people will stand behind every lesson. From the pilot, a subject teacher checks each one before
             students see it, and a mentor steps in when a student is struggling.
           </p>
         </Reveal>
-        <Teachers />
+        <Noted note="real people">
+          <Teachers />
+        </Noted>
       </section>
+
+      <FormulaStrip />
 
       {/* 10. Beta */}
       <section aria-labelledby="beta-h" className={cn(section, "lg:min-h-0")}>
@@ -243,7 +279,12 @@ export function LandingPage() {
           <h2 id="beta-h" className={heading}>
             Join the free beta
           </h2>
+          <Squiggle />
           <p className={lead}>Starting April 2027, for Class 11 and 12 students in Kerala.</p>
+          <div className="flex items-end gap-3">
+            <Pencil />
+            <Sparkle className="mb-6" />
+          </div>
         </Reveal>
         <BetaForm />
       </section>
@@ -266,5 +307,15 @@ export function LandingPage() {
 function Pilot() {
   return (
     <p className="self-start rounded-full border border-ink/50 bg-ink-wash px-3 py-0.5 text-small font-semibold text-ink">Coming in pilot</p>
+  );
+}
+
+/** A demo with its handwritten margin note above it. */
+function Noted({ note, noteClass, children }: { note: string; noteClass?: string; children: React.ReactNode }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1">
+      <MarginNote className={noteClass}>{note}</MarginNote>
+      {children}
+    </div>
   );
 }

@@ -82,7 +82,9 @@ export function HeroSlide({ title, points, marks, start, end, lines }: Props) {
 
   return (
     <div ref={ref} className="flex flex-col gap-3" data-testid="hero-slide">
-      <div className="relative flex flex-col gap-5 rounded-[24px] border border-line bg-white p-6 shadow-lift md:gap-7 md:p-9">
+      <div className="hero-sheet relative flex flex-col gap-5 rounded-[24px] border border-line bg-white p-6 shadow-lift md:gap-7 md:p-9">
+        <span aria-hidden className="tape left-8 -rotate-6" />
+        <span aria-hidden className="tape left-1/2 rotate-3" />
         <div className="flex items-center justify-between gap-3">
           <p className="rounded-full bg-bio-wash px-3 py-0.5 text-small font-semibold text-bio-deep">Biology</p>
           <p className="text-small text-muted-foreground">Narrated in Manglish</p>
