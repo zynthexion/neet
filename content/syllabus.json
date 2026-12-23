@@ -1,0 +1,30 @@
+{
+  "reviewed": false,
+  "note": "The chapters the sample roadmaps are built from, in our own short names. 'high' marks chapters we think carry more NEET questions: our estimate, for a teacher to check. Not the full syllabus.",
+  "chapters": [
+    { "title": "The living world", "subject": "Biology", "class": 11, "order": 1, "weight": "normal" },
+    { "title": "Biological classification", "subject": "Biology", "class": 11, "order": 2, "weight": "normal" },
+    { "title": "Plant kingdom", "subject": "Biology", "class": 11, "order": 3, "weight": "high" },
+    { "title": "Animal kingdom", "subject": "Biology", "class": 11, "order": 4, "weight": "high" },
+    { "title": "Cell: The Unit of Life", "subject": "Biology", "class": 11, "order": 5, "weight": "high" },
+    { "title": "Cell cycle and cell division", "subject": "Biology", "class": 11, "order": 6, "weight": "normal" },
+    { "title": "Breathing and exchange of gases", "subject": "Biology", "class": 11, "order": 7, "weight": "high" },
+    { "title": "Units and measurements", "subject": "Physics", "class": 11, "order": 1, "weight": "normal" },
+    { "title": "Motion in a straight line", "subject": "Physics", "class": 11, "order": 2, "weight": "normal" },
+    { "title": "Motion in a plane", "subject": "Physics", "class": 11, "order": 3, "weight": "normal" },
+    { "title": "Laws of motion", "subject": "Physics", "class": 11, "order": 4, "weight": "high" },
+    { "title": "Some basic concepts of chemistry", "subject": "Chemistry", "class": 11, "order": 1, "weight": "normal" },
+    { "title": "Structure of atom", "subject": "Chemistry", "class": 11, "order": 2, "weight": "normal" },
+    { "title": "Chemical bonding", "subject": "Chemistry", "class": 11, "order": 3, "weight": "high" },
+    { "title": "Thermodynamics", "subject": "Chemistry", "class": 11, "order": 4, "weight": "high" },
+    { "title": "Sexual reproduction in flowering plants", "subject": "Biology", "class": 12, "order": 1, "weight": "normal" },
+    { "title": "Principles of inheritance and variation", "subject": "Biology", "class": 12, "order": 2, "weight": "high" },
+    { "title": "Molecular basis of inheritance", "subject": "Biology", "class": 12, "order": 3, "weight": "high" },
+    { "title": "Electric charges and fields", "subject": "Physics", "class": 12, "order": 1, "weight": "normal" },
+    { "title": "Current electricity", "subject": "Physics", "class": 12, "order": 2, "weight": "high" },
+    { "title": "Ray optics and optical instruments", "subject": "Physics", "class": 12, "order": 3, "weight": "high" },
+    { "title": "Solutions", "subject": "Chemistry", "class": 12, "order": 1, "weight": "normal" },
+    { "title": "Chemical kinetics", "subject": "Chemistry", "class": 12, "order": 2, "weight": "high" },
+    { "title": "Electrochemistry", "subject": "Chemistry", "class": 12, "order": 3, "weight": "normal" }
+  ]
+}

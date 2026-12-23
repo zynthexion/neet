@@ -1327,7 +1327,7 @@ def roadmap(page):
     assert page.url.endswith("/home?view=roadmap"), page.url
     page.get_by_role("tab", name="Today’s plan").click()
     page.get_by_role("link", name="Open the Cell lesson").wait_for()
-    page.goto(f"{BASE}/roadmap")
+    page.goto(f"{BASE}/home?view=roadmap")
     page.get_by_test_id("roadmap-summary").wait_for()
 
     # Every chapter and topic has one of the four statuses, with its word shown.
@@ -2460,7 +2460,42 @@ def test(page):
     print("  the timer submits the test at zero; nothing left the laptop")
 
 
-PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large, usage, diagrams, invite, colour, together, landing, planner, test)}
+def myroadmap(page):
+    """The personal roadmap: Meera's from her first test, then a new stage and test change it."""
+    page.goto(f"{BASE}/roadmap")
+    page.get_by_test_id("roadmap-steps").wait_for()
+    steps = lambda: page.locator("[data-step]").evaluate_all("a => a.map(e => e.dataset.step)")
+    assert steps()[0] == LESSON["title"], steps()
+    assert page.get_by_text("Sample data", exact=True).is_visible()
+    assert page.get_by_role("link", name="Open the lesson").get_attribute("href") == "/lesson/cell"
+    meera = steps()
+    for stage, first_reason in (("class12", "Class 12"), ("repeater", "High weightage"), ("class11-mid", "At school now")):
+        page.goto(f"{BASE}/start/stage")
+        page.locator(f"[data-stage={stage}]").click()
+        page.goto(f"{BASE}/roadmap")
+        page.get_by_test_id("roadmap-steps").wait_for()
+        assert page.get_by_text("Sample data", exact=True).count() == 0, "a picked stage is not sample data"
+        assert steps() != meera, f"{stage}: same roadmap as Meera's"
+        assert first_reason in page.locator("[data-step]").first.inner_text(), (stage, page.locator("[data-step]").first.inner_text())
+    # Tags add their own step; the first test's misses go to the front.
+    page.goto(f"{BASE}/start/stage")
+    page.get_by_role("button", name="Switching from the Kerala State or ISC syllabus").click()
+    page.goto(f"{BASE}/diagnostic")
+    page.get_by_test_id("submit").first.wait_for(state="attached")
+    if page.get_by_role("button", name="All questions").is_visible():
+        page.get_by_role("button", name="All questions").click()
+    page.get_by_test_id("submit").click()
+    page.get_by_test_id("confirm-submit").click()
+    page.wait_for_url("**/diagnostic/result")
+    page.get_by_role("link", name="See my roadmap").click()
+    page.wait_for_url("**/roadmap")
+    page.get_by_test_id("roadmap-extra").wait_for()
+    assert "From your first test" in page.locator("[data-step]").first.inner_text()
+    assert "Syllabus check" in page.get_by_test_id("roadmap-extra").inner_text()
+    print(f"  Meera starts with {meera[0]}; Class 12, repeater and mid-year each reorder it; tags and misses show")
+
+
+PARTS = {f.__name__: f for f in (myroadmap, resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large, usage, diagrams, invite, colour, together, landing, planner, test)}
 
 if __name__ == "__main__":
     part = sys.argv[1]
