@@ -3,6 +3,7 @@ import { BetaForm } from "@/components/landing/beta-form";
 import { CheckDemo } from "@/components/landing/check-demo";
 import { DiagramDemo } from "@/components/landing/diagram-demo";
 import { HeroSlide } from "@/components/landing/hero-slide";
+import { LessonLine } from "@/components/landing/lesson-line";
 import { MistakesDemo } from "@/components/landing/mistakes-demo";
 import { NumericalDemo } from "@/components/landing/numerical-demo";
 import { ParentDemo } from "@/components/landing/parent-demo";
@@ -221,6 +222,7 @@ export function LandingPage() {
             Smartboard. Then the lesson carries on from the same second.
           </p>
           <Steps items={["Tap", "Ask", "Hear it", "Resume"]} />
+          <LessonLine />
         </Reveal>
         <Noted note="same second!">
           <RaiseHandDemo

@@ -38,7 +38,6 @@ const ALL_NAV: NavGroup[] = [
     name: "Getting started",
     items: [
       { name: "Landing page", href: "/", icon: "megaphone", tone: "chem" },
-      { name: "Welcome", href: "/welcome", icon: "sparkles", tone: "bio" },
       { name: "Create account", href: "/signup", icon: "user-plus", tone: "phy" },
       { name: "Parent consent", href: "/consent", icon: "shield", tone: "bio" },
       { name: "Log in", href: "/login", icon: "log-in", tone: "chem" },
@@ -59,7 +58,6 @@ const ALL_NAV: NavGroup[] = [
 /** The presenter's story, in order. Each step: where to go, and what to say there. */
 const ALL_WALK: { href: string; caption: string }[] = [
   { href: "/", caption: "The story: an AI teacher that speaks Manglish" },
-  { href: "/welcome", caption: "A student opens the app" },
   { href: "/signup", caption: "Sign up" },
   { href: "/consent", caption: "A parent agrees" },
   { href: "/start/stage", caption: "Where the student is: their stage" },

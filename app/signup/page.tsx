@@ -10,7 +10,7 @@ const partTitle = "flex items-center gap-3 font-heading text-h2 font-semibold";
 
 export default function SignupPage() {
   return (
-    <SampleScreen title="Create account" back={{ href: "/welcome", name: "Welcome" }}>
+    <SampleScreen title="Create account" back={{ href: "/", name: "Front page" }}>
       <div className="enter flex flex-1 flex-col justify-center gap-6 md:gap-8">
         <StartSteps at={0} />
         <div className="flex flex-col gap-2">

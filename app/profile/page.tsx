@@ -26,7 +26,7 @@ export default function ProfilePage() {
             <GoTo href="/report">Parent report</GoTo>
             <GoTo href="/plans" quiet>Plans</GoTo>
             <GoTo href="/consent" quiet>Parent consent</GoTo>
-            <GoTo href="/welcome" quiet>Log out</GoTo>
+            <GoTo href="/" quiet>Log out</GoTo>
           </div>
         </section>
         <div className="flex flex-col gap-4">

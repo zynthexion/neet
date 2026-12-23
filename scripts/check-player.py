@@ -1227,7 +1227,7 @@ def mock(page):
     print("  both fit every screen")
 
 
-NEW_SCREENS = ("welcome", "login", "signup", "consent", "subjects", "practice", "together", "mentor", "plans", "profile", "menu")
+NEW_SCREENS = ("login", "signup", "consent", "subjects", "practice", "together", "mentor", "plans", "profile", "menu")
 
 
 def screens(page):
@@ -1274,8 +1274,10 @@ def screens(page):
     assert page.get_by_text("Sample data", exact=True).first.is_visible()
 
     # A new student, from the first screen to the lesson.
-    page.goto(f"{BASE}/welcome")
-    for name in ("Create account", "Next: a parent agrees", "Send a code to the parent", "Parent agreed: next", "Next: your first test", "Start the test", "SUBMIT", "See my roadmap"):
+    page.goto(f"{BASE}/")
+    page.get_by_role("navigation", name="Account").get_by_role("link", name="Join").click()
+    page.wait_for_url("**/signup")
+    for name in ("Next: a parent agrees", "Send a code to the parent", "Parent agreed: next", "Next: your first test", "Start the test", "SUBMIT", "See my roadmap"):
         before = page.url
         if name == "SUBMIT":
             if page.get_by_role("button", name="All questions").is_visible():
@@ -1974,7 +1976,7 @@ def invite(page):
 
 
 # Not "/": the landing page shows the Raise Hand button in its demo; the landing part checks it.
-OFF_LESSON = ["home", "home?view=roadmap", "menu", "welcome", "login", "signup", "consent", "start/stage", "start/plan", "diagnostic", "diagnostic/result",
+OFF_LESSON = ["home", "home?view=roadmap", "menu", "login", "signup", "consent", "start/stage", "start/plan", "diagnostic", "diagnostic/result",
               "subjects", "practice", "progress", "report", "profile"]
 
 
