@@ -2495,7 +2495,29 @@ def myroadmap(page):
     print(f"  Meera starts with {meera[0]}; Class 12, repeater and mid-year each reorder it; tags and misses show")
 
 
-PARTS = {f.__name__: f for f in (myroadmap, resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large, usage, diagrams, invite, colour, together, landing, planner, test)}
+def homeprogress(page):
+    """Home's progress tiles: Meera's week and last test agree with the files; the lesson is read from this laptop."""
+    tests = json.loads((ROOT / "content/sample-test.json").read_text())
+    bank = {q["id"]: q for q in json.loads((ROOT / "content/cell-questions.json").read_text())["topic"] + json.loads((ROOT / "content/cell-questions.json").read_text())["skip"]}
+    taps = list(zip(tests["ids"], tests["responses"])) if "ids" in tests else [(r["id"], r) for r in tests["responses"]]
+    right = sum(1 for i, r in taps if r["choice"] is not None and r["choice"] == bank[i]["answer"])
+    wrong = sum(1 for i, r in taps if r["choice"] is not None and r["choice"] != bank[i]["answer"])
+    minutes = [d["minutes"] for d in SAMPLE["week"]["minutes"]]
+    page.goto(f"{BASE}/home")
+    week = page.get_by_test_id("home-week").inner_text()
+    assert f"{sum(minutes)} min" in week and f"{sum(1 for m in minutes if m)} of 7 days" in week, week
+    test = page.get_by_test_id("home-test").inner_text()
+    assert f"{4 * right - wrong} of {4 * len(taps)}" in test and f"{round(100 * right / (right + wrong))}%" in test, test
+    assert f"0 of {len(LESSON['slides'])}" in page.get_by_test_id("home-lesson").inner_text()
+    page.evaluate("localStorage.setItem('progress:cell', JSON.stringify({heard: [0, 1, 2], check: {}}))")
+    page.reload()
+    page.wait_for_function("() => document.querySelector('[data-testid=home-lesson]').innerText.includes('3 of')")
+    for tid, href in (("home-week", "/report"), ("home-test", "/test/report"), ("home-lesson", "/progress")):
+        assert page.get_by_test_id(tid).get_attribute("href") == href
+    print(f"  week {sum(minutes)} min, last test {4 * right - wrong} of {4 * len(taps)}, lesson parts from this laptop")
+
+
+PARTS = {f.__name__: f for f in (homeprogress, resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large, usage, diagrams, invite, colour, together, landing, planner, test)}
 
 if __name__ == "__main__":
     part = sys.argv[1]

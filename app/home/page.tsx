@@ -3,6 +3,7 @@ import path from "node:path";
 import Link from "next/link";
 import { Mic } from "lucide-react";
 import { FullRoadmap } from "@/components/full-roadmap";
+import { HomeProgress } from "@/components/home-progress";
 import { HomeTabs } from "@/components/home-tabs";
 import { LessonStatus } from "@/components/lesson-status";
 import { Path, Stop } from "@/components/roadmap-line";
@@ -12,8 +13,14 @@ import { textLink } from "@/components/sample-screen";
 import lesson from "@/content/cell-lesson.json";
 import sample from "@/content/sample.json";
 import timings from "@/content/cell-timings.json";
+import { percent, score } from "@/lib/test";
+import { sampleFinished, testQuestions } from "@/lib/test-bank";
 
 const { student, today } = sample;
+
+// Meera's numbers, worked out the same way as on the screens they link to.
+const week = { minutes: sample.week.minutes.reduce((s, d) => s + d.minutes, 0), days: sample.week.minutes.filter((d) => d.minutes > 0).length };
+const last = score(sampleFinished.ids.map((id) => testQuestions.find((q) => q.id === id)!), sampleFinished.responses);
 
 // Our own animal cell drawing, cropped to the cell, without its labels (hidden in CSS).
 const cell = readFileSync(path.join(process.cwd(), "public/diagrams/animal-cell.svg"), "utf8")
@@ -41,7 +48,7 @@ export default async function HomePage({ searchParams }: PageProps<"/home">) {
         intro={
           <p className={detail}>
             {student.name}, {student.class}, {student.exam}.{" "}
-            <Link href="/diagnostic/result" className={textLink}>
+            <Link href="/roadmap" className={textLink}>
               Why this plan?
             </Link>
           </p>
@@ -90,6 +97,12 @@ export default async function HomePage({ searchParams }: PageProps<"/home">) {
                 </div>
               </li>
             </ol>
+
+            <HomeProgress
+              week={week}
+              test={{ marks: last.marks, maxMarks: last.maxMarks, accuracy: percent(last.accuracy) }}
+              lesson={{ id: lesson.id, parts: lesson.slides.length, timings }}
+            />
 
             {/* Opens the doubt screen, where typing and speaking happen. */}
             <Link
