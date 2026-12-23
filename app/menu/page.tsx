@@ -13,6 +13,7 @@ import {
   PencilLine,
   Play,
   Sparkles,
+  Timer,
   UserPlus,
   UserRound,
   type LucideIcon,
@@ -27,6 +28,7 @@ const working: Item[] = [
   ["Cell lesson", "/lesson/cell", Play, "ink"],
   ["Ask a doubt", "/doubt", MessageCircleQuestion, "ink"],
   ["My progress", "/progress", ListChecks, "ink"],
+  ["Chapter test", "/test", Timer, "ink"],
 ];
 // In the order a new student meets them. The colours take turns, so neighbours differ.
 const samples: Item[] = [

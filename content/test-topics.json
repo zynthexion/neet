@@ -1,0 +1,9 @@
+{
+  "reviewed": false,
+  "note": "Groups lesson slides into test topics, so each topic has about 3 questions. A teacher can change this.",
+  "topics": [
+    { "name": "Cell theory and cell types", "slides": ["cell-1", "cell-2"] },
+    { "name": "Membrane and the endomembrane system", "slides": ["cell-3", "cell-4"] },
+    { "name": "Organelles and the nucleus", "slides": ["cell-5", "cell-6", "cell-7"] }
+  ]
+}

@@ -2297,7 +2297,149 @@ def planner(page):
     print("  nothing sent or saved; fits phone, laptop and projector (Large)")
 
 
-PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large, usage, diagrams, invite, colour, together, landing, planner)}
+
+def test(page):
+    """The chapter test: a run with known taps and times, then the report and answers worked out from them."""
+    bank = json.loads((ROOT / "content/cell-questions.json").read_text())
+    slides = [s["id"] for s in json.loads((ROOT / "content/cell-lesson.json").read_text())["slides"]]
+    qs = sorted(bank["topic"] + bank["skip"], key=lambda q: slides.index(q["slide"]))
+    n = len(qs)
+    # What to tap on each question: right, wrong or nothing, and how long to stay.
+    plan = ["right"] * 3 + ["wrong"] * 4 + [None] * 3
+    dwell = [5, 20, 70, 20, 5, 30, 80, 10, 10, 10]
+    asked = []
+    page.on("request", lambda r: asked.append(r.url) if r.resource_type in ("fetch", "xhr") and "_rsc=" not in r.url else None)
+
+    page.clock.install()
+    page.goto(f"{BASE}/test")
+    assert page.get_by_test_id("unreviewed").is_visible()
+    start = page.get_by_test_id("start")
+    assert f"{n} questions, {n} minutes" in start.inner_text(), start.inner_text()
+    assert page.get_by_role("button", name=re.compile("No questions yet")).count() > 0
+    page.clock.pause_at(page.evaluate("Date.now()") + 1000)
+    start.click()
+    for i, (what, q) in enumerate(zip(plan, qs)):
+        assert page.locator("#question").inner_text() == q["question"], f"question {i + 1}"
+        if what:
+            pick = q["answer"] if what == "right" else (q["answer"] + 1) % len(q["options"])
+            page.get_by_role("radio").nth(pick).click()
+        if i == 2:
+            page.get_by_role("button", name="Mark for review").click()
+        page.clock.run_for(dwell[i] * 1000)
+        if i < n - 1:
+            page.get_by_role("button", name="Next").click()
+    right, wrong = plan.count("right"), plan.count("wrong")
+    page.get_by_role("button", name="Submit test").first.click()
+    counts = page.get_by_test_id("confirm-counts").inner_text()
+    assert counts.split() == ["Answered", str(right + wrong), "Not", "answered", str(n - right - wrong), "Marked", "1"], counts
+    page.get_by_role("button", name="Back to the test").click()
+    page.get_by_test_id("submit").click() if page.get_by_test_id("submit").is_visible() else page.get_by_role("button", name="Submit test").first.click()
+    page.get_by_test_id("confirm-submit").click()
+    page.wait_for_url("**/test/report")
+    page.clock.resume()
+    print(f"  took the Cell test: {n} questions, {right} right, {wrong} wrong, {n - right - wrong} left, one marked")
+
+    # The report, from those taps.
+    marks = 4 * right - wrong
+    assert page.get_by_test_id("marks").inner_text() == (f"−{-marks}" if marks < 0 else str(marks))
+    assert page.get_by_test_id("marks-lost").inner_text().endswith(str(wrong))
+    assert page.get_by_test_id("accuracy").inner_text() == f"{round(100 * right / (right + wrong))}%"
+    assert page.get_by_test_id("attempted").inner_text() == f"Attempted {right + wrong} of {n}"
+    total = sum(dwell)
+    assert page.get_by_test_id("time-total").inner_text() == f"{total // 60} min {total % 60:02d} s", page.get_by_test_id("time-total").inner_text()
+    assert page.get_by_test_id("time-average").inner_text() == f"{round(total / n)} s"
+    band = lambda s: "fast" if s < 15 else "ideal" if s <= 60 else "over"
+    for key in ("fast", "ideal", "over"):
+        cells = page.locator(f"[data-pace={key}] td").all_inner_texts()
+        want = [sum(1 for w, s in zip(plan, dwell) if w == o and band(s) == key) for o in ("right", "wrong")]
+        assert cells == [str(x) for x in want], (key, cells, want)
+    for d in ("easy", "medium", "hard"):
+        label = page.locator(f"[data-difficulty={d}] [role=img]").get_attribute("aria-label")
+        got = [sum(1 for w, q in zip(plan, qs) if q["difficulty"] == d and w == o) for o in ("right", "wrong", None)]
+        assert label == f"{d}: {got[0]} right, {got[1]} wrong, {got[2]} left blank", label
+    topics = json.loads((ROOT / "content/test-topics.json").read_text())["topics"]
+    for topic in topics:
+        asked_here = sum(1 for q in qs if q["slide"] in topic["slides"])
+        row = page.get_by_test_id("areas-topics").locator("li", has_text=topic["name"])
+        verdict = row.locator("[data-verdict]").get_attribute("data-verdict")
+        assert (verdict == "few") == (asked_here < 3), (topic["name"], verdict)
+    nexts = page.get_by_test_id("next").get_by_role("link", name="Revise this slide")
+    assert 1 <= nexts.count() <= 3
+    print("  report: marks, marks lost, accuracy, attempted, time table, difficulty, topics and next steps match the taps")
+
+    nexts.first.click()
+    page.wait_for_url("**/test/revise?slide=*")
+    assert page.get_by_test_id("revise-slide").is_visible()
+    page.go_back()
+
+    # Answers.
+    page.goto(f"{BASE}/test/answers")
+    for tab, count in (("all", n), ("correct", right), ("wrong", wrong), ("unattempted", n - right - wrong)):
+        assert page.locator(f"[data-tab={tab}]").inner_text().split()[-1] == str(count), tab
+    page.locator("[data-tab=wrong]").click()
+    cards = page.get_by_test_id("answer-card")
+    assert cards.count() == wrong and all(m == "−1 mark" for m in page.get_by_test_id("card-marks").all_inner_texts())
+    cards.first.get_by_role("button", name="Explain this to me").click()
+    assert page.get_by_label("Smartboard").is_visible() and page.get_by_test_id("explain-display").is_visible()
+    page.wait_for_function("window.__sounds.some(s => s[0] === 'voice' && s[1] === 'playing')", timeout=8000)
+    srcs = page.evaluate("window.__voices.map(v => new URL(v.src).pathname)")
+    assert srcs[0] == "/audio/chime.wav" and all(s.startswith("/audio/") for s in srcs), srcs
+    page.locator("[data-tab=correct]").click()
+    played = page.evaluate("window.__voices.length")
+    page.get_by_test_id("answer-card").first.get_by_role("button", name="Explain this to me").click()
+    assert page.get_by_test_id("explain-text").is_visible() and page.get_by_label("Smartboard").is_visible()
+    page.wait_for_timeout(500)
+    assert page.evaluate("window.__voices.length") == played, "a voice played with no saved answer"
+    print("  answers: tab counts, -1 per wrong answer; Explain plays the chime then a saved voice, or shows text when there is none")
+
+    stored = page.evaluate("sessionStorage.getItem('test:last')")
+    for path in ("test/report", "test/answers"):
+        page.goto(f"{BASE}/{path}")
+        assert page.evaluate("""[...document.querySelectorAll('*')].filter(e => {
+            const s = getComputedStyle(e); return e.checkVisibility() && [s.color, s.backgroundColor, s.borderTopColor].includes('rgb(255, 176, 0)');
+        }).length""") == 0, f"yellow on {path}"
+        for w, h, large in ((390, 844, False), (1366, 768, False), (1366, 768, True)):
+            page.set_viewport_size({"width": w, "height": h})
+            page.evaluate(f"localStorage.setItem('text-size', '{'large' if large else 'normal'}')")
+            page.reload()
+            page.wait_for_timeout(300)
+            over = page.evaluate("document.documentElement.scrollWidth - innerWidth")
+            assert over <= 0, f"{path} at {w}px{' Large' if large else ''}: {over}px too wide"
+            page.screenshot(path=SHOTS / f"test-{path.replace('/', '-')}-{w}{'-large' if large else ''}.png", full_page=True)
+    page.evaluate("localStorage.removeItem('text-size')")
+    page.set_viewport_size({"width": 390, "height": 844})
+    print("  no yellow; report and answers fit phone, laptop and projector (Large)")
+
+    # The presenter's sample: worked out the same way, labelled, and saves nothing.
+    page.goto(f"{BASE}/test?presenter=1")
+    page.wait_for_url("**/test/report?presenter=1")
+    assert page.get_by_text("Sample data").is_visible()
+    sample = json.loads((ROOT / "content/sample-test.json").read_text())["responses"]
+    by_id = {q["id"]: q for q in bank["topic"] + bank["skip"]}
+    sr = sum(1 for r in sample if r["choice"] == by_id[r["id"]]["answer"])
+    sw = sum(1 for r in sample if r["choice"] is not None and r["choice"] != by_id[r["id"]]["answer"])
+    sm = 4 * sr - sw
+    assert page.get_by_test_id("marks").inner_text() == (f"−{-sm}" if sm < 0 else str(sm))
+    assert page.get_by_test_id("accuracy").inner_text() == f"{round(100 * sr / (sr + sw))}%"
+    page.goto(f"{BASE}/test/answers?presenter=1")
+    assert page.locator("[data-tab=wrong]").inner_text().split()[-1] == str(sw)
+    assert page.evaluate("sessionStorage.getItem('test:last')") == stored, "the presenter sample changed the saved test"
+    print(f"  presenter: Sample data, {sm} marks worked out from the sample taps, nothing saved")
+
+    # Time runs out: the test hands itself in.
+    page.evaluate("sessionStorage.clear()")
+    page.clock.install()
+    page.goto(f"{BASE}/test")
+    page.get_by_test_id("start").click()
+    page.get_by_role("radio").first.click()
+    page.clock.fast_forward(f"{n:02d}:05")
+    page.wait_for_url("**/test/report")
+    assert page.get_by_test_id("attempted").inner_text() == f"Attempted 1 of {n}"
+    assert not asked, f"sent: {asked}"
+    print("  the timer submits the test at zero; nothing left the laptop")
+
+
+PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large, usage, diagrams, invite, colour, together, landing, planner, test)}
 
 if __name__ == "__main__":
     part = sys.argv[1]

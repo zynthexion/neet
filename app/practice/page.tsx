@@ -1,4 +1,4 @@
-import { heading, item, lead, SampleScreen, Score, small, card } from "@/components/sample-screen";
+import { GoTo, heading, item, lead, SampleScreen, Score, small, card } from "@/components/sample-screen";
 import { TONE, tone } from "@/lib/subject-tone";
 import { cn } from "@/lib/utils";
 import sample from "@/content/sample.json";
@@ -15,7 +15,8 @@ export default function PracticePage() {
       <div className="enter flex flex-1 flex-col justify-center gap-8">
         <div className="flex flex-col gap-3">
           <h1 className={heading}>Practise what you just learned</h1>
-          <p className={lead}>The practice sets and tests do not open in this demo.</p>
+          <p className={lead}>The practice sets don&rsquo;t open in this demo. The Cell chapter test works.</p>
+          <GoTo href="/test">Take the Cell test</GoTo>
         </div>
         <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
           <section className={cn(card, part)}>

@@ -1,0 +1,15 @@
+{
+  "note": "Sample data for the presenter link: one finished Cell test. Only the taps and seconds are here; every number on the report is worked out from them.",
+  "responses": [
+    { "id": "skip-1", "choice": 1, "seconds": 18, "marked": false },
+    { "id": "topic-2", "choice": 0, "seconds": 41, "marked": true },
+    { "id": "skip-2", "choice": 3, "seconds": 27, "marked": false },
+    { "id": "skip-3", "choice": 1, "seconds": 74, "marked": true },
+    { "id": "topic-3", "choice": 0, "seconds": 22, "marked": false },
+    { "id": "skip-4", "choice": 3, "seconds": 9, "marked": false },
+    { "id": "skip-5", "choice": null, "seconds": 35, "marked": true },
+    { "id": "topic-1", "choice": 2, "seconds": 12, "marked": false },
+    { "id": "skip-6", "choice": 0, "seconds": 51, "marked": false },
+    { "id": "skip-7", "choice": null, "seconds": 6, "marked": false }
+  ]
+}

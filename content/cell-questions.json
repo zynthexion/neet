@@ -7,8 +7,9 @@
   ],
   "topic": [
     {
-      "id": "topic-1", "slide": "cell-6", "reviewed": false,
+      "id": "topic-1", "slide": "cell-6", "reviewed": false, "difficulty": "easy",
       "question": "Which of these has no membrane?",
+      "why": "Ribosomes are made of RNA and proteins only, with no membrane around them. The nucleus, mitochondria and chloroplasts each have two membranes.",
       "options": ["Nucleus", "Mitochondrion", "Ribosome", "Chloroplast"],
       "answer": 2,
       "explain": [
@@ -19,8 +20,9 @@
       ]
     },
     {
-      "id": "topic-2", "slide": "cell-2", "reviewed": false,
+      "id": "topic-2", "slide": "cell-2", "reviewed": false, "difficulty": "medium",
       "question": "What is true of a prokaryotic cell?",
+      "why": "A prokaryotic cell has DNA, ribosomes and a plasma membrane, but its DNA is not inside a membrane-bound nucleus.",
       "options": ["It has no DNA", "It has no true nucleus", "It has no ribosomes", "It has no plasma membrane"],
       "answer": 1,
       "explain": [
@@ -31,8 +33,9 @@
       ]
     },
     {
-      "id": "topic-3", "slide": "cell-4", "reviewed": false,
+      "id": "topic-3", "slide": "cell-4", "reviewed": false, "difficulty": "easy",
       "question": "Which one packs materials and sends them out?",
+      "why": "The Golgi apparatus packs materials into small sacs and sends them where they are needed, inside or out of the cell.",
       "options": ["Golgi apparatus", "Lysosome", "Vacuole", "Ribosome"],
       "answer": 0,
       "explain": [
@@ -45,50 +48,57 @@
   ],
   "skip": [
     {
-      "id": "skip-1", "slide": "cell-1", "reviewed": false,
+      "id": "skip-1", "slide": "cell-1", "reviewed": false, "difficulty": "easy",
       "question": "Where do new cells come from?",
+      "why": "Cell theory: every new cell comes from a cell that already exists, by division.",
       "options": ["Non-living matter", "Existing cells", "Enzymes", "Water"],
       "answer": 1,
       "explain": "സാരമില്ല. പുതിയ cells ഉണ്ടാകുന്നത് നിലവിലുള്ള cells വിഭജിച്ചാണ്. നമുക്ക് ഇതൊന്നു കൂടി കേൾക്കാം."
     },
     {
-      "id": "skip-2", "slide": "cell-2", "reviewed": false,
+      "id": "skip-2", "slide": "cell-2", "reviewed": false, "difficulty": "medium",
       "question": "Where is the main DNA of a prokaryotic cell?",
+      "why": "With no true nucleus, a prokaryotic cell keeps its main DNA in an open region called the nucleoid.",
       "options": ["Nucleus", "Vacuole", "Golgi apparatus", "Nucleoid"],
       "answer": 3,
       "explain": "സാരമില്ല. Prokaryotic cell-ൽ membrane ഉള്ള nucleus ഇല്ല. അതിന്റെ DNA nucleoid എന്ന ഭാഗത്താണ്. നമുക്ക് ഇതൊന്നു കൂടി കേൾക്കാം."
     },
     {
-      "id": "skip-3", "slide": "cell-3", "reviewed": false,
+      "id": "skip-3", "slide": "cell-3", "reviewed": false, "difficulty": "hard",
       "question": "In the fluid mosaic model, what does “fluid” mean?",
+      "why": "\"Fluid\" means the lipids and many of the proteins can move sideways within the membrane.",
       "options": ["The membrane is made of water", "Proteins never move", "Lipids and many proteins can move sideways", "There is only one layer of lipid"],
       "answer": 2,
       "explain": "സാരമില്ല. Fluid എന്നാൽ lipids-നും പല proteins-നും വശങ്ങളിലേക്ക് നീങ്ങാൻ കഴിയും എന്നാണ്. നമുക്ക് ഇതൊന്നു കൂടി കേൾക്കാം."
     },
     {
-      "id": "skip-4", "slide": "cell-4", "reviewed": false,
+      "id": "skip-4", "slide": "cell-4", "reviewed": false, "difficulty": "medium",
       "question": "Which one holds digestive enzymes?",
+      "why": "Lysosomes are small sacs full of digestive enzymes.",
       "options": ["Lysosome", "Vacuole", "Smooth ER", "Golgi apparatus"],
       "answer": 0,
       "explain": "സാരമില്ല. ദഹിപ്പിക്കുന്ന enzymes ഉള്ളത് lysosome-ലാണ്. നമുക്ക് ഇതൊന്നു കൂടി കേൾക്കാം."
     },
     {
-      "id": "skip-5", "slide": "cell-5", "reviewed": false,
+      "id": "skip-5", "slide": "cell-5", "reviewed": false, "difficulty": "hard",
       "question": "Why are mitochondria and chloroplasts called semi-autonomous?",
+      "why": "They have their own DNA and ribosomes, yet still need genes in the nucleus to work.",
       "options": ["They need nothing from the nucleus", "They have no DNA", "They have only one membrane", "They have their own DNA but still need the nucleus"],
       "answer": 3,
       "explain": "സാരമില്ല. രണ്ടിനും സ്വന്തം DNA ഉണ്ട്, എന്നാലും nucleus-ലെ genes വേണം. അതുകൊണ്ടാണ് semi-autonomous എന്നു പറയുന്നത്. നമുക്ക് ഇതൊന്നു കൂടി കേൾക്കാം."
     },
     {
-      "id": "skip-6", "slide": "cell-6", "reviewed": false,
+      "id": "skip-6", "slide": "cell-6", "reviewed": false, "difficulty": "medium",
       "question": "A 50S and a 30S subunit join. Which ribosome do they make?",
+      "why": "A 50S and a 30S subunit join to make a 70S ribosome. S values do not simply add up.",
       "options": ["80S", "70S", "60S", "40S"],
       "answer": 1,
       "explain": "സാരമില്ല. 50S-ഉം 30S-ഉം ചേരുമ്പോൾ 70S ആണ്. S കാണിക്കുന്നത് വേഗമാണ്, അതുകൊണ്ട് അവ കൂട്ടാൻ പറ്റില്ല. നമുക്ക് ഇതൊന്നു കൂടി കേൾക്കാം."
     },
     {
-      "id": "skip-7", "slide": "cell-7", "reviewed": false,
+      "id": "skip-7", "slide": "cell-7", "reviewed": false, "difficulty": "easy",
       "question": "What does a plant cell have that an animal cell does not?",
+      "why": "Plant cells have a cell wall outside the plasma membrane; animal cells do not.",
       "options": ["Nucleus", "Mitochondria", "Cell wall", "Centrioles"],
       "answer": 2,
       "explain": "സാരമില്ല. Plant cell-ൽ cell wall ഉണ്ട്, animal cell-ൽ ഇല്ല. നമുക്ക് ഇതൊന്നു കൂടി കേൾക്കാം."

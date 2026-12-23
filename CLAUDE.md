@@ -54,8 +54,14 @@ its result. The result has a study planner (target mark out of 720, hours a day,
 in the browser and saves nothing, labelled Sample data, and never promises marks or ranks. The
 student's Home is `/home`. None of this is part of the demo script.
 
+**Chapter test** (`/test`, `/test/report`, `/test/answers`): a timed test from our own question bank
+only (no questions written live), NEET marking, a report and an answer review, all worked out in the
+browser from the student's taps. Results stay in that browser tab; nothing is saved or sent. Questions
+not checked by a teacher are labelled. `?presenter=1` shows a sample finished test, labelled Sample data.
+Not part of the demo script. Scoring check: `npm run test-scoring`.
+
 **Do not build:** real login or accounts, payments, pricing pages, database, group rooms,
-a working mock-test engine, student offline app (downloading lessons to a phone), Android app, admin
+AI-written test questions, saved test history, student offline app (downloading lessons to a phone), Android app, admin
 tools, real-time interruptible voice, KEAM or JEE content. Ask before adding
 anything not listed as in scope.
 
