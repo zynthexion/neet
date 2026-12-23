@@ -1857,7 +1857,7 @@ def usage(page):
     assert bar.count() == 0, "Shown on the presenter link"
     page.goto(f"{BASE}/progress")
     bar.wait_for()
-    page.get_by_role("button", name="Reset").click()
+    bar.get_by_role("button", name="Reset", exact=True).click()
     page.get_by_role("button", name="Hide").click()
     assert bar.count() == 0
     page.reload()
@@ -2598,7 +2598,157 @@ def mentor(page):
     print(f"  {flags} of 4 signals flagged, all from the sample week and the last test; study only")
 
 
-PARTS = {f.__name__: f for f in (mentor, mistakes, homeprogress, myroadmap, resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large, usage, diagrams, invite, colour, together, landing, planner, test)}
+LIVE_SCREENS = ("/lesson", "/doubt")  # the real demo; their buttons have their own checks
+
+
+def page_state(page):
+    """Enough of the page to tell whether a tap did anything."""
+    return page.evaluate("""() => [location.href, document.querySelector('main')?.innerHTML.length,
+        document.querySelector('main')?.innerText, document.querySelectorAll('[role=dialog]').length,
+        [...document.querySelectorAll('[aria-pressed],[aria-checked],[aria-selected],[aria-expanded]')].map(e =>
+            (e.getAttribute('aria-pressed') || '') + (e.getAttribute('aria-checked') || '') + (e.getAttribute('aria-selected') || '') + (e.getAttribute('aria-expanded') || '')).join()]""")
+
+
+def walk(page):
+    """Every screen reachable from the menu and the walk: loads cleanly, fits, every link works, every button does something.
+    Then the presenter walk end to end, and Reset."""
+    nav = re.findall(r'href: "(/[^"]*)"', (ROOT / "lib/nav.ts").read_text())
+    queue, seen, links_ok, dead = list(dict.fromkeys(nav)), set(), {}, []
+    pressed = 0
+    while queue:
+        path = queue.pop(0)
+        if path in seen:
+            continue
+        seen.add(path)
+        for w, h in ((390, 844), (1366, 768)):
+            page.set_viewport_size({"width": w, "height": h})
+            page.goto(f"{BASE}{path}")
+            page.wait_for_load_state("load")
+            page.wait_for_timeout(500)
+            over = page.evaluate("document.documentElement.scrollWidth - innerWidth")
+            assert over <= 0, f"{path} at {w}px: {over}px sideways scrolling"
+            assert page.locator("main").count() == 1, f"{path}: no main"
+            assert len(page.locator("main").inner_text().strip()) > 40, f"{path} at {w}px looks empty"
+            for href in page.locator("a[href]").evaluate_all("all => all.map(a => a.href)"):
+                if not href.startswith(BASE):
+                    raise AssertionError(f"{path}: a link leaves the app: {href}")
+                href = href.split("#")[0]
+                if href not in links_ok:
+                    links_ok[href] = page.request.get(href).ok
+                assert links_ok[href], f"{path}: broken link {href}"
+                local = href.removeprefix(BASE) or "/"
+                if local not in seen and local not in queue and not local.startswith("/api"):
+                    queue.append(local)
+        if path.startswith(LIVE_SCREENS):
+            continue
+        # Each button on its own, from a fresh page: something must change.
+        page.set_viewport_size({"width": 1366, "height": 768})
+        page.goto(f"{BASE}{path}")
+        page.wait_for_load_state("load")
+        count = page.locator("main button:visible").count()
+        for i in range(min(count, 30)):
+            page.goto(f"{BASE}{path}")
+            page.wait_for_load_state("load")
+            page.wait_for_timeout(200)
+            buttons = page.locator("main button:visible")
+            if i >= buttons.count():
+                break
+            b = buttons.nth(i)
+            # The option already chosen (a tab, a radio, the current question) rightly changes nothing.
+            if b.is_disabled() or b.evaluate("e => ['aria-selected', 'aria-checked', 'aria-pressed'].some(a => e.getAttribute(a) === 'true') || e.hasAttribute('aria-current')"):
+                continue
+            name = (b.get_attribute("aria-label") or b.inner_text()).strip()[:40]
+            before = page_state(page)
+            b.click()
+            page.wait_for_timeout(400)
+            if page_state(page) == before:
+                dead.append(f"{path}: {name!r}")
+            pressed += 1
+    assert not dead, f"buttons that do nothing: {dead}"
+    print(f"  {len(seen)} screens at phone and laptop: load cleanly, fit, {len(links_ok)} distinct links all work, {pressed} buttons all do something")
+
+    # The presenter walk, from the first screen to the last, then Reset.
+    steps = re.findall(r'\{ href: "(/[^"]*)", caption: "([^"]*)" \}', (ROOT / "lib/nav.ts").read_text())
+    page.set_viewport_size({"width": 1366, "height": 768})
+    page.goto(f"{BASE}/?presenter=1")
+    page.get_by_test_id("walk").wait_for()
+    for i, (href, caption) in enumerate(steps):
+        here = page.evaluate("location.pathname")
+        # /test on the presenter link opens the finished sample straight away.
+        assert here == href or (href == "/test" and here == "/test/report"), f"step {i + 1}: at {here}, not {href}"
+        if not here.startswith("/lesson") and here == href:
+            assert page.get_by_test_id("walk-caption").inner_text() == f"{i + 1}/{len(steps)}: {caption}", page.get_by_test_id("walk-caption").inner_text()
+        if i == len(steps) - 1:
+            assert page.get_by_text("The end").is_visible()
+            break
+        if href == "/test":  # already on the report: its own step is next
+            continue
+        before = page.url
+        page.get_by_test_id("walk-next").click()
+        page.wait_for_function("b => location.href !== b", arg=before)
+        page.wait_for_load_state("load")
+    page.evaluate("sessionStorage.setItem('test:last', '{}'); sessionStorage.setItem('start:stage', '{}')")
+    page.get_by_role("button", name="Reset the walk").click()
+    page.wait_for_function("() => location.pathname === '/'")
+    kept = page.evaluate("['test:last', 'start:stage', 'start:test'].filter(k => sessionStorage.getItem(k) !== null)")
+    assert not kept, f"Reset kept {kept}"
+    assert page.get_by_test_id("walk-caption").inner_text().startswith("1/"), "Reset did not go back to the start"
+    print(f"  presenter walk: {len(steps)} steps in order with their captions, The end, then Reset clears the tab and starts over")
+
+
+def numbers(page):
+    """Meera's figures read off every screen that shows them, compared with each other."""
+    num = lambda pattern, text: re.search(pattern, text).groups()
+    page.set_viewport_size({"width": 1366, "height": 768})
+    page.goto(f"{BASE}/home")
+    home_week = page.get_by_test_id("home-week").inner_text()
+    home_test = page.get_by_test_id("home-test").inner_text()
+    minutes, = num(r"(\d+) min", home_week)
+    days, = num(r"On (\d) of 7", home_week)
+    marks, out_of = num(r"(-?\d+) of (\d+)", home_test)
+    acc, = num(r"Accuracy (\d+)%", home_test)
+    tomorrow, = num(r"Tomorrow: (.+)", page.locator("main").inner_text())
+
+    page.goto(f"{BASE}/test/report")
+    assert page.get_by_test_id("marks").inner_text() == marks and page.get_by_test_id("accuracy").inner_text() == f"{acc}%", "test report"
+    right, attempted = num(r"(\d+) right out of (\d+) attempted", page.locator("main").inner_text())
+    total, = num(r"Attempted \d+ of (\d+)", page.locator("main").inner_text())
+
+    page.goto(f"{BASE}/practice")
+    assert f"Cell: {marks} of {out_of} marks, {right} of {total} right, accuracy {acc}%" in page.get_by_test_id("practice-last").inner_text(), "practice"
+
+    page.goto(f"{BASE}/report")
+    report = " ".join(page.locator("main").inner_text().split())
+    hours = int(minutes) // 60
+    for fact in (f"studied on {days} days", f"{hours} hours {int(minutes) - 60 * hours} minutes", f"Cell: {marks} of {out_of} marks, accuracy {acc}%",
+                 f"{int(total) - int(right)} test questions", f"Next {tomorrow}"):
+        assert fact in report, f"parent report: {fact!r} not in {report!r}"
+
+    page.goto(f"{BASE}/mistakes")
+    assert page.get_by_test_id("mistake").count() == int(total) - int(right), "mistakes"
+    wrong = int(attempted) - int(right)
+    assert f"{wrong} wrong, {int(total) - int(attempted)} left blank" in page.get_by_test_id("mistakes-summary").inner_text()
+
+    page.goto(f"{BASE}/mentor")
+    signals = page.get_by_test_id("mentor-signals").inner_text()
+    for fact in (f"Missed {7 - int(days)} days", f"Last test: {marks} of {out_of}, accuracy {acc}%", f"{wrong} marks lost"):
+        assert fact in signals, f"mentor: {fact!r}"
+
+    page.goto(f"{BASE}/test/answers")
+    assert page.locator("[data-tab=wrong]").inner_text().split()[-1] == str(wrong)
+    assert page.locator("[data-tab=correct]").inner_text().split()[-1] == right
+
+    page.goto(f"{BASE}/home?view=roadmap")
+    page.get_by_test_id("roadmap-summary").wait_for()
+    page.goto(f"{BASE}/roadmap")
+    assert page.locator("[data-step]").first.get_attribute("data-step") == LESSON["title"], "Meera's roadmap does not start with today's lesson"
+    page.goto(f"{BASE}/diagnostic/result")
+    assert "Meera" in page.get_by_test_id("first-summary").inner_text()
+    print(f"  Home, test report, answers, Practice, Mistakes, parent report and mentor agree: {marks} of {out_of}, "
+          f"{right} right, {wrong} wrong, accuracy {acc}%, {minutes} min on {days} days, next {tomorrow}")
+
+
+PARTS = {f.__name__: f for f in (walk, numbers, mentor, mistakes, homeprogress, myroadmap, resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large, usage, diagrams, invite, colour, together, landing, planner, test)}
 
 if __name__ == "__main__":
     part = sys.argv[1]
