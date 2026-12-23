@@ -6,9 +6,9 @@ import { FullRoadmap } from "@/components/full-roadmap";
 import { HomeTabs } from "@/components/home-tabs";
 import { LessonStatus } from "@/components/lesson-status";
 import { Path, Stop } from "@/components/roadmap-line";
+import { AppHeader } from "@/components/app-header";
 import { SampleLabel } from "@/components/sample-label";
 import { textLink } from "@/components/sample-screen";
-import { TextSize } from "@/components/text-size";
 import lesson from "@/content/cell-lesson.json";
 import sample from "@/content/sample.json";
 import timings from "@/content/cell-timings.json";
@@ -25,8 +25,6 @@ const cell = readFileSync(path.join(process.cwd(), "public/diagrams/animal-cell.
 // Today is a Biology day: the path is drawn in the Biology colour.
 const bio = "var(--bio)";
 const detail = "text-small text-muted-foreground md:text-body";
-const navLink =
-  "rounded-lg px-2.5 py-1.5 text-small font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-3 focus-visible:outline-ring md:text-body";
 const stop = "relative grid grid-cols-[3rem_1fr] gap-x-4 pb-7 last:pb-0 lg:grid-cols-1 lg:grid-rows-[3rem_auto] lg:gap-y-5 lg:pb-0";
 const stopTitle = "text-body leading-snug font-semibold text-balance md:text-h2";
 
@@ -34,28 +32,7 @@ export default async function HomePage({ searchParams }: PageProps<"/home">) {
   const { view } = await searchParams;
   return (
     <main className="enter mx-auto flex min-h-dvh w-full max-w-6xl flex-col gap-6 px-5 py-4 md:gap-10 md:px-10 md:py-6">
-      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <p className="flex items-center gap-2 font-heading text-h2 leading-none font-bold">
-          <span aria-hidden className="flex gap-1">
-            <span className="size-2.5 rounded-full bg-bio" />
-            <span className="size-2.5 rounded-full bg-phy" />
-            <span className="size-2.5 rounded-full bg-chem" />
-          </span>
-          LearnWithAI
-        </p>
-        <nav aria-label="More" className="-mx-2.5 flex flex-wrap items-center gap-1 md:gap-2">
-          <Link href="/report" className={navLink}>
-            Parent report
-          </Link>
-          <Link href="/progress" className={navLink}>
-            My progress
-          </Link>
-          <Link href="/menu" className={navLink}>
-            Menu
-          </Link>
-          <TextSize className="ml-2 max-md:hidden" />
-        </nav>
-      </header>
+      <AppHeader />
 
       <h1 className="sr-only">{student.name}&rsquo;s plan</h1>
       <HomeTabs

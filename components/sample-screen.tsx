@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, type LucideIcon } from "lucide-react";
+import { AppMenu } from "@/components/app-menu";
 import { SampleLabel } from "@/components/sample-label";
 import { TextSize } from "@/components/text-size";
 import { buttonVariants } from "@/components/ui/button";
@@ -35,6 +36,7 @@ export function SampleScreen({ title, back = { href: HOME, name: "Home" }, sampl
         <p className="mr-auto font-semibold">{title}</p>
         {sample && <SampleLabel />}
         <TextSize className="max-md:hidden" />
+        <AppMenu />
       </header>
       {children}
     </main>

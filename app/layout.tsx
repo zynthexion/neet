@@ -5,6 +5,7 @@ import "@fontsource/baloo-chettan-2/700.css";
 import "@fontsource/kalam/latin-400.css";
 import "./globals.css";
 import { TEXT_SIZE_SCRIPT } from "@/components/text-size";
+import { PresenterWalk } from "@/components/presenter-walk";
 import { UsageBar } from "@/components/usage-bar";
 
 export const metadata: Metadata = {
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: TEXT_SIZE_SCRIPT }} />
         <UsageBar />
         {children}
+        <PresenterWalk />
       </body>
     </html>
   );

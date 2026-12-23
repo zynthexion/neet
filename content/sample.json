@@ -1,7 +1,7 @@
 {
-  "note": "Invented data for the mock screens. Anu is not a real student. Screens that use this file must show the Sample data label. Chapter topics are short names in our own words, not textbook headings.",
+  "note": "Invented data for the mock screens. Meera is not a real student (Anu, the classmate in Study together, is not real either). Screens that use this file must show the Sample data label. Chapter topics are short names in our own words, not textbook headings.",
   "student": {
-    "name": "Anu",
+    "name": "Meera",
     "class": "Class 11",
     "exam": "NEET"
   },

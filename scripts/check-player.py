@@ -1187,7 +1187,7 @@ def mock(page):
         text = page.locator("main").inner_text()
         assert not re.search("[\u0d00-\u0d7f]|₹|rank|guarantee|predict", text, re.I), text
         # Everything that can be tapped goes somewhere. The tabs and the Large text switch work for real.
-        assert page.locator("main button:not([role=tab])").filter(has_not_text="Large text").count() == 0
+        assert page.locator("main button:not([role=tab]):not(header button)").filter(has_not_text="Large text").count() == 0
         for href in page.locator("main a").evaluate_all("all => all.map(a => a.href)"):
             assert page.request.get(href).ok, href
     text = " ".join(text.split())  # the report
@@ -1240,12 +1240,12 @@ def screens(page):
             text = text.replace(planner.inner_text(), "")
         assert not re.search("[\u0d00-\u0d7f]|₹|rank|guarantee|predict|720", text, re.I), f"{path}: {text}"
         # Tabs and a chapter that opens are fine: they only show more of the same screen. Large text works for real.
-        assert page.locator("main button:not([role=tab]):not([data-testid=planner] button), main form, main input:not([readonly])").filter(has_not_text="Large text").count() == 0, path
+        assert page.locator("main button:not([role=tab]):not([data-testid=planner] button):not(header button), main form, main input:not([readonly])").filter(has_not_text="Large text").count() == 0, path
         for href in page.locator("main a").evaluate_all("all => all.map(a => a.href)"):
             assert page.request.get(href).ok, f"{path}: {href}"
             if path == "menu":
                 reached.add(href.removeprefix(BASE).strip("/"))
-    missing = {*NEW_SCREENS, "", "home", "home?view=roadmap", "lesson/cell", "doubt", "progress", "report"} - {"menu"} - reached
+    missing = {*NEW_SCREENS, "", "home", "roadmap", "lesson/cell", "doubt", "progress", "report"} - {"menu"} - reached
     assert not missing, f"Not in the menu: {missing}"
 
     # The same student, with the same plan, on every screen.
@@ -1271,10 +1271,12 @@ def screens(page):
 
     # A new student, from the first screen to the lesson.
     page.goto(f"{BASE}/welcome")
-    for name in ("Create account", "Create account", "Go to the result", "See today’s plan", "Menu", "Full roadmap", "Open the lesson"):
+    for name in ("Create account", "Create account", "Go to the result", "See today’s plan"):
         before = page.url
         page.get_by_role("link", name=name).click()
         page.wait_for_function("before => location.href !== before", arg=before)
+    page.get_by_role("button", name="Menu").click()
+    page.get_by_role("dialog", name="Menu").get_by_role("link", name="Cell lesson").click()
     page.wait_for_url("**/lesson/cell")
     print("  labelled, consistent, and every link works")
 
@@ -1287,7 +1289,7 @@ def screens(page):
             page.screenshot(path=SHOTS / f"{name}-{path.replace('/', '-')}.png", full_page=True)
             size = page.evaluate("[document.documentElement.scrollWidth, document.documentElement.scrollHeight]")
             # Subjects is a long list, and the test result carries the planner below it, so both may scroll.
-            if size[0] > width or (width >= 1000 and size[1] > height and path not in ("subjects", "diagnostic/result")):
+            if size[0] > width or (width >= 1000 and size[1] > height and path not in ("subjects", "diagnostic/result", "menu")):
                 tall.append(f"{name} {path}: {size}")
     assert not tall, tall
     print("  all fit every screen")
