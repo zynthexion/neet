@@ -1227,7 +1227,7 @@ def mock(page):
     print("  both fit every screen")
 
 
-NEW_SCREENS = ("welcome", "login", "signup", "consent", "subjects", "practice", "together", "mentor", "profile", "menu")
+NEW_SCREENS = ("welcome", "login", "signup", "consent", "subjects", "practice", "together", "mentor", "plans", "profile", "menu")
 
 
 def screens(page):
@@ -1305,7 +1305,7 @@ def screens(page):
             page.screenshot(path=SHOTS / f"{name}-{path.replace('/', '-')}.png", full_page=True)
             size = page.evaluate("[document.documentElement.scrollWidth, document.documentElement.scrollHeight]")
             # Subjects is a long list, and the test result carries the planner below it, so both may scroll.
-            if size[0] > width or (width >= 1000 and size[1] > height and path not in ("subjects", "diagnostic/result", "menu")):
+            if size[0] > width or (width >= 1000 and size[1] > height and path not in ("subjects", "diagnostic/result", "menu", "plans")):
                 tall.append(f"{name} {path}: {size}")
     assert not tall, tall
     print("  all fit every screen")

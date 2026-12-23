@@ -288,7 +288,7 @@ export function LandingPage() {
       <FormulaStrip />
 
       {/* 10. Beta */}
-      <section aria-labelledby="beta-h" className={cn(section, "relative")}>
+      <section id="beta" aria-labelledby="beta-h" className={cn(section, "relative scroll-mt-6")}>
         <Reveal className={column}>
           <h2 id="beta-h" className={heading}>
             Join the free beta

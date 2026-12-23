@@ -24,6 +24,8 @@ export default function ProfilePage() {
           </div>
           <div className="flex flex-wrap gap-3">
             <GoTo href="/report">Parent report</GoTo>
+            <GoTo href="/plans" quiet>Plans</GoTo>
+            <GoTo href="/consent" quiet>Parent consent</GoTo>
             <GoTo href="/welcome" quiet>Log out</GoTo>
           </div>
         </section>

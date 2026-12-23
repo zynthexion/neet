@@ -38,8 +38,14 @@ from the same second.
   subject teacher" path (the hand-off itself is mocked)
 - Calculator check for numericals
 
-**Mock screens, sample data only:** welcome, login, sign-up, first test (diagnostic)
-and its result, today's plan and the full roadmap (the Cell chapter is live), subjects, practice and tests, profile, parent report. They show
+**Mock screens, sample data only:** welcome, login, sign-up, parent consent, stage and test
+plan, first test (diagnostic) and its result, today's plan and the full roadmap (the Cell chapter
+is live), subjects, practice and tests, mistakes to revise, study together, profile, parent
+report, mentor view, plans. One sample student, Meera; every number on these screens is worked
+out from the same sample files, so screens agree. The first test is a short timed test per stage
+from our own question bank (20 drafts marked `reviewed: false`), worked out in the browser; the
+roadmap follows the stage, tags and first test (`lib/roadmap.ts`). Nothing is saved or sent.
+`?presenter=1` adds a "Next step" walk through the whole story, with a Reset button. They show
 how the full app will look: fields are filled in and read-only, and nothing is saved or
 sent. Menu on Home lists every screen. They are not part of the demo script.
 The "Invite classmate" preview on the lesson is also a mock: presenter link only, labelled
@@ -213,7 +219,10 @@ arithmetic.
   only from rates Jino fills in (`lib/ai-rates.ts`). Never on the presenter link or in
   front of investors.
 - No rank or result guarantees.
-- Do not put prices, budget or cost figures in the app; prices are still proposals.
+- Do not put prices, budget or cost figures in the app; prices are still proposals. The Plans
+  page (`/plans`) compares what each plan includes only: every price reads "To be tested in
+  pilot", there are no ₹ figures, voice minutes or buy buttons, and "Join the beta" leads to the
+  landing page form.
 - "Kerala's first" is our claim, not a verified fact. Keep it out of the app unless
   asked.
 
