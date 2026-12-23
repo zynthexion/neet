@@ -193,6 +193,11 @@ export function TestReport({ all, sample, presenter, name }: Props) {
         <Link href={`/test/answers${q}`} className={cn(buttonVariants(), "h-12 rounded-xl bg-ink px-6 text-body font-semibold text-white hover:bg-ink/90")}>
           See every answer <ArrowRight className="size-5" />
         </Link>
+        {!presenter && s.correct < s.total && (
+          <Link href="/mistakes" className={cn(buttonVariants({ variant: "outline" }), "h-12 rounded-xl px-6 text-body font-semibold")}>
+            Try my mistakes again
+          </Link>
+        )}
         <Link href="/test" className={cn(buttonVariants({ variant: "outline" }), "h-12 rounded-xl px-6 text-body font-semibold")}>
           Take another test
         </Link>

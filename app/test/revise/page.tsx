@@ -10,12 +10,12 @@ export const metadata: Metadata = { title: "Revise a slide" };
 
 /** One lesson slide on its own, with all its pen marks. It doesn't change the lesson or its progress. */
 export default async function RevisePage({ searchParams }: PageProps<"/test/revise">) {
-  const { slide: id, presenter } = await searchParams;
+  const { slide: id, presenter, from } = await searchParams;
   const i = lesson.slides.findIndex((s) => s.id === id);
   if (i === -1) notFound();
   const slide = lesson.slides[i];
   return (
-    <SampleScreen title="Revise" back={{ href: `/test/report${presenter === "1" ? "?presenter=1" : ""}`, name: "Test report" }} sample={false}>
+    <SampleScreen title="Revise" back={from === "mistakes" ? { href: "/mistakes", name: "Mistakes" } : { href: `/test/report${presenter === "1" ? "?presenter=1" : ""}`, name: "Test report" }} sample={false}>
       <div className="enter flex flex-1 flex-col justify-center gap-6">
         <p className="text-body font-semibold text-muted-foreground">
           Cell lesson, slide {i + 1} of {lesson.slides.length}

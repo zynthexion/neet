@@ -1226,7 +1226,7 @@ def mock(page):
     print("  both fit every screen")
 
 
-NEW_SCREENS = ("welcome", "login", "signup", "consent", "subjects", "practice", "profile", "menu")
+NEW_SCREENS = ("welcome", "login", "signup", "consent", "subjects", "practice", "together", "profile", "menu")
 
 
 def screens(page):
@@ -1247,7 +1247,7 @@ def screens(page):
             assert page.request.get(href).ok, f"{path}: {href}"
             if path == "menu":
                 reached.add(href.removeprefix(BASE).strip("/"))
-    missing = {*NEW_SCREENS, "", "home", "roadmap", "lesson/cell", "doubt", "progress", "report", "start/stage", "start/plan", "diagnostic/result"} - {"menu"} - reached
+    missing = {*NEW_SCREENS, "", "home", "roadmap", "lesson/cell", "doubt", "progress", "report", "start/stage", "start/plan", "diagnostic/result", "mistakes", "test"} - {"menu"} - reached
     assert not missing, f"Not in the menu: {missing}"
 
     # The same student, with the same plan, on every screen.
@@ -2541,7 +2541,44 @@ def homeprogress(page):
     print("  Practice, the test report and the answers show the same sample test, labelled, until one is taken")
 
 
-PARTS = {f.__name__: f for f in (homeprogress, resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large, usage, diagrams, invite, colour, together, landing, planner, test)}
+def mistakes(page):
+    """Mistakes to revise: Meera's misses (labelled) until a test here; Try again checks the tap; Revise opens the slide."""
+    last = sample_last()
+    cell = json.loads((ROOT / "content/cell-questions.json").read_text())
+    bank = {q["id"]: q for q in cell["topic"] + cell["skip"]}
+    page.goto(f"{BASE}/mistakes")
+    summary = page.get_by_test_id("mistakes-summary")
+    blank = last["total"] - last["right"] - last["wrong"]
+    assert summary.inner_text() == f"{last['wrong'] + blank} from {SAMPLE['student']['name']}’s last test: {last['wrong']} wrong, {blank} left blank.", summary.inner_text()
+    assert "Sample data" in page.get_by_test_id("sample-banner").inner_text()
+    cards = page.get_by_test_id("mistake")
+    assert cards.count() == last["wrong"] + blank
+    # A wrong second try, then once more and right.
+    card = cards.first
+    q = next(q for q in bank.values() if q["question"] == card.locator("h2").inner_text())
+    card.get_by_role("button", name="Try again").click()
+    card.get_by_role("radio").nth((q["answer"] + 1) % len(q["options"])).click()
+    assert card.get_by_test_id("try-result").inner_text().startswith("Not yet.")
+    card.get_by_role("button", name="Try once more").click()
+    card.get_by_role("radio").nth(q["answer"]).click()
+    assert card.get_by_test_id("try-result").inner_text().startswith("Right this time.")
+    assert summary.inner_text().endswith("1 right on a second try.")
+    card.get_by_role("link", name="Revise this slide").click()
+    page.wait_for_url("**/test/revise?slide=*&from=mistakes")
+    page.get_by_test_id("revise-slide").wait_for()
+    assert page.locator("header a[href='/mistakes']").count(), "Revise does not lead back to the mistakes"
+    # A test taken in this tab replaces the sample: one question, left blank.
+    page.evaluate("sessionStorage.setItem('test:last', JSON.stringify({ids: ['skip-1'], responses: [{choice: null, seconds: 3, marked: false}]}))")
+    page.goto(f"{BASE}/mistakes")
+    page.get_by_test_id("mistake").first.wait_for()
+    assert page.get_by_test_id("sample-banner").count() == 0 and page.get_by_test_id("mistake").count() == 1
+    for w, h in ((390, 844), (1366, 768)):
+        page.set_viewport_size({"width": w, "height": h})
+        assert page.evaluate("document.documentElement.scrollWidth") <= w
+    print(f"  {last['wrong'] + blank} of Meera's misses, labelled; a second try is checked; Revise opens the slide and comes back")
+
+
+PARTS = {f.__name__: f for f in (mistakes, resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large, usage, diagrams, invite, colour, together, landing, planner, test)}
 
 if __name__ == "__main__":
     part = sys.argv[1]
