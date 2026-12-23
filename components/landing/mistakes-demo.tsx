@@ -28,16 +28,16 @@ export function MistakesDemo({ question }: Props) {
           <li
             key={d.day}
             className={cn(
-              "flex items-center gap-3 rounded-xl border px-4 py-3",
+              "grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1 rounded-xl border px-4 py-3 sm:flex",
               i >= step && "invisible",
               i < step && "nudge-in",
               d.right ? "border-bio bg-bio-wash text-bio-deep" : "border-chem/40 bg-chem-wash text-chem-deep",
             )}
           >
             {d.right ? <Check aria-hidden className="size-5 shrink-0" /> : <X aria-hidden className="size-5 shrink-0" />}
-            <span className="w-28 shrink-0 text-small font-semibold">{d.day}</span>
-            <span className="flex-1 font-semibold">{d.chosen}</span>
-            <span className="text-small">{d.right ? "Got it. Off the list." : "Comes back later"}</span>
+            <span className="text-small font-semibold sm:w-28 sm:shrink-0">{d.day}</span>
+            <span className="col-start-2 col-end-4 row-start-2 font-semibold sm:flex-1">{d.chosen}</span>
+            <span className="text-right text-small sm:text-left">{d.right ? "Got it. Off the list." : "Comes back later"}</span>
           </li>
         ))}
       </ol>
