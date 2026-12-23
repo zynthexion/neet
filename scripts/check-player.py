@@ -1227,7 +1227,7 @@ def mock(page):
     print("  both fit every screen")
 
 
-NEW_SCREENS = ("welcome", "login", "signup", "consent", "subjects", "practice", "together", "profile", "menu")
+NEW_SCREENS = ("welcome", "login", "signup", "consent", "subjects", "practice", "together", "mentor", "profile", "menu")
 
 
 def screens(page):
@@ -2579,7 +2579,26 @@ def mistakes(page):
     print(f"  {last['wrong'] + blank} of Meera's misses, labelled; a second try is checked; Revise opens the slide and comes back")
 
 
-PARTS = {f.__name__: f for f in (mistakes, homeprogress, myroadmap, resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large, usage, diagrams, invite, colour, together, landing, planner, test)}
+def mentor(page):
+    """Mentor view: study signals only, each worked out from the same sample data as the other screens."""
+    last = sample_last()
+    minutes = SAMPLE["week"]["minutes"]
+    missed = [d["day"] for d in minutes if d["minutes"] == 0]
+    revise = sum(t["status"] == "revise" for s in SAMPLE["subjects"] for c in s["chapters"] for t in c.get("topics", []))
+    page.goto(f"{BASE}/mentor")
+    signals = page.get_by_test_id("mentor-signals").inner_text()
+    for fact in (f"Missed {len(missed)} days this week", " and ".join(missed), f"Last test: {last['marks']} of {4 * last['total']}, accuracy {last['accuracy']}%",
+                 f"{last['wrong']} marks lost to wrong answers", f"{revise} topics marked Revise"):
+        assert fact in signals, f"{fact!r} not in {signals!r}"
+    flags = page.locator("[data-flag=true]").count()
+    assert page.get_by_test_id("mentor-summary").inner_text().startswith(f"{flags} of 4 study signals"), "the summary does not count the flags"
+    text = page.locator("main").inner_text()
+    assert not re.search("distress|anxious|stress|mood|feel|Tele-MANAS|14416", text, re.I), "the mentor view goes beyond study"
+    assert page.get_by_text("Coming in pilot").is_visible() and page.get_by_text("Sample data", exact=True).is_visible()
+    print(f"  {flags} of 4 signals flagged, all from the sample week and the last test; study only")
+
+
+PARTS = {f.__name__: f for f in (mentor, mistakes, homeprogress, myroadmap, resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large, usage, diagrams, invite, colour, together, landing, planner, test)}
 
 if __name__ == "__main__":
     part = sys.argv[1]
