@@ -31,6 +31,7 @@ import {
 import type { Line } from "@/lib/line";
 import type { Question } from "@/lib/questions";
 import { cn } from "@/lib/utils";
+import { HOME } from "@/lib/routes";
 
 type Phase = "loading" | "paused" | "playing" | "hand" | "check" | "discuss" | "skip" | "done" | "error";
 
@@ -342,7 +343,7 @@ export function LessonPlayer({
 
       <header className="flex min-h-9 items-center gap-3 text-body">
         <Link
-          href="/"
+          href={HOME}
           aria-label="Home"
           className="-m-2 rounded-lg p-2 focus-visible:outline-3 focus-visible:outline-ring"
         >

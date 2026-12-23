@@ -30,14 +30,14 @@ const working: Item[] = [
 ];
 // In the order a new student meets them. The colours take turns, so neighbours differ.
 const samples: Item[] = [
-  ["Landing page", "/landing", Megaphone, "chem"],
+  ["Landing page", "/", Megaphone, "chem"],
   ["Welcome", "/welcome", Sparkles, "bio"],
   ["Create account", "/signup", UserPlus, "phy"],
   ["Log in", "/login", LogIn, "chem"],
   ["First test", "/diagnostic", ClipboardList, "bio"],
   ["First test result", "/diagnostic/result", ChartColumn, "phy"],
-  ["Today’s plan", "/", CalendarDays, "chem"],
-  ["Full roadmap", "/?view=roadmap", MapIcon, "bio"],
+  ["Today’s plan", "/home", CalendarDays, "chem"],
+  ["Full roadmap", "/home?view=roadmap", MapIcon, "bio"],
   ["Subjects", "/subjects", BookOpen, "phy"],
   ["Practice and tests", "/practice", PencilLine, "chem"],
   ["Parent report", "/report", FileText, "bio"],

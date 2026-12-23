@@ -14,6 +14,7 @@ import type { Skip } from "@/lib/lesson";
 import type { Line } from "@/lib/line";
 import type { Question } from "@/lib/questions";
 import { cn } from "@/lib/utils";
+import { HOME } from "@/lib/routes";
 
 const bigButton = "h-12 rounded-xl px-6 text-body font-semibold md:h-14 md:px-8";
 
@@ -302,7 +303,7 @@ export function TopicResult({ topic, revise, onWatchAgain, withAnu }: ResultProp
         </p>
       </div>
       <div className="flex flex-col gap-3 md:flex-row">
-        <Link href="/" className={cn(buttonVariants(), bigButton, "bg-ink text-white hover:bg-ink/90")}>
+        <Link href={HOME} className={cn(buttonVariants(), bigButton, "bg-ink text-white hover:bg-ink/90")}>
           Back to Home
         </Link>
         <Link href="/progress" className={cn(buttonVariants({ variant: "secondary" }), bigButton)}>

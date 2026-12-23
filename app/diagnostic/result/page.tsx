@@ -1,6 +1,8 @@
 import { GoTo, heading, lead, SampleScreen, Score, card } from "@/components/sample-screen";
 import { cn } from "@/lib/utils";
 import sample from "@/content/sample.json";
+import { HOME } from "@/lib/routes";
+import { StudyPlanner } from "@/components/study-planner";
 
 const { student, diagnostic } = sample;
 const { each, first, later } = diagnostic;
@@ -17,9 +19,9 @@ export default function DiagnosticResultPage() {
         <section className="flex flex-col gap-5 md:gap-8">
           <h1 className={heading}>Start with the cell.</h1>
           <p className={lead}>
-            {student.name} got {correct} of {all.length * each} Biology questions right. The topics with the fewest right answers come first.
+            {student.name} got {correct} of {all.length * each} Biology questions right. The topics with the fewest right answers come first. Tell us your aim and your time, and we&rsquo;ll plan the rest.
           </p>
-          <GoTo href="/">See today&rsquo;s plan</GoTo>
+          <GoTo href={HOME}>See today&rsquo;s plan</GoTo>
         </section>
         <div className="flex flex-col gap-4">
           <section className={cn(card, list)}>
@@ -38,6 +40,9 @@ export default function DiagnosticResultPage() {
               ))}
             </ul>
           </section>
+        </div>
+        <div className="lg:col-span-2">
+          <StudyPlanner first={first.map((t) => t.topic)} />
         </div>
       </div>
     </SampleScreen>

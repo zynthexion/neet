@@ -15,7 +15,7 @@ export function HomeTabs({ initial, label, intro, today, roadmap }: Props) {
       value={view}
       onValueChange={(next: View) => {
         setView(next);
-        history.replaceState(null, "", next === "roadmap" ? "/?view=roadmap" : "/");
+        history.replaceState(null, "", next === "roadmap" ? "/home?view=roadmap" : "/home");
       }}
       className="flex flex-1 flex-col gap-8 md:gap-12"
     >

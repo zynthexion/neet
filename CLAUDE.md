@@ -15,7 +15,7 @@ a correct spoken answer with the working on a Smartboard, then resumes the lesso
 from the same second.
 
 ### Demo script
-1. Home: today's roadmap (sample data). Open the Cell lesson.
+1. Home (`/home`): today's roadmap (sample data). Open the Cell lesson.
 2. Narrated slides play, with English subtitles.
 3. Tap Raise Hand. The lesson pauses and its position is saved.
 4. Ask a Cell doubt in Manglish, by push-to-talk or typing.
@@ -47,9 +47,12 @@ The "Invite classmate" preview on the lesson is also a mock: presenter link only
 "Study together" run, also presenter only: Anu (sample data) joins, answers her end question
 wrong as scripted, and the presenter explains it by voice, checked live. No networking. Group
 rooms stay unbuilt.
-The landing page (`/landing`) tells the product story for investors: sample data and saved audio
+The landing page is the front page (`/`). It tells the product story: sample data and saved audio
 only, every unbuilt feature labelled "Coming in pilot", and a beta sign-up form that sends and saves
-nothing. It is not linked from Home and not part of the demo script.
+nothing. Its Log in and Join buttons lead through the sample login or sign-up to the first test and
+its result. The result has a study planner (target mark out of 720, hours a day, time left): it works
+in the browser and saves nothing, labelled Sample data, and never promises marks or ranks. The
+student's Home is `/home`. None of this is part of the demo script.
 
 **Do not build:** real login or accounts, payments, pricing pages, database, group rooms,
 a working mock-test engine, student offline app (downloading lessons to a phone), Android app, admin

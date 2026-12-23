@@ -319,7 +319,7 @@ def check(page):
     everything = {"heard": list(range(len(LESSON["slides"]))), "known": []}
 
     def to_question(progress=everything):
-        page.goto(BASE)
+        page.goto(f"{BASE}/home")
         page.evaluate("p => { localStorage.clear(); localStorage.setItem('progress:cell', JSON.stringify(p)) }", progress)
         open_lesson(page, presenter=False)
         button(page, "Go to slide 7:").click()
@@ -410,7 +410,7 @@ def stored(page):
 
 def start_with(page, progress):
     """The student's own view of the lesson, with this progress already saved."""
-    page.goto(BASE)
+    page.goto(f"{BASE}/home")
     page.evaluate("p => { localStorage.clear(); localStorage.setItem('progress:cell', JSON.stringify(p)) }", progress)
     open_lesson(page, presenter=False)
 
@@ -631,7 +631,7 @@ def progress(page):
     empty = {"asked": [], "wrong": 0, "replay": None, "result": None}
 
     def show(saved):
-        page.goto(BASE)
+        page.goto(f"{BASE}/home")
         page.evaluate("p => { localStorage.clear(); if (p) localStorage.setItem('progress:cell', JSON.stringify(p)) }", saved)
         page.get_by_role("link", name="My progress").click()
         page.get_by_text("From this laptop").wait_for()
@@ -1145,7 +1145,7 @@ def mic(page):
 
 def home(page):
     """Asking a doubt from Home, outside any lesson."""
-    page.goto(BASE)
+    page.goto(f"{BASE}/home")
     assert page.get_by_test_id("lesson-status").inner_text().startswith("Lesson,")
     page.get_by_role("link", name="Ask a doubt").click()
     page.get_by_text("What’s your doubt?").wait_for()
@@ -1181,7 +1181,7 @@ def mock(page):
     """Home and the parent report: labelled as samples, adding up, and fitting every screen."""
     week = SAMPLE["week"]
     minutes = [d["minutes"] for d in week["minutes"]]
-    for path in ("", "/report"):
+    for path in ("/home", "/report"):
         page.goto(f"{BASE}{path}")
         assert page.get_by_text("Sample data", exact=True).is_visible(), f"{path}: no Sample data label"
         text = page.locator("main").inner_text()
@@ -1206,7 +1206,7 @@ def mock(page):
 
     for name, (width, height) in SCREENS.items():
         page.set_viewport_size({"width": width, "height": height})
-        for path, shot in (("", "home"), ("/report", "report")):
+        for path, shot in (("/home", "home"), ("/report", "report")):
             page.goto(f"{BASE}{path}")
             page.wait_for_timeout(1000)
             page.screenshot(path=SHOTS / f"{name}-{shot}.png", full_page=True)
@@ -1232,16 +1232,20 @@ def screens(page):
     reached = set()
     for path in NEW_SCREENS:
         page.goto(f"{BASE}/{path}")
-        assert page.get_by_text("Sample data", exact=True).is_visible(), f"{path}: no Sample data label"
+        assert page.get_by_text("Sample data", exact=True).first.is_visible(), f"{path}: no Sample data label"
         text = page.locator("main").inner_text()
+        # The planner on the first-test result is the one working part: it may name the 720 the target is out of.
+        planner = page.get_by_test_id("planner")
+        if planner.count():
+            text = text.replace(planner.inner_text(), "")
         assert not re.search("[\u0d00-\u0d7f]|₹|rank|guarantee|predict|720", text, re.I), f"{path}: {text}"
         # Tabs and a chapter that opens are fine: they only show more of the same screen. Large text works for real.
-        assert page.locator("main button:not([role=tab]), main form, main input:not([readonly])").filter(has_not_text="Large text").count() == 0, path
+        assert page.locator("main button:not([role=tab]):not([data-testid=planner] button), main form, main input:not([readonly])").filter(has_not_text="Large text").count() == 0, path
         for href in page.locator("main a").evaluate_all("all => all.map(a => a.href)"):
             assert page.request.get(href).ok, f"{path}: {href}"
             if path == "menu":
                 reached.add(href.removeprefix(BASE).strip("/"))
-    missing = {*NEW_SCREENS, "", "?view=roadmap", "lesson/cell", "doubt", "progress", "report", "landing"} - {"menu"} - reached
+    missing = {*NEW_SCREENS, "", "home", "home?view=roadmap", "lesson/cell", "doubt", "progress", "report"} - {"menu"} - reached
     assert not missing, f"Not in the menu: {missing}"
 
     # The same student, with the same plan, on every screen.
@@ -1282,8 +1286,8 @@ def screens(page):
             page.wait_for_timeout(1000)
             page.screenshot(path=SHOTS / f"{name}-{path.replace('/', '-')}.png", full_page=True)
             size = page.evaluate("[document.documentElement.scrollWidth, document.documentElement.scrollHeight]")
-            # Subjects is a long list, so it may scroll.
-            if size[0] > width or (width >= 1000 and size[1] > height and path != "subjects"):
+            # Subjects is a long list, and the test result carries the planner below it, so both may scroll.
+            if size[0] > width or (width >= 1000 and size[1] > height and path not in ("subjects", "diagnostic/result")):
                 tall.append(f"{name} {path}: {size}")
     assert not tall, tall
     print("  all fit every screen")
@@ -1301,11 +1305,11 @@ def roadmap(page):
         return chapter.get_attribute("data-status"), chapter.locator("ol li").evaluate_all("all => all.map(t => t.dataset.status)")
 
     # The tabs: Today's plan first, the address keeps the choice, and a link can open either.
-    page.goto(BASE)
+    page.goto(f"{BASE}/home")
     assert page.get_by_role("tab", name="Today’s plan").get_attribute("aria-selected") == "true"
     page.get_by_role("tab", name="Full roadmap").click()
     page.get_by_test_id("roadmap-summary").wait_for()
-    assert page.url.endswith("/?view=roadmap"), page.url
+    assert page.url.endswith("/home?view=roadmap"), page.url
     page.get_by_role("tab", name="Today’s plan").click()
     page.get_by_role("link", name="Open the Cell lesson").wait_for()
     page.goto(f"{BASE}/roadmap")
@@ -1333,14 +1337,14 @@ def roadmap(page):
     open_lesson(page)
     button(page, "Play lesson").click()
     play_from(page, 30)
-    page.goto(f"{BASE}/?view=roadmap")
+    page.goto(f"{BASE}/home?view=roadmap")
     assert statuses()[0] == "todo", "The presenter link changed the roadmap"
 
     # A student who heard two parts and stopped in the third.
     third = next(l["start"] for l in LINES if l["slide"] == 2) + 3
     start_with(page, {"heard": [0, 1]})
     page.evaluate("([k, t]) => localStorage.setItem(k, t)", [f"resume:cell:{TIMINGS['duration']}", str(third)])
-    page.goto(f"{BASE}/?view=roadmap")
+    page.goto(f"{BASE}/home?view=roadmap")
     want = ["done", "done", "doing"] + ["todo"] * (len(LESSON["slides"]) - 3)
     page.wait_for_function("s => document.querySelector(s).dataset.status === 'doing'", arg=f"li[data-chapter='{cell}']")
     assert statuses() == ("doing", want), statuses()
@@ -1365,7 +1369,7 @@ def script(page):
     """The demo script in order, by tapping only, with no internet. Needs scripts/start-offline.sh."""
     page.set_viewport_size({"width": 1920, "height": 1080})
     cell, physics = SAVED[0], SAVED[-1]
-    page.goto(BASE)
+    page.goto(f"{BASE}/home")
     page.get_by_role("link", name="Open the Cell lesson").click()
     button(page, "Play lesson").click()
     page.wait_for_function("document.querySelector('audio').currentTime > 3")
@@ -1570,7 +1574,7 @@ def livedemo(page):
     shot = lambda name: page.screenshot(path=SHOTS / f"demo-{name}.png")
 
     # 1. Home: today's roadmap, then open the Cell lesson.
-    page.goto(BASE)
+    page.goto(f"{BASE}/home")
     assert page.get_by_text("Sample data", exact=True).is_visible()
     shot("1-home")
     page.get_by_role("link", name="Open the Cell lesson").click()
@@ -1743,7 +1747,7 @@ def large(page):
     """Large text, for the projector: the switch, then every demo screen still fits with it on."""
     is_large = lambda: page.evaluate("document.documentElement.dataset.text === 'large'")
     page.set_viewport_size({"width": 1440, "height": 900})
-    page.goto(BASE)
+    page.goto(f"{BASE}/home")
     page.evaluate("localStorage.clear()")
     page.reload()
     switch = page.get_by_role("button", name="Large text")
@@ -1777,12 +1781,12 @@ def large(page):
     everything = {"heard": list(range(len(LESSON["slides"]))), "known": []}
     for name, (width, height) in sizes.items():
         page.set_viewport_size({"width": width, "height": height})
-        for path in ("", "?view=roadmap", "report", "progress"):
+        for path in ("home", "home?view=roadmap", "report", "progress", ""):
             page.goto(f"{BASE}/{path}")
             page.wait_for_timeout(200)
             assert is_large()
             assert page.evaluate("document.documentElement.scrollWidth") <= width, f"{name} /{path}: sideways scrolling"
-        page.goto(BASE)
+        page.goto(f"{BASE}/home")
         page.evaluate("p => localStorage.setItem('progress:cell', JSON.stringify(p))", everything)
         open_lesson(page, presenter=False)
         button(page, "Go to slide 7:").click()
@@ -1801,14 +1805,14 @@ def usage(page):
     """The AI usage bar: only with ?cost=1, never on the presenter link, and it covers nothing."""
     bar = page.get_by_test_id("usage-bar")
     page.set_viewport_size({"width": 1366, "height": 768})
-    page.goto(BASE)
+    page.goto(f"{BASE}/home")
     assert bar.count() == 0, "Shown without ?cost=1"
     page.request.delete(f"{BASE}/api/usage")
     counts = page.request.get(f"{BASE}/api/usage").json()
     assert counts["chat"]["calls"] == counts["voice"]["calls"] == counts["listening"]["calls"] == 0, counts
     assert set(counts) >= {"since", "chat", "voice", "listening", "cost", "ratesSet", "ratesTotal"}, counts
 
-    page.goto(f"{BASE}/?cost=1")
+    page.goto(f"{BASE}/home?cost=1")
     bar.wait_for()
     page.get_by_text("chat 0 tokens in 0 calls").wait_for()
     text = bar.inner_text()
@@ -1840,9 +1844,9 @@ def usage(page):
     assert bar.count() == 0
     page.reload()
     assert bar.count() == 0, "Hide did not last"
-    page.goto(f"{BASE}/?cost=1")
+    page.goto(f"{BASE}/home?cost=1")
     bar.wait_for()
-    page.goto(f"{BASE}/?cost=0")
+    page.goto(f"{BASE}/home?cost=0")
     page.wait_for_timeout(300)
     assert bar.count() == 0, "?cost=0 did not hide it"
     print("  never on the presenter link; Reset, Hide and ?cost=0 work")
@@ -1951,7 +1955,8 @@ def invite(page):
     print("  presenter link only, and clearly a preview")
 
 
-OFF_LESSON = ["", "?view=roadmap", "menu", "welcome", "login", "signup", "diagnostic", "diagnostic/result",
+# Not "/": the landing page shows the Raise Hand button in its demo; the landing part checks it.
+OFF_LESSON = ["home", "home?view=roadmap", "menu", "welcome", "login", "signup", "diagnostic", "diagnostic/result",
               "subjects", "practice", "progress", "report", "profile"]
 
 
@@ -2117,7 +2122,7 @@ def landing(page):
     asked = []
     page.on("request", lambda r: asked.append(r.url))
     page.set_viewport_size({"width": 1366, "height": 768})
-    page.goto(f"{BASE}/landing")
+    page.goto(f"{BASE}/")
     sections = page.locator("main > section")
     assert sections.count() == 10, sections.count()
     for name in ["An AI teacher that speaks your language", "Learn it, don", "Raise Hand, any time", "Numericals, checked by a calculator",
@@ -2209,7 +2214,58 @@ def landing(page):
     print("  reduced motion: finished states, nothing moves or plays by itself")
 
 
-PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large, usage, diagrams, invite, colour, together, landing)}
+def planner(page):
+    """Front page to the first test and the planner: Log in and Join both lead there; the plan follows the choices."""
+    SHOTS.mkdir(parents=True, exist_ok=True)
+    asked = []
+    page.on("request", lambda r: asked.append(r.url) if r.resource_type in ("fetch", "xhr") else None)
+    page.set_viewport_size({"width": 1366, "height": 768})
+    for button_name, via in [("Log in", "/login"), ("Join", "/signup")]:
+        page.goto(f"{BASE}/")
+        page.get_by_role("navigation", name="Account").get_by_role("link", name=button_name).click()
+        page.wait_for_url(f"**{via}")
+        page.locator("main a[href='/diagnostic']").click()
+        page.wait_for_url("**/diagnostic")
+        page.locator("main a[href='/diagnostic/result']").click()
+        page.wait_for_url("**/diagnostic/result")
+        print(f"  {button_name}: / -> {via} -> /diagnostic -> /diagnostic/result")
+    assert page.locator(f"main a[href='/home']").count(), "the result does not lead to Home"
+
+    plan = page.get_by_test_id("plan")
+    asked.clear()  # page prefetches up to here are Next.js loading links, not the planner
+    def pick(group, name):
+        page.get_by_role("group", name=re.compile(group)).get_by_role("button", name=name, exact=True).click()
+    seen = {plan.inner_text()}
+    for group, name in [("aiming", "About 450"), ("hours", "1 hour"), ("until", "2 years"), ("aiming", "650 or more")]:
+        pick(group, name)
+        assert page.get_by_role("group", name=re.compile(group)).get_by_role("button", name=name, exact=True).get_attribute("aria-pressed") == "true"
+        seen.add(plan.inner_text())
+    assert len(seen) == 5, "a choice did not change the plan"
+    pick("until", "6 months")
+    page.get_by_test_id("tight").wait_for()
+    pick("hours", "4 or more"); pick("until", "2 years"); pick("aiming", "About 450")
+    assert not page.get_by_test_id("tight").count(), "plenty of time still says it is too much"
+    minutes = [int(m) for m in re.findall(r"(\d+) min", plan.inner_text())]
+    assert sum(minutes) == 240, minutes
+    text = page.locator("main").inner_text().lower()
+    assert "not a promise of marks" in text and "rank" not in text and "you will score" not in text
+    print("  every choice changes the plan; too-tight warning only when it is; no promise of marks")
+
+    sent = [u for u in asked if "_rsc=" not in u]
+    assert not sent, f"the planner sent something: {sent}"
+    assert page.evaluate("Object.keys(localStorage).filter(k => !['text-size'].includes(k))") == [], "something was saved"
+    for w, h, big in [(390, 844, False), (1366, 768, False), (1440, 900, True)]:
+        page.set_viewport_size({"width": w, "height": h})
+        page.evaluate(f"localStorage.setItem('text-size', '{'large' if big else 'normal'}')")
+        page.reload()
+        over = page.evaluate("document.documentElement.scrollWidth - innerWidth")
+        assert over <= 0, f"{w}px: {over}px too wide"
+        page.get_by_test_id("planner").screenshot(path=SHOTS / f"planner-{w}.png")
+    page.evaluate("localStorage.removeItem('text-size')")
+    print("  nothing sent or saved; fits phone, laptop and projector (Large)")
+
+
+PARTS = {f.__name__: f for f in (resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large, usage, diagrams, invite, colour, together, landing, planner)}
 
 if __name__ == "__main__":
     part = sys.argv[1]

@@ -5,6 +5,7 @@ import { TextSize } from "@/components/text-size";
 import { buttonVariants } from "@/components/ui/button";
 import { TONE, type Tone } from "@/lib/subject-tone";
 import { cn } from "@/lib/utils";
+import { HOME } from "@/lib/routes";
 
 export const heading = "font-heading text-[2.25rem] leading-[1.05] font-semibold text-balance md:text-display";
 export const lead = "text-body text-pretty text-muted-foreground md:text-h2";
@@ -24,7 +25,7 @@ type FrameProps = {
 export const card = "rounded-[20px] border border-line bg-card p-5 md:p-7";
 
 /** The frame for a screen that only shows how the app will look. Nothing on it is saved or sent. */
-export function SampleScreen({ title, back = { href: "/", name: "Home" }, sample = true, children }: FrameProps) {
+export function SampleScreen({ title, back = { href: HOME, name: "Home" }, sample = true, children }: FrameProps) {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col gap-6 px-5 py-4 md:gap-8 md:px-10 md:py-6">
       <header className="flex min-h-9 items-center gap-3 text-body">

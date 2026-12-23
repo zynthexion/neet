@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { SampleLabel } from "@/components/sample-label";
 import sample from "@/content/sample.json";
+import { HOME } from "@/lib/routes";
 
 const { student, week } = sample;
 
@@ -28,7 +29,7 @@ export default function ReportPage() {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col gap-6 px-5 py-4 md:gap-8 md:px-10 md:py-6">
       <header className="flex min-h-9 items-center gap-3 text-body">
-        <Link href="/" aria-label="Home" className="-m-2 rounded-lg p-2 focus-visible:outline-3 focus-visible:outline-ring">
+        <Link href={HOME} aria-label="Home" className="-m-2 rounded-lg p-2 focus-visible:outline-3 focus-visible:outline-ring">
           <ArrowLeft className="size-5" />
         </Link>
         <p className="mr-auto font-semibold">Parent report</p>

@@ -9,7 +9,7 @@ const stepTitle = "font-heading text-h2 font-semibold";
 
 export default function SignupPage() {
   return (
-    <SampleScreen title="Create account" back={{ href: "/welcome", name: "Welcome" }}>
+    <SampleScreen title="Create account" back={{ href: "/", name: "LearnWithAI" }}>
       <div className="enter flex flex-1 flex-col justify-center gap-7 md:gap-8">
         <h1 className={heading}>You first, then a parent.</h1>
         <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
