@@ -76,49 +76,15 @@
     "voice": "Manglish",
     "screen": "English"
   },
-  "diagnostic": {
-    "each": 10,
-    "question": {
-      "reviewed": false,
-      "text": "Which group of plants has seeds but no fruits?",
-      "options": [
-        "Mosses",
-        "Ferns",
-        "Gymnosperms",
-        "Angiosperms"
-      ],
-      "chosen": 2
-    },
-    "first": [
-      {
-        "topic": "Cell: The Unit of Life",
-        "correct": 3,
-        "plan": "Today’s lesson"
-      },
-      {
-        "topic": "Cell cycle and cell division",
-        "correct": 4,
-        "plan": "Tomorrow’s lesson"
-      },
-      {
-        "topic": "Biological classification",
-        "correct": 5,
-        "plan": "Learned last week, revised today"
-      }
-    ],
-    "later": [
-      {
-        "topic": "Plant kingdom",
-        "correct": 7
-      },
-      {
-        "topic": "Animal kingdom",
-        "correct": 8
-      },
-      {
-        "topic": "The living world",
-        "correct": 9
-      }
+  "firstTest": {
+    "stage": "class11-early",
+    "tags": [],
+    "responses": [
+      { "id": "skip-1", "choice": 1, "seconds": 22, "marked": false },
+      { "id": "topic-2", "choice": 0, "seconds": 35, "marked": false },
+      { "id": "skip-3", "choice": 1, "seconds": 48, "marked": true },
+      { "id": "skip-4", "choice": 0, "seconds": 19, "marked": false },
+      { "id": "topic-1", "choice": 2, "seconds": 14, "marked": false }
     ]
   },
   "subjects": [

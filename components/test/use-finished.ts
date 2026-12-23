@@ -9,10 +9,10 @@ const subscribe = () => () => {};
  * The test finished in this tab, or the presenter's sample. Returns null while loading on the
  * server, and `none` when no test has been taken in this tab.
  */
-export function useFinished(all: TestQuestion[], sample: Finished, presenter: boolean) {
+export function useFinished(all: TestQuestion[], sample: Finished, presenter: boolean, key = STORE) {
   const stored = useSyncExternalStore(
     subscribe,
-    () => (presenter ? "" : sessionStorage.getItem(STORE) ?? ""),
+    () => (presenter ? "" : sessionStorage.getItem(key) ?? ""),
     () => null,
   );
   return useMemo(() => {

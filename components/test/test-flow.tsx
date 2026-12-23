@@ -16,7 +16,7 @@ export function TestFlow({ questions, chapters, reviewed }: Props) {
   const [picked, setPicked] = useState<string[] | null>(null);
   const asked = useMemo(() => (picked ? questions.filter((q) => picked.includes(q.chapter)) : []), [picked, questions]);
   return picked ? (
-    <Runner questions={asked} />
+    <Runner questions={asked} store={STORE} next="/test/report" />
   ) : (
     <Picker chapters={chapters} reviewed={reviewed} onStart={setPicked} />
   );
@@ -99,7 +99,8 @@ function Picker({ chapters, reviewed, onStart }: { chapters: Chapters; reviewed:
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
-function Runner({ questions }: { questions: TestQuestion[] }) {
+/** One question per screen against one clock. On submit the taps go to this tab's `store`, then to `next`. */
+export function Runner({ questions, store, next }: { questions: TestQuestion[]; store: string; next: "/test/report" | "/diagnostic/result" }) {
   const router = useRouter();
   const total = questions.length * SECONDS_PER_QUESTION;
   const [responses, setResponses] = useState<Response[]>(() => questions.map(() => ({ ...EMPTY })));
@@ -127,9 +128,9 @@ function Runner({ questions }: { questions: TestQuestion[] }) {
       ids: questions.map((q) => q.id),
       responses: bank(responses).map((r) => ({ ...r, seconds: Math.round(r.seconds) })),
     };
-    sessionStorage.setItem(STORE, JSON.stringify(finished));
-    router.push("/test/report");
-  }, [bank, questions, responses, router]);
+    sessionStorage.setItem(store, JSON.stringify(finished));
+    router.push(next);
+  }, [bank, questions, responses, router, store, next]);
 
   useEffect(() => {
     started.current = entered.current = Date.now();

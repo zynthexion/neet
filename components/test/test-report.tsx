@@ -169,12 +169,14 @@ export function TestReport({ all, sample, presenter }: Props) {
                 <p className={small}>
                   Missed {n.missed} of {n.asked}, in {n.chapter}
                 </p>
-                <Link
-                  href={`/test/revise?slide=${n.slide}${presenter ? "&presenter=1" : ""}`}
-                  className={cn(buttonVariants(), "mt-auto h-11 rounded-xl bg-ink text-body font-semibold text-white hover:bg-ink/90")}
-                >
-                  Revise this slide
-                </Link>
+                {n.slide && (
+                  <Link
+                    href={`/test/revise?slide=${n.slide}${presenter ? "&presenter=1" : ""}`}
+                    className={cn(buttonVariants(), "mt-auto h-11 rounded-xl bg-ink text-body font-semibold text-white hover:bg-ink/90")}
+                  >
+                    Revise this slide
+                  </Link>
+                )}
               </li>
             ))}
           </ol>

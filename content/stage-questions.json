@@ -1,0 +1,169 @@
+{
+  "reviewed": false,
+  "note": "The first test for each stage: 5 questions. Every draft lists the right answer first; the app moves it to a different place in each question. Class 11 (early) uses questions from our Cell bank. The other 20 are drafts in our own words, written for this sample, and not yet checked by a teacher.",
+  "stages": [
+    {
+      "id": "class11-early",
+      "name": "Class 11, just starting",
+      "who": "Starting Class 11 alongside school",
+      "plan": "Class 11 chapters in order, paced with school",
+      "questions": ["cell:skip-1", "cell:topic-2", "cell:skip-3", "cell:skip-4", "cell:topic-1"]
+    },
+    {
+      "id": "class11-mid",
+      "name": "Class 11, mid-year",
+      "who": "Joined late and behind on the first chapters",
+      "plan": "School's current chapters first, missed chapters at weekends",
+      "questions": [
+        {
+          "id": "mid-1", "reviewed": false, "subject": "Biology", "chapter": "Biological classification", "difficulty": "easy",
+          "question": "In the five-kingdom system, which kingdom do bacteria belong to?",
+          "options": ["Monera", "Protista", "Fungi", "Plantae"], "answer": 0,
+          "why": "Bacteria are prokaryotes, and all prokaryotes are placed in kingdom Monera."
+        },
+        {
+          "id": "mid-2", "reviewed": false, "subject": "Biology", "chapter": "Plant kingdom", "difficulty": "medium",
+          "question": "Which group of plants has seeds but no fruits?",
+          "options": ["Mosses", "Ferns", "Gymnosperms", "Angiosperms"], "answer": 2,
+          "why": "Gymnosperm seeds are naked: there is no ovary wall around them, so no fruit forms."
+        },
+        {
+          "id": "mid-3", "reviewed": false, "subject": "Physics", "chapter": "Units and measurements", "difficulty": "easy",
+          "question": "What is the SI unit of force?",
+          "options": ["Newton", "Joule", "Watt", "Pascal"], "answer": 0,
+          "why": "Force is measured in newtons: 1 N gives a 1 kg mass an acceleration of 1 m/s²."
+        },
+        {
+          "id": "mid-4", "reviewed": false, "subject": "Physics", "chapter": "Motion in a straight line", "difficulty": "medium",
+          "question": "A car starts from rest and speeds up at 2 m/s². How fast is it going after 5 s?",
+          "options": ["10 m/s", "5 m/s", "7 m/s", "2.5 m/s"], "answer": 0,
+          "why": "v = u + at = 0 + 2 × 5 = 10 m/s."
+        },
+        {
+          "id": "mid-5", "reviewed": false, "subject": "Chemistry", "chapter": "Some basic concepts of chemistry", "difficulty": "medium",
+          "question": "How many moles are in 36 g of water? (H = 1, O = 16)",
+          "options": ["2", "1", "18", "0.5"], "answer": 0,
+          "why": "Water's molar mass is 18 g/mol, so 36 g is 36 ÷ 18 = 2 moles."
+        }
+      ]
+    },
+    {
+      "id": "class11-late",
+      "name": "Class 11, exams near",
+      "who": "Annual exams close, with chapters left to catch up",
+      "plan": "Most-asked chapters first, then a quick exam booster",
+      "questions": [
+        {
+          "id": "late-1", "reviewed": false, "subject": "Biology", "chapter": "Animal kingdom", "difficulty": "easy",
+          "question": "Insects have jointed legs. Which phylum do they belong to?",
+          "options": ["Arthropoda", "Annelida", "Mollusca", "Chordata"], "answer": 0,
+          "why": "Arthropods are the animals with jointed legs, such as insects, spiders and crabs."
+        },
+        {
+          "id": "late-2", "reviewed": false, "subject": "Biology", "chapter": "Cell cycle and cell division", "difficulty": "medium",
+          "question": "In which phase of the cell cycle is DNA copied?",
+          "options": ["S phase", "G1 phase", "G2 phase", "M phase"], "answer": 0,
+          "why": "DNA is copied in the S (synthesis) phase of interphase."
+        },
+        {
+          "id": "late-3", "reviewed": false, "subject": "Physics", "chapter": "Laws of motion", "difficulty": "easy",
+          "question": "A net force of 10 N acts on a 2 kg block. What is its acceleration?",
+          "options": ["5 m/s²", "20 m/s²", "0.2 m/s²", "12 m/s²"], "answer": 0,
+          "why": "a = F ÷ m = 10 ÷ 2 = 5 m/s²."
+        },
+        {
+          "id": "late-4", "reviewed": false, "subject": "Chemistry", "chapter": "Structure of atom", "difficulty": "medium",
+          "question": "What is the most electrons the second shell (n = 2) can hold?",
+          "options": ["8", "2", "18", "32"], "answer": 0,
+          "why": "A shell holds at most 2n² electrons: 2 × 2² = 8."
+        },
+        {
+          "id": "late-5", "reviewed": false, "subject": "Chemistry", "chapter": "Chemical bonding", "difficulty": "medium",
+          "question": "What is the shape of a methane (CH₄) molecule?",
+          "options": ["Tetrahedral", "Linear", "Trigonal planar", "Square planar"], "answer": 0,
+          "why": "Four bonding pairs around carbon spread as far apart as they can: a tetrahedron."
+        }
+      ]
+    },
+    {
+      "id": "class12",
+      "name": "Class 12",
+      "who": "Board exams and NEET together, with Class 11 gaps",
+      "plan": "Class 12 chapters, with the most-asked Class 11 chapters revised",
+      "questions": [
+        {
+          "id": "c12-1", "reviewed": false, "subject": "Biology", "chapter": "Molecular basis of inheritance", "difficulty": "easy",
+          "question": "In DNA, adenine pairs with which base?",
+          "options": ["Thymine", "Guanine", "Cytosine", "Uracil"], "answer": 0,
+          "why": "In DNA, adenine always pairs with thymine, and guanine with cytosine."
+        },
+        {
+          "id": "c12-2", "reviewed": false, "subject": "Biology", "chapter": "Sexual reproduction in flowering plants", "difficulty": "medium",
+          "question": "Double fertilisation happens in which group of plants?",
+          "options": ["Angiosperms", "Gymnosperms", "Ferns", "Mosses"], "answer": 0,
+          "why": "Only flowering plants (angiosperms) have double fertilisation: one sperm forms the embryo, the other the endosperm."
+        },
+        {
+          "id": "c12-3", "reviewed": false, "subject": "Physics", "chapter": "Current electricity", "difficulty": "easy",
+          "question": "A 6 V battery is connected across a 3 Ω resistor. What current flows?",
+          "options": ["2 A", "18 A", "0.5 A", "9 A"], "answer": 0,
+          "why": "Ohm's law: I = V ÷ R = 6 ÷ 3 = 2 A."
+        },
+        {
+          "id": "c12-4", "reviewed": false, "subject": "Physics", "chapter": "Electric charges and fields", "difficulty": "easy",
+          "question": "What is the SI unit of electric charge?",
+          "options": ["Coulomb", "Ampere", "Volt", "Ohm"], "answer": 0,
+          "why": "Charge is measured in coulombs; one ampere is one coulomb per second."
+        },
+        {
+          "id": "c12-5", "reviewed": false, "subject": "Chemistry", "chapter": "Solutions", "difficulty": "medium",
+          "question": "Which of these is a colligative property?",
+          "options": ["Osmotic pressure", "Colour", "Electrical conductivity", "Refractive index"], "answer": 0,
+          "why": "Colligative properties depend only on how many solute particles there are; osmotic pressure is one of them."
+        }
+      ]
+    },
+    {
+      "id": "repeater",
+      "name": "Repeater",
+      "who": "Full-time after Class 12 or a previous attempt",
+      "plan": "Chapters ranked by weightage and weak spots, many mock tests",
+      "questions": [
+        {
+          "id": "rep-1", "reviewed": false, "subject": "Biology", "chapter": "Principles of inheritance and variation", "difficulty": "easy",
+          "question": "In Mendel's monohybrid cross, what is the ratio of traits seen in the F2 generation?",
+          "options": ["3 : 1", "1 : 2 : 1", "9 : 3 : 3 : 1", "1 : 1"], "answer": 0,
+          "why": "Three in four F2 plants show the dominant trait, so the traits come 3 : 1. The 1 : 2 : 1 ratio is for the gene pairs (genotypes), not the traits."
+        },
+        {
+          "id": "rep-2", "reviewed": false, "subject": "Biology", "chapter": "Breathing and exchange of gases", "difficulty": "easy",
+          "question": "Where in the lungs are gases exchanged with the blood?",
+          "options": ["Alveoli", "Trachea", "Bronchi", "Pleura"], "answer": 0,
+          "why": "The alveoli are tiny thin-walled air sacs wrapped in capillaries, where oxygen and carbon dioxide cross."
+        },
+        {
+          "id": "rep-3", "reviewed": false, "subject": "Chemistry", "chapter": "Thermodynamics", "difficulty": "hard",
+          "question": "At constant temperature and pressure, a process happens by itself when its Gibbs energy change (ΔG) is:",
+          "options": ["Negative", "Positive", "Zero", "Equal to ΔH"], "answer": 0,
+          "why": "A negative ΔG means the process is spontaneous; zero means equilibrium."
+        },
+        {
+          "id": "rep-4", "reviewed": false, "subject": "Physics", "chapter": "Ray optics and optical instruments", "difficulty": "medium",
+          "question": "A concave mirror has a radius of curvature of 20 cm. What is the size of its focal length?",
+          "options": ["10 cm", "20 cm", "40 cm", "5 cm"], "answer": 0,
+          "why": "For a mirror, the focal length is half the radius of curvature: 20 ÷ 2 = 10 cm."
+        },
+        {
+          "id": "rep-5", "reviewed": false, "subject": "Chemistry", "chapter": "Chemical kinetics", "difficulty": "hard",
+          "question": "What is the unit of the rate constant for a first-order reaction?",
+          "options": ["s⁻¹", "mol L⁻¹ s⁻¹", "L mol⁻¹ s⁻¹", "mol L⁻¹"], "answer": 0,
+          "why": "For a first-order reaction, rate = k[A], so k has the unit of rate ÷ concentration: s⁻¹."
+        }
+      ]
+    }
+  ],
+  "tags": [
+    { "id": "board-switcher", "name": "Switching from the Kerala State or ISC syllabus" },
+    { "id": "returning", "name": "Coming back after a break" }
+  ]
+}

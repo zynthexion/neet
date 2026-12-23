@@ -57,3 +57,56 @@ export const sampleFinished: Finished = {
   responses: sampleTest.responses.map(({ choice, seconds, marked }) => ({ choice, seconds, marked })),
 };
 if (sampleFinished.ids.some((id) => !testQuestions.some((q) => q.id === id))) throw new Error("sample-test.json names a missing question");
+
+/* ---------- The first test, by stage ---------- */
+import stageBank from "../content/stage-questions.json" with { type: "json" };
+
+type Draft = { id: string; subject: string; chapter: string; difficulty: string; question: string; options: string[]; answer: number; why: string };
+
+/** Drafts list the right answer first; this moves it, differently for each question. */
+function shuffled(q: Draft, j: number): TestQuestion {
+  const turn = (j + 1) % q.options.length;
+  const options = [...q.options.slice(turn), ...q.options.slice(0, turn)];
+  return {
+    id: q.id,
+    subject: q.subject,
+    chapter: q.chapter,
+    topic: q.chapter,
+    slide: null,
+    difficulty: q.difficulty as Difficulty,
+    question: q.question,
+    options,
+    answer: (q.answer - turn + options.length) % options.length,
+    why: q.why,
+    voice: options.map(() => null),
+  };
+}
+
+export const STAGES = stageBank.stages.map((s) => ({ id: s.id, name: s.name, who: s.who, plan: s.plan }));
+export const STAGE_TAGS = stageBank.tags;
+
+/** Each stage's first test: 5 questions, from our Cell bank or the drafts. */
+export const stageTests: Record<string, TestQuestion[]> = Object.fromEntries(
+  stageBank.stages.map((s) => [
+    s.id,
+    s.questions.map((q, j) => {
+      if (typeof q !== "string") return shuffled(q, j);
+      const found = testQuestions.find((t) => `cell:${t.id}` === q);
+      if (!found) throw new Error(`No question ${q}`);
+      return found;
+    }),
+  ]),
+);
+
+/** Every question any first test can ask, to read a finished test back. */
+export const firstTestQuestions: TestQuestion[] = [...new Map(Object.values(stageTests).flat().map((q) => [q.id, q])).values()];
+
+/** Meera's first test (sample data): her stage, and her taps. */
+export const sampleFirst = {
+  choice: { stage: sample.firstTest.stage, tags: sample.firstTest.tags as string[] },
+  finished: {
+    ids: sample.firstTest.responses.map((r) => r.id),
+    responses: sample.firstTest.responses.map(({ choice, seconds, marked }) => ({ choice, seconds, marked })),
+  } satisfies Finished,
+};
+if (sampleFirst.finished.ids.join() !== stageTests[sampleFirst.choice.stage].map((q) => q.id).join()) throw new Error("Meera's first test must follow her stage's questions");

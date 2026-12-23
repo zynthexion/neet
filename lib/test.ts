@@ -12,8 +12,8 @@ export type TestQuestion = {
   subject: string;
   chapter: string;
   topic: string;
-  /** The lesson slide that teaches it. */
-  slide: string;
+  /** The lesson slide that teaches it, where we have the lesson. */
+  slide: string | null;
   difficulty: Difficulty;
   question: string;
   options: string[];
@@ -38,7 +38,7 @@ type Tally = { correct: number; wrong: number; unattempted: number };
 const tally = (): Tally => ({ correct: 0, wrong: 0, unattempted: 0 });
 
 export type Area = { name: string; asked: number; correct: number; enough: boolean; share: number };
-export type NextStep = { topic: string; chapter: string; slide: string; missed: number; asked: number };
+export type NextStep = { topic: string; chapter: string; slide: string | null; missed: number; asked: number };
 
 export function score(questions: TestQuestion[], responses: Response[], topicName: (id: string) => string = (id) => id) {
   if (questions.length !== responses.length) throw new Error("Every question needs a response");
@@ -61,7 +61,7 @@ export function score(questions: TestQuestion[], responses: Response[], topicNam
     if (!topics.has(q.topic)) topics.set(q.topic, { ...tally(), chapter: q.chapter, missedBySlide: new Map() });
     const t = topics.get(q.topic)!;
     t[o] += 1;
-    if (o !== "correct") t.missedBySlide.set(q.slide, (t.missedBySlide.get(q.slide) ?? 0) + 1);
+    if (o !== "correct" && q.slide) t.missedBySlide.set(q.slide, (t.missedBySlide.get(q.slide) ?? 0) + 1);
   });
 
   const attempted = counts.correct + counts.wrong;
@@ -79,7 +79,7 @@ export function score(questions: TestQuestion[], responses: Response[], topicNam
     .map(({ t, a }) => ({
       topic: a.name,
       chapter: t.chapter,
-      slide: [...t.missedBySlide].sort((x, y) => y[1] - x[1])[0][0],
+      slide: [...t.missedBySlide].sort((x, y) => y[1] - x[1])[0]?.[0] ?? null,
       missed: a.asked - a.correct,
       asked: a.asked,
     }));
@@ -113,3 +113,7 @@ export const minutes = (seconds: number) => {
 /** What a finished test keeps in this tab: the questions asked, in order, and the answers. */
 export type Finished = { ids: string[]; responses: Response[] };
 export const STORE = "test:last";
+/** The first test, and the stage it was for. */
+export const FIRST_STORE = "start:test";
+export const STAGE_STORE = "start:stage";
+export type StageChoice = { stage: string; tags: string[] };

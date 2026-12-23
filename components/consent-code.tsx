@@ -13,7 +13,7 @@ export function ConsentCode({ code }: { code: string }) {
         Sample: nothing was sent. In the pilot, the parent gets this code by text.
       </p>
       <Field label="Code from the parent’s phone" value={code} />
-      <GoTo href="/diagnostic">Parent agreed: next</GoTo>
+      <GoTo href="/start/stage">Parent agreed: next</GoTo>
     </div>
   ) : (
     <Button data-sample-action onClick={() => setSent(true)} className="h-12 self-start rounded-xl bg-ink px-6 text-body font-semibold text-white hover:bg-ink/90">

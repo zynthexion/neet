@@ -1224,7 +1224,7 @@ def mock(page):
     print("  both fit every screen")
 
 
-NEW_SCREENS = ("welcome", "login", "signup", "consent", "diagnostic", "diagnostic/result", "subjects", "practice", "profile", "menu")
+NEW_SCREENS = ("welcome", "login", "signup", "consent", "subjects", "practice", "profile", "menu")
 
 
 def screens(page):
@@ -1245,16 +1245,11 @@ def screens(page):
             assert page.request.get(href).ok, f"{path}: {href}"
             if path == "menu":
                 reached.add(href.removeprefix(BASE).strip("/"))
-    missing = {*NEW_SCREENS, "", "home", "roadmap", "lesson/cell", "doubt", "progress", "report"} - {"menu"} - reached
+    missing = {*NEW_SCREENS, "", "home", "roadmap", "lesson/cell", "doubt", "progress", "report", "start/stage", "start/plan", "diagnostic/result"} - {"menu"} - reached
     assert not missing, f"Not in the menu: {missing}"
 
     # The same student, with the same plan, on every screen.
-    first, later = SAMPLE["diagnostic"]["first"], SAMPLE["diagnostic"]["later"]
     today = SAMPLE["today"]
-    biology = [c["title"] for c in SAMPLE["subjects"][0]["chapters"]]
-    assert [t["topic"] for t in first] == [LESSON["title"], today["tomorrow"], today["before"]["title"]]
-    assert {t["topic"] for t in first + later} == set(biology)
-    assert max(t["correct"] for t in first) < min(t["correct"] for t in later)
     assert SAMPLE["practice"]["sets"][0]["title"] == today["after"]["title"]
     # Subjects: real part lengths that add up to the lesson, and tabs that switch.
     page.goto(f"{BASE}/subjects")
@@ -1265,14 +1260,28 @@ def screens(page):
     page.get_by_role("tab", name="Physics").click()
     page.get_by_text("Motion in a straight line").wait_for()
     assert not page.get_by_text("Open the lesson").is_visible()
+    # Before any test in this tab, the result is Meera's, worked out from her taps.
     page.goto(f"{BASE}/diagnostic/result")
-    total = sum(t["correct"] for t in first + later)
-    assert f"{total} of {len(first + later) * SAMPLE['diagnostic']['each']} Biology" in page.locator("main").inner_text()
+    bank = {q["id"]: q for q in json.loads((ROOT / "content/cell-questions.json").read_text())["topic"] + json.loads((ROOT / "content/cell-questions.json").read_text())["skip"]}
+    taps = SAMPLE["firstTest"]["responses"]
+    right = sum(1 for r in taps if r["choice"] == bank[r["id"]]["answer"])
+    wrong = sum(1 for r in taps if r["choice"] is not None and r["choice"] != bank[r["id"]]["answer"])
+    summary = page.get_by_test_id("first-summary").inner_text()
+    assert summary.startswith(f"{SAMPLE['student']['name']} scored {4 * right - wrong} of {4 * len(taps)}: {right} right, {wrong} wrong"), summary
+    assert page.get_by_text("Sample data", exact=True).first.is_visible()
 
     # A new student, from the first screen to the lesson.
     page.goto(f"{BASE}/welcome")
-    for name in ("Create account", "Next: a parent agrees", "Send a code to the parent", "Parent agreed: next", "Go to the result", "See today’s plan"):
+    for name in ("Create account", "Next: a parent agrees", "Send a code to the parent", "Parent agreed: next", "Next: your first test", "Start the test", "SUBMIT", "See my roadmap"):
         before = page.url
+        if name == "SUBMIT":
+            if page.get_by_role("button", name="All questions").is_visible():
+                page.get_by_role("button", name="All questions").click()
+            page.get_by_test_id("submit").click()
+            page.get_by_test_id("confirm-submit").click()
+            page.wait_for_url("**/diagnostic/result")
+            assert page.get_by_test_id("first-summary").inner_text().startswith("You scored 0 of 20"), "the result is not from this test"
+            continue
         if name.startswith("Send"):
             page.get_by_role("button", name=name).click()
             page.get_by_text("Sample: nothing was sent.").wait_for()
@@ -1962,7 +1971,7 @@ def invite(page):
 
 
 # Not "/": the landing page shows the Raise Hand button in its demo; the landing part checks it.
-OFF_LESSON = ["home", "home?view=roadmap", "menu", "welcome", "login", "signup", "diagnostic", "diagnostic/result",
+OFF_LESSON = ["home", "home?view=roadmap", "menu", "welcome", "login", "signup", "consent", "start/stage", "start/plan", "diagnostic", "diagnostic/result",
               "subjects", "practice", "progress", "report", "profile"]
 
 
@@ -2262,12 +2271,18 @@ def planner(page):
         page.goto(f"{BASE}/")
         page.get_by_role("navigation", name="Account").get_by_role("link", name=button_name).click()
         page.wait_for_url(f"**{via}")
+        if via == "/signup":
+            page.locator("main a[href='/consent']").click()
+            page.get_by_role("button", name="Send a code to the parent").click()
+        page.locator("main a[href='/start/stage']").click()
+        page.locator("main a[href='/start/plan']").click()
         page.locator("main a[href='/diagnostic']").click()
         page.wait_for_url("**/diagnostic")
-        page.locator("main a[href='/diagnostic/result']").click()
+        page.get_by_role("button", name="Submit test").first.click()
+        page.get_by_test_id("confirm-submit").click()
         page.wait_for_url("**/diagnostic/result")
-        print(f"  {button_name}: / -> {via} -> /diagnostic -> /diagnostic/result")
-    assert page.locator(f"main a[href='/home']").count(), "the result does not lead to Home"
+        print(f"  {button_name}: / -> {via} -> stage -> test plan -> first test -> result")
+    assert page.locator("main a[href='/roadmap']").count(), "the result does not lead to the roadmap"
 
     plan = page.get_by_test_id("plan")
     asked.clear()  # page prefetches up to here are Next.js loading links, not the planner
