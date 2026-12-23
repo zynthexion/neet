@@ -1195,7 +1195,9 @@ def mock(page):
     for fact in (f"on {sum(m > 0 for m in minutes)} days", f"{sum(minutes) // 60} hours {sum(minutes) % 60} minutes",
                  f"{asked} in all: {week['doubts']['answered']} answered at once, {week['doubts']['teacher']} sent"):
         assert fact in text, f"{fact} is not in: {text}"
-    assert week["lessons"]["finished"] <= week["lessons"]["planned"] and week["practice"]["correct"] <= week["practice"]["questions"]
+    assert week["lessons"]["finished"] <= week["lessons"]["planned"]
+    last = sample_last()
+    assert f"Cell: {last['right']} of {last['total']} right, {last['marks']} of {4 * last['total']} marks (accuracy {last['accuracy']}%)" in text, text
     # The bars grow in; measure them once they have.
     page.wait_for_function("() => document.getAnimations().every(a => a.playState !== 'running')")
     heights = page.locator("[data-minutes]").evaluate_all("all => all.map(b => [+b.dataset.minutes, b.getBoundingClientRect().height])")
@@ -2495,17 +2497,24 @@ def myroadmap(page):
     print(f"  Meera starts with {meera[0]}; Class 12, repeater and mid-year each reorder it; tags and misses show")
 
 
+def sample_last():
+    """Meera's last chapter test, worked out here from her taps, apart from the app's own scoring."""
+    cell = json.loads((ROOT / "content/cell-questions.json").read_text())
+    bank = {q["id"]: q for q in cell["topic"] + cell["skip"]}
+    taps = json.loads((ROOT / "content/sample-test.json").read_text())["responses"]
+    right = sum(1 for r in taps if r["choice"] is not None and r["choice"] == bank[r["id"]]["answer"])
+    wrong = sum(1 for r in taps if r["choice"] is not None and r["choice"] != bank[r["id"]]["answer"])
+    return {"right": right, "wrong": wrong, "total": len(taps), "marks": 4 * right - wrong, "accuracy": round(100 * right / (right + wrong))}
+
+
 def homeprogress(page):
     """Home's progress tiles: Meera's week and last test agree with the files; the lesson is read from this laptop."""
-    tests = json.loads((ROOT / "content/sample-test.json").read_text())
-    bank = {q["id"]: q for q in json.loads((ROOT / "content/cell-questions.json").read_text())["topic"] + json.loads((ROOT / "content/cell-questions.json").read_text())["skip"]}
-    taps = list(zip(tests["ids"], tests["responses"])) if "ids" in tests else [(r["id"], r) for r in tests["responses"]]
-    right = sum(1 for i, r in taps if r["choice"] is not None and r["choice"] == bank[i]["answer"])
-    wrong = sum(1 for i, r in taps if r["choice"] is not None and r["choice"] != bank[i]["answer"])
+    last = sample_last()
+    right, wrong, taps = last["right"], last["wrong"], [None] * last["total"]
     minutes = [d["minutes"] for d in SAMPLE["week"]["minutes"]]
     page.goto(f"{BASE}/home")
     week = page.get_by_test_id("home-week").inner_text()
-    assert f"{sum(minutes)} min" in week and f"{sum(1 for m in minutes if m)} of 7 days" in week, week
+    assert f"{sum(minutes)} min" in week and f"On {sum(1 for m in minutes if m)} of 7 days" in week, week
     test = page.get_by_test_id("home-test").inner_text()
     assert f"{4 * right - wrong} of {4 * len(taps)}" in test and f"{round(100 * right / (right + wrong))}%" in test, test
     assert f"0 of {len(LESSON['slides'])}" in page.get_by_test_id("home-lesson").inner_text()
@@ -2515,6 +2524,21 @@ def homeprogress(page):
     for tid, href in (("home-week", "/report"), ("home-test", "/test/report"), ("home-lesson", "/progress")):
         assert page.get_by_test_id(tid).get_attribute("href") == href
     print(f"  week {sum(minutes)} min, last test {4 * right - wrong} of {4 * len(taps)}, lesson parts from this laptop")
+
+    # The same test on Practice, and on the report before any test in this tab (labelled), and after one.
+    page.goto(f"{BASE}/practice")
+    assert f"Cell: {last['marks']} of {4 * last['total']} marks, {right} of {last['total']} right, accuracy {last['accuracy']}%" in page.get_by_test_id("practice-last").inner_text()
+    for path in ("test/report", "test/answers"):
+        page.goto(f"{BASE}/{path}")
+        banner = page.get_by_test_id("sample-banner")
+        assert "Sample data" in banner.inner_text() and "Take a test yourself" in banner.inner_text(), path
+    page.goto(f"{BASE}/test/report")
+    assert page.get_by_test_id("marks").inner_text() == str(last["marks"]) and page.get_by_test_id("accuracy").inner_text() == f"{last['accuracy']}%"
+    page.evaluate("sessionStorage.setItem('test:last', JSON.stringify({ids: ['skip-1'], responses: [{choice: null, seconds: 3, marked: false}]}))")
+    page.reload()
+    page.get_by_test_id("marks").wait_for()
+    assert page.get_by_test_id("sample-banner").count() == 0 and page.get_by_test_id("marks").inner_text() == "0", "a test taken here is not shown"
+    print("  Practice, the test report and the answers show the same sample test, labelled, until one is taken")
 
 
 PARTS = {f.__name__: f for f in (homeprogress, resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large, usage, diagrams, invite, colour, together, landing, planner, test)}

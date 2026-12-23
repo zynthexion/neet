@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { SampleLabel } from "@/components/sample-label";
 import { useFinished } from "@/components/test/use-finished";
 import { STRONG, TIME_BANDS, WEAK } from "@/lib/test-config";
-import { DIFFICULTIES, minutes, percent, score, type Area, type Finished, type TestQuestion } from "@/lib/test";
+import { DIFFICULTIES, STORE, minutes, percent, score, type Area, type Finished, type TestQuestion } from "@/lib/test";
 import { cn } from "@/lib/utils";
 
 const card = "flex flex-col gap-4 rounded-[20px] border border-line bg-card p-5 md:p-7";
@@ -13,10 +14,10 @@ const title = "font-heading text-h2 leading-none font-semibold";
 const small = "text-small text-muted-foreground md:text-body";
 const signed = (n: number) => (n < 0 ? `−${-n}` : `${n}`);
 
-type Props = { all: TestQuestion[]; sample: Finished; presenter: boolean };
+type Props = { all: TestQuestion[]; sample: Finished; presenter: boolean; name: string };
 
-export function TestReport({ all, sample, presenter }: Props) {
-  const finished = useFinished(all, sample, presenter);
+export function TestReport({ all, sample, presenter, name }: Props) {
+  const finished = useFinished(all, sample, presenter, STORE, true);
   if (finished === null) return null;
   if (finished === "none") return <NoTest />;
   const s = score(finished.questions, finished.responses);
@@ -24,7 +25,10 @@ export function TestReport({ all, sample, presenter }: Props) {
 
   return (
     <div className="enter flex flex-col gap-4 md:gap-6">
-      <h1 className="font-heading text-[2.25rem] leading-[1.05] font-semibold md:text-display">Your test report</h1>
+      {finished.sample && <SampleBanner name={name} presenter={presenter} />}
+      <h1 className="font-heading text-[2.25rem] leading-[1.05] font-semibold md:text-display">
+        {finished.sample ? `${name}'s test report` : "Your test report"}
+      </h1>
 
       <div className="grid gap-4 md:grid-cols-2 md:gap-6">
         {/* 1. Score */}
@@ -228,6 +232,21 @@ function Areas({ name, areas }: { name: string; areas: Area[] }) {
           );
         })}
       </ul>
+    </div>
+  );
+}
+
+/** Before a test in this tab: the sample student's last test, labelled, with a way to take one. */
+export function SampleBanner({ name, presenter }: { name: string; presenter: boolean }) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2" data-testid="sample-banner">
+      {!presenter && <SampleLabel />}
+      <p className="text-body text-muted-foreground">
+        {name}&rsquo;s last Cell test.{" "}
+        <Link href="/test" className="font-semibold text-ink underline underline-offset-4">
+          Take a test yourself
+        </Link>
+      </p>
     </div>
   );
 }

@@ -3,6 +3,8 @@ import { ArrowLeft } from "lucide-react";
 import { SampleLabel } from "@/components/sample-label";
 import sample from "@/content/sample.json";
 import { HOME } from "@/lib/routes";
+import { percent } from "@/lib/test";
+import { sampleLast } from "@/lib/test-bank";
 
 const { student, week } = sample;
 
@@ -14,7 +16,10 @@ const doubts = week.doubts.answered + week.doubts.teacher;
 
 const facts: { name: string; value: string; dot?: string }[] = [
   { name: "Lessons finished", value: `${week.lessons.finished} of ${week.lessons.planned}` },
-  { name: "Practice", value: `${week.practice.correct} of ${week.practice.questions} correct` },
+  {
+    name: "Chapter test",
+    value: `Cell: ${sampleLast.correct} of ${sampleLast.total} right, ${sampleLast.marks} of ${sampleLast.maxMarks} marks (accuracy ${percent(sampleLast.accuracy)})`,
+  },
   {
     name: "Doubts asked",
     value: `${doubts} in all: ${week.doubts.answered} answered at once, ${week.doubts.teacher} sent to a subject teacher`,

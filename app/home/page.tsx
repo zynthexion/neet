@@ -13,14 +13,13 @@ import { textLink } from "@/components/sample-screen";
 import lesson from "@/content/cell-lesson.json";
 import sample from "@/content/sample.json";
 import timings from "@/content/cell-timings.json";
-import { percent, score } from "@/lib/test";
-import { sampleFinished, testQuestions } from "@/lib/test-bank";
+import { percent } from "@/lib/test";
+import { sampleLast as last } from "@/lib/test-bank";
 
 const { student, today } = sample;
 
 // Meera's numbers, worked out the same way as on the screens they link to.
 const week = { minutes: sample.week.minutes.reduce((s, d) => s + d.minutes, 0), days: sample.week.minutes.filter((d) => d.minutes > 0).length };
-const last = score(sampleFinished.ids.map((id) => testQuestions.find((q) => q.id === id)!), sampleFinished.responses);
 
 // Our own animal cell drawing, cropped to the cell, without its labels (hidden in CSS).
 const cell = readFileSync(path.join(process.cwd(), "public/diagrams/animal-cell.svg"), "utf8")
@@ -54,7 +53,7 @@ export default async function HomePage({ searchParams }: PageProps<"/home">) {
           </p>
         }
         today={
-          <div className="flex flex-col gap-8 md:gap-12">
+          <div className="flex flex-col gap-8 md:gap-12 lg:gap-7">
             {/* Only the lesson opens in this demo, so only the lesson has a button. */}
             <ol className="flex flex-col lg:grid lg:grid-cols-[1fr_1.6fr_1fr]">
               <li className={stop}>
@@ -102,20 +101,20 @@ export default async function HomePage({ searchParams }: PageProps<"/home">) {
               week={week}
               test={{ marks: last.marks, maxMarks: last.maxMarks, accuracy: percent(last.accuracy) }}
               lesson={{ id: lesson.id, parts: lesson.slides.length, timings }}
-            />
-
-            {/* Opens the doubt screen, where typing and speaking happen. */}
-            <Link
-              href="/doubt"
-              className="lift group flex h-14 items-center gap-3 rounded-xl border border-line bg-card px-2 text-body text-muted-foreground hover:border-ink/40 focus-visible:outline-3 focus-visible:outline-ring md:h-16 md:gap-4 md:px-2.5"
             >
-              <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-lg bg-ink-wash text-ink md:size-11">
-                <Mic className="size-5 md:size-6" />
-              </span>
-              <span className="flex-1">
-                <span className="font-semibold text-foreground">Ask a doubt.</span> Type it or say it.
-              </span>
-            </Link>
+              {/* Opens the doubt screen, where typing and speaking happen. */}
+              <Link
+                href="/doubt"
+                className="lift group flex h-full min-h-14 items-center gap-3 rounded-2xl border border-line bg-card px-2 text-body text-muted-foreground hover:border-ink/40 focus-visible:outline-3 focus-visible:outline-ring md:min-h-16 md:gap-4 md:px-2.5"
+              >
+                <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-lg bg-ink-wash text-ink md:size-11">
+                  <Mic className="size-5 md:size-6" />
+                </span>
+                <span className="flex-1">
+                  <span className="font-semibold text-foreground">Ask a doubt.</span> Type it or say it.
+                </span>
+              </Link>
+            </HomeProgress>
           </div>
         }
         roadmap={

@@ -5,7 +5,7 @@ import sample from "../content/sample.json" with { type: "json" };
 import sampleTest from "../content/sample-test.json" with { type: "json" };
 import topics from "../content/test-topics.json" with { type: "json" };
 import { toLine } from "./line.ts";
-import type { Difficulty, Finished, TestQuestion } from "./test.ts";
+import { score, type Difficulty, type Finished, type TestQuestion } from "./test.ts";
 
 const topicOf = (slide: string) => {
   const t = topics.topics.find((t) => t.slides.includes(slide));
@@ -110,3 +110,9 @@ export const sampleFirst = {
   } satisfies Finished,
 };
 if (sampleFirst.finished.ids.join() !== stageTests[sampleFirst.choice.stage].map((q) => q.id).join()) throw new Error("Meera's first test must follow her stage's questions");
+
+/** Meera's last chapter test, scored the same way as the report. Home, Practice and the parent report all use this. */
+export const sampleLast = score(
+  sampleFinished.ids.map((id) => testQuestions.find((q) => q.id === id)!),
+  sampleFinished.responses,
+);

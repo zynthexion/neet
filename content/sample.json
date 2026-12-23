@@ -53,10 +53,6 @@
       "finished": 4,
       "planned": 5
     },
-    "practice": {
-      "correct": 34,
-      "questions": 45
-    },
     "doubts": {
       "answered": 5,
       "teacher": 1
@@ -80,11 +76,36 @@
     "stage": "class11-early",
     "tags": [],
     "responses": [
-      { "id": "skip-1", "choice": 1, "seconds": 22, "marked": false },
-      { "id": "topic-2", "choice": 0, "seconds": 35, "marked": false },
-      { "id": "skip-3", "choice": 1, "seconds": 48, "marked": true },
-      { "id": "skip-4", "choice": 0, "seconds": 19, "marked": false },
-      { "id": "topic-1", "choice": 2, "seconds": 14, "marked": false }
+      {
+        "id": "skip-1",
+        "choice": 1,
+        "seconds": 22,
+        "marked": false
+      },
+      {
+        "id": "topic-2",
+        "choice": 0,
+        "seconds": 35,
+        "marked": false
+      },
+      {
+        "id": "skip-3",
+        "choice": 1,
+        "seconds": 48,
+        "marked": true
+      },
+      {
+        "id": "skip-4",
+        "choice": 0,
+        "seconds": 19,
+        "marked": false
+      },
+      {
+        "id": "topic-1",
+        "choice": 2,
+        "seconds": 14,
+        "marked": false
+      }
     ]
   },
   "subjects": [
@@ -403,23 +424,6 @@
       {
         "title": "10 questions on motion",
         "status": "This week, 20 min"
-      }
-    ],
-    "mock": [
-      {
-        "subject": "Biology",
-        "correct": 63,
-        "questions": 90
-      },
-      {
-        "subject": "Physics",
-        "correct": 24,
-        "questions": 45
-      },
-      {
-        "subject": "Chemistry",
-        "correct": 27,
-        "questions": 45
       }
     ]
   }

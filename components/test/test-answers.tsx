@@ -6,9 +6,9 @@ import { Check, Minus, RotateCcw, Square, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Smartboard } from "@/components/smartboard";
 import { useVoice } from "@/components/use-voice";
-import { NoTest } from "@/components/test/test-report";
+import { NoTest, SampleBanner } from "@/components/test/test-report";
 import { useFinished } from "@/components/test/use-finished";
-import { marksFor, minutes, outcome, type Finished, type Outcome, type Response, type TestQuestion } from "@/lib/test";
+import { STORE, marksFor, minutes, outcome, type Finished, type Outcome, type Response, type TestQuestion } from "@/lib/test";
 import { cn } from "@/lib/utils";
 
 type Tab = "all" | Outcome;
@@ -24,10 +24,10 @@ const LOOK: Record<Outcome, { icon: typeof Check; text: string; wash: string; la
   unattempted: { icon: Minus, text: "text-muted-foreground", wash: "bg-muted", label: "Left blank" },
 };
 
-type Props = { all: TestQuestion[]; sample: Finished; presenter: boolean };
+type Props = { all: TestQuestion[]; sample: Finished; presenter: boolean; name: string };
 
-export function TestAnswers({ all, sample, presenter }: Props) {
-  const finished = useFinished(all, sample, presenter);
+export function TestAnswers({ all, sample, presenter, name }: Props) {
+  const finished = useFinished(all, sample, presenter, STORE, true);
   const [tab, setTab] = useState<Tab>("all");
   const [open, setOpen] = useState<string | null>(null);
   const voice = useVoice();
@@ -52,6 +52,7 @@ export function TestAnswers({ all, sample, presenter }: Props) {
 
   return (
     <div className="enter flex flex-col gap-5 md:gap-6">
+      {finished.sample && <SampleBanner name={name} presenter={presenter} />}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h1 className="font-heading text-[2.25rem] leading-[1.05] font-semibold md:text-display">Answers</h1>
         <Link href={`/test/report${presenter ? "?presenter=1" : ""}`} className="text-body font-semibold text-ink underline underline-offset-4">
