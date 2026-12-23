@@ -54,3 +54,21 @@ export function Pencil({ className }: { className?: string }) {
     </svg>
   );
 }
+
+/** A paper clip holding a card, bent from one line. */
+export function PaperClip({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 24 64" className={cn("pointer-events-none h-14 w-5", className)}>
+      <path d="M8 22V50C8 57 18 57 18 50V12C18 3 4 3 4 12V44" {...pen} stroke="var(--muted-foreground)" strokeWidth={2.5} />
+    </svg>
+  );
+}
+
+/** A small sticky note with one handwritten word, stuck in the page margin on wide screens. */
+export function StickyNote({ word, tone, className }: { word: string; tone: string; className?: string }) {
+  return (
+    <p aria-hidden data-sticky className={cn("sticky-note absolute hidden w-[5.5rem] p-2.5 font-hand text-[1.25rem] leading-none shadow-[2px_3px_0_rgb(0_0_0/0.08)]", tone, className)}>
+      {word}
+    </p>
+  );
+}

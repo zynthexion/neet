@@ -9,7 +9,9 @@ import { PlanDemo } from "@/components/landing/plan-demo";
 import { RaiseHandDemo } from "@/components/landing/raise-hand-demo";
 import { FormulaStrip } from "@/components/landing/formula-strip";
 import { Reveal } from "@/components/landing/reveal";
-import { HandCircle, MarginNote, Pencil, Sparkle, Squiggle } from "@/components/landing/sketch";
+import { HandCircle, MarginNote, PaperClip, Pencil, Sparkle, Squiggle, StickyNote } from "@/components/landing/sketch";
+import { ScrollPencil } from "@/components/landing/scroll-pencil";
+import { Steps } from "@/components/landing/steps";
 import { Teachers } from "@/components/landing/teachers";
 import { TogetherDemo } from "@/components/landing/together-demo";
 import { TextSize } from "@/components/text-size";
@@ -67,13 +69,15 @@ const biology = sample.subjects[0].chapters.slice(0, 6).map((c) => ({
         : ("todo" as const),
 }));
 
-const section = "mx-auto grid w-full max-w-6xl scroll-mt-4 items-center gap-8 px-5 py-16 md:px-10 md:py-24 lg:min-h-svh lg:grid-cols-2 lg:gap-16";
+const section = "mx-auto grid w-full max-w-6xl scroll-mt-4 items-start gap-8 px-5 py-14 md:px-10 md:py-20 lg:grid-cols-2 lg:gap-16";
 const heading = "font-heading text-h1 leading-[1.05] font-semibold text-balance md:text-[2.75rem]";
+const column = "flex flex-col gap-4 lg:sticky lg:top-24";
 const lead = "max-w-[34rem] text-body text-pretty text-muted-foreground md:text-h2 md:leading-snug";
 
 export function LandingPage() {
   return (
-    <main className="notebook overflow-x-clip">
+    <main className="notebook relative overflow-x-clip">
+      <ScrollPencil />
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 pt-4 md:px-10 md:pt-6">
         <p className="flex items-center gap-2 font-heading text-h2 leading-none font-bold">
           <span aria-hidden className="flex gap-1">
@@ -98,17 +102,17 @@ export function LandingPage() {
       </header>
 
       {/* 1. Hero */}
-      <section aria-labelledby="hero" className={cn(section, "pt-8 md:pt-12 lg:min-h-[calc(100svh-4rem)]")}>
+      <section aria-labelledby="hero" className={cn(section, "relative items-center pt-8 md:pt-12 lg:min-h-[calc(100svh-4rem)]")}>
         <Reveal className="flex flex-col gap-6">
           <h1 id="hero" className="relative font-heading text-[2.5rem] leading-[1.02] font-bold text-balance md:text-[3.75rem]">
             An AI teacher that speaks your language: <span className="relative ml-2 inline-block font-hand font-bold text-ink">
               Manglish.
               <HandCircle />
             </span>
-            <Sparkle className="absolute -top-7 right-[8%] max-md:hidden" />
+            <Sparkle className="twinkle absolute -top-7 right-[8%] max-md:hidden" />
           </h1>
           <p className={lead}>
-            Every lesson is taught out loud, in Manglish, with the science words kept in English. The pen marks the slide as it
+            Every lesson is taught out loud, in Manglish, <mark className="scribble-mark">with the science words kept in English</mark>. The pen marks the slide as it
             talks, just like a teacher at the board.
           </p>
           <div className="flex flex-wrap gap-3">
@@ -122,10 +126,11 @@ export function LandingPage() {
               Join
             </Link>
           </div>
-          <a href="#learn" className="self-start rounded-sm text-body font-semibold text-ink underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-ring">
+          <a href="#learn" className="self-start rounded-sm text-body font-semibold text-ink underline underline-offset-4 pen-link focus-visible:outline-3 focus-visible:outline-ring">
             Watch how it works
           </a>
         </Reveal>
+        <StickyNote word="Cell" tone="bg-bio-wash text-bio-deep -rotate-6" className="top-[62%] -left-[5.75rem]" />
         <Noted note="watch the pen" noteClass="mb-4">
           <HeroSlide {...hero} />
         </Noted>
@@ -135,7 +140,7 @@ export function LandingPage() {
 
       {/* 2. Learn, don't just watch */}
       <section id="learn" aria-labelledby="learn-h" className={section}>
-        <Reveal className="flex flex-col gap-4">
+        <Reveal className={column}>
           <h2 id="learn-h" className={heading}>
             Learn it, don&rsquo;t just watch it
           </h2>
@@ -144,6 +149,7 @@ export function LandingPage() {
             The lesson moves on only when you have understood it. Already know a slide? Tap &ldquo;I know this&rdquo;, answer one
             question, and skip ahead.
           </p>
+          <Steps items={["Listen", "Check", "Next unlocks"]} />
         </Reveal>
         <Noted note="no skipping, unless you know it">
           <CheckDemo check={check} skip={skip} />
@@ -152,7 +158,7 @@ export function LandingPage() {
 
       {/* 3. Raise Hand */}
       <section aria-labelledby="hand-h" className={section}>
-        <Reveal className="flex flex-col gap-4 lg:order-2">
+        <Reveal className={cn(column, "lg:order-2")}>
           <h2 id="hand-h" className={heading}>
             Raise Hand, any time
           </h2>
@@ -161,6 +167,7 @@ export function LandingPage() {
             Stuck in the middle of a lesson? Tap Raise Hand and ask in your own words. The answer comes by voice, worked out on the
             Smartboard. Then the lesson carries on from the same second.
           </p>
+          <Steps items={["Tap", "Ask", "Hear it", "Resume"]} />
         </Reveal>
         <Noted note="same second!">
           <RaiseHandDemo
@@ -171,8 +178,8 @@ export function LandingPage() {
       </section>
 
       {/* 4. Numericals */}
-      <section aria-labelledby="calc-h" className={section}>
-        <Reveal className="flex flex-col gap-4">
+      <section aria-labelledby="calc-h" className={cn(section, "relative")}>
+        <Reveal className={column}>
           <h2 id="calc-h" className={heading}>
             Numericals, checked by a calculator
           </h2>
@@ -180,7 +187,9 @@ export function LandingPage() {
           <p className={lead}>
             Given values, units, the formula, then every step. The final number is worked out by a calculator, not guessed.
           </p>
+          <Steps items={["Given", "Formula", "Steps", "Calculator check"]} />
         </Reveal>
+        <StickyNote word="Motion" tone="bg-phy-wash text-phy-deep rotate-3" className="top-24 -right-[5.75rem]" />
         <Noted note="calculator, not guesswork">
           <NumericalDemo answer={physics} />
         </Noted>
@@ -188,7 +197,7 @@ export function LandingPage() {
 
       {/* 5. Study together */}
       <section aria-labelledby="together-h" className={section}>
-        <Reveal className="flex flex-col gap-4 lg:order-2">
+        <Reveal className={cn(column, "lg:order-2")}>
           <Pilot />
           <h2 id="together-h" className={heading}>
             Study together
@@ -198,6 +207,7 @@ export function LandingPage() {
             Invite a classmate to the same lesson. You each get your own questions. When one of you is stuck, talk it through, then
             carry on together.
           </p>
+          <Steps items={["Invite", "Own questions", "Talk it through"]} />
         </Reveal>
         <Noted note="talk it through">
           <TogetherDemo />
@@ -206,7 +216,7 @@ export function LandingPage() {
 
       {/* 6. Your day */}
       <section aria-labelledby="plan-h" className={section}>
-        <Reveal className="flex flex-col gap-4">
+        <Reveal className={column}>
           <h2 id="plan-h" className={heading}>
             Your day, planned
           </h2>
@@ -214,15 +224,16 @@ export function LandingPage() {
           <p className={lead}>
             Open the app and today&rsquo;s plan is ready. The roadmap shows every chapter: done, in progress, or one to revise.
           </p>
+          <Steps items={["Your test", "Your aim", "Today’s plan"]} />
         </Reveal>
-        <Noted note="made from your test">
+        <Noted note="made from your test" className="dog-ear">
           <PlanDemo today={sample.today} chapters={biology} />
         </Noted>
       </section>
 
       {/* 7. Mistakes */}
-      <section aria-labelledby="mistakes-h" className={section}>
-        <Reveal className="flex flex-col gap-4 lg:order-2">
+      <section aria-labelledby="mistakes-h" className={cn(section, "relative")}>
+        <Reveal className={cn(column, "lg:order-2")}>
           <Pilot />
           <h2 id="mistakes-h" className={heading}>
             Mistakes come back
@@ -231,15 +242,17 @@ export function LandingPage() {
           <p className={lead}>
             A question you missed returns a few days later, and again, until you get it right. Nothing slips through.
           </p>
+          <Steps items={["Missed", "Comes back", "Got it"]} />
         </Reveal>
-        <Noted note="until it sticks">
+        <StickyNote word="Revise" tone="bg-chem-wash text-chem-deep -rotate-3" className="top-32 -left-[5.75rem]" />
+        <Noted note="until it sticks" clip>
           <MistakesDemo question={pick(topicQuestions[1] ?? topicQuestions[0])} />
         </Noted>
       </section>
 
       {/* 8. Parents */}
       <section aria-labelledby="parents-h" className={section}>
-        <Reveal className="flex flex-col gap-4">
+        <Reveal className={column}>
           <h2 id="parents-h" className={heading}>
             For parents
           </h2>
@@ -247,15 +260,16 @@ export function LandingPage() {
           <p className={lead}>
             A short weekly report: minutes studied, chapters done, and one question to ask your child at dinner.
           </p>
+          <Steps items={["Minutes", "Chapters", "One question"]} />
         </Reveal>
-        <Noted note="one question for dinner">
+        <Noted note="one question for dinner" className="dog-ear">
           <ParentDemo week={sample.week} name={sample.student.name} />
         </Noted>
       </section>
 
       {/* 9. Teachers */}
       <section aria-labelledby="teachers-h" className={section}>
-        <Reveal className="flex flex-col gap-4 lg:order-2">
+        <Reveal className={cn(column, "lg:order-2")}>
           <Pilot />
           <h2 id="teachers-h" className={heading}>
             Checked by real teachers
@@ -274,28 +288,31 @@ export function LandingPage() {
       <FormulaStrip />
 
       {/* 10. Beta */}
-      <section aria-labelledby="beta-h" className={cn(section, "lg:min-h-0")}>
-        <Reveal className="flex flex-col gap-4">
+      <section aria-labelledby="beta-h" className={cn(section, "relative")}>
+        <Reveal className={column}>
           <h2 id="beta-h" className={heading}>
             Join the free beta
           </h2>
           <Squiggle />
           <p className={lead}>Starting April 2027, for Class 11 and 12 students in Kerala.</p>
           <div className="flex items-end gap-3">
-            <Pencil />
-            <Sparkle className="mb-6" />
+            <Pencil className="bob" />
+            <Sparkle className="twinkle mb-6" />
           </div>
         </Reveal>
-        <BetaForm />
+        <StickyNote word="See you!" tone="bg-ink-wash text-ink rotate-6" className="top-16 -right-[5.75rem]" />
+        <div className="dog-ear">
+          <BetaForm />
+        </div>
       </section>
 
       <footer className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 border-t border-line px-5 py-8 md:px-10">
         <p className="text-small text-muted-foreground md:text-body">LearnWithAI. Lessons in Manglish, science in English.</p>
         <nav aria-label="Footer" className="flex gap-5 text-small font-semibold md:text-body">
-          <Link href="/lesson/cell" className="underline underline-offset-4">
+          <Link href="/lesson/cell" className="pen-link underline underline-offset-4">
             Try a lesson
           </Link>
-          <Link href={HOME} className="underline underline-offset-4">
+          <Link href={HOME} className="pen-link underline underline-offset-4">
             Home
           </Link>
         </nav>
@@ -311,9 +328,10 @@ function Pilot() {
 }
 
 /** A demo with its handwritten margin note above it. */
-function Noted({ note, noteClass, children }: { note: string; noteClass?: string; children: React.ReactNode }) {
+function Noted({ note, noteClass, className, clip, children }: { note: string; noteClass?: string; className?: string; clip?: boolean; children: React.ReactNode }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1">
+    <div className={cn("noted relative flex min-w-0 flex-col gap-1", className)}>
+      {clip && <PaperClip className="absolute top-3 left-6 z-10 -rotate-12" />}
       <MarginNote className={noteClass}>{note}</MarginNote>
       {children}
     </div>

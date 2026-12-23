@@ -548,3 +548,121 @@ svg.rough-annotation {
     transform: none;
   }
 }
+
+/* Landing polish: paper cards, hover, small moving doodles. Only inside .notebook. */
+.notebook .shadow-lift:not([aria-label="Smartboard"]):not(.bg-white) {
+  background-color: #fffdf8;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.notebook .shadow-lift:not([aria-label="Smartboard"]) {
+  transition: transform 180ms ease-out, box-shadow 180ms ease-out;
+}
+@media (hover: hover) {
+  .notebook .shadow-lift:not([aria-label="Smartboard"]):hover {
+    transform: translateY(-3px) rotate(-0.4deg);
+    box-shadow: 7px 9px 0 color-mix(in oklab, var(--ink) 26%, transparent);
+  }
+  .notebook section:nth-of-type(even) .shadow-lift:not([aria-label="Smartboard"]):hover {
+    transform: translateY(-3px) rotate(0.4deg);
+  }
+  .notebook .hero-sheet:hover {
+    transform: translateY(-3px) rotate(-1deg);
+  }
+  .noted:hover [data-note] > span {
+    animation: wiggle 500ms ease-in-out;
+  }
+  .notebook .chip {
+    transition: transform 150ms ease-out, background-color 150ms;
+  }
+  .notebook .chip:hover {
+    transform: translateY(-2px) rotate(-1.5deg);
+    background-color: var(--ink-wash);
+  }
+}
+@keyframes wiggle {
+  25% { transform: rotate(-7deg); }
+  60% { transform: rotate(1deg); }
+  100% { transform: rotate(-3deg); }
+}
+/* Step tags are bits of paper too, and pop in one after another. */
+.notebook .chip {
+  display: inline-block;
+  background-color: #fffdf8;
+}
+.enter .chip {
+  animation: pop 400ms ease-out both;
+  animation-delay: calc(450ms + var(--c, 0) * 140ms);
+}
+/* A folded corner on a few cards. */
+.notebook .dog-ear .shadow-lift:first-of-type {
+  position: relative;
+  border-top-right-radius: 4px;
+}
+.notebook .dog-ear .shadow-lift:first-of-type::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 26px;
+  height: 26px;
+  background: linear-gradient(225deg, var(--background) 50%, var(--ink-wash) 50%);
+  border-bottom: 2px solid color-mix(in oklab, var(--foreground) 80%, transparent);
+  border-left: 2px solid color-mix(in oklab, var(--foreground) 80%, transparent);
+  border-bottom-left-radius: 4px;
+}
+/* A pen highlight behind a phrase. */
+.scribble-mark {
+  background: linear-gradient(100deg, transparent 1%, var(--ink-wash) 3%, var(--ink-wash) 96%, transparent 99%);
+  border-radius: 0.6em 0.2em 0.5em 0.3em;
+  padding: 0 0.15em;
+  color: inherit;
+  box-decoration-break: clone;
+}
+.pen-link:hover {
+  text-decoration-style: wavy;
+  text-decoration-color: var(--ink);
+}
+.twinkle {
+  animation: twinkle 3.2s ease-in-out infinite;
+  transform-origin: center;
+}
+@keyframes twinkle {
+  50% { opacity: 0.45; transform: scale(0.8) rotate(12deg); }
+}
+.bob {
+  animation: bob 4s ease-in-out infinite;
+}
+@keyframes bob {
+  50% { transform: translateY(-6px) rotate(-4deg); }
+}
+.sticky-note {
+  animation: bob 7s ease-in-out infinite;
+}
+@media (min-width: 1360px) {
+  .sticky-note { display: block; }
+}
+.scroll-pencil-line {
+  transform-origin: left;
+  transform: scaleX(var(--read, 0));
+  border-radius: 0 4px 4px 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .notebook .shadow-lift:not([aria-label="Smartboard"]),
+  .notebook .chip {
+    transition: box-shadow 180ms;
+  }
+  .notebook .shadow-lift:not([aria-label="Smartboard"]):hover,
+  .notebook section:nth-of-type(even) .shadow-lift:not([aria-label="Smartboard"]):hover,
+  .notebook .chip:hover {
+    transform: none;
+  }
+  .notebook .hero-sheet:hover { transform: rotate(-0.6deg); }
+  .noted:hover [data-note] > span,
+  .enter .chip,
+  .twinkle,
+  .bob,
+  .sticky-note {
+    animation: none;
+  }
+  .scroll-pencil { display: none; }
+}

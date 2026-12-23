@@ -2,7 +2,8 @@
 
 import { MessageCircleQuestion } from "lucide-react";
 import { SampleLabel } from "@/components/sample-label";
-import { useInView } from "@/components/landing/use-in-view";
+import { useEffect, useState } from "react";
+import { useInView, useReducedMotion } from "@/components/landing/use-in-view";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -19,6 +20,7 @@ export function ParentDemo({ name, week }: Props) {
   const [ref, seen] = useInView<HTMLDivElement>();
   const most = Math.max(...week.minutes.map((m) => m.minutes));
   const total = week.minutes.reduce((a, m) => a + m.minutes, 0);
+  const shown = useCountUp(total, seen);
 
   return (
     <div ref={ref} data-testid="parent-demo" className="flex flex-col gap-5 rounded-[20px] border border-line bg-card p-5 shadow-lift md:p-7">
@@ -28,7 +30,7 @@ export function ParentDemo({ name, week }: Props) {
       </div>
       <div className="flex flex-col gap-2">
         <p className="text-small text-muted-foreground md:text-body">
-          <span className="font-heading text-h1 font-semibold text-chem-deep">{total}</span> minutes studied
+          <span className="font-heading text-h1 font-semibold text-chem-deep" data-testid="parent-total">{shown}</span> minutes studied
         </p>
         <div className="flex h-28 items-end gap-2" aria-hidden>
           {week.minutes.map((m, i) => (
@@ -60,4 +62,23 @@ export function ParentDemo({ name, week }: Props) {
       </div>
     </div>
   );
+}
+
+/** Counts up to the total once, when the card comes into view. With reduced motion it shows the total at once. */
+function useCountUp(total: number, seen: boolean) {
+  const still = useReducedMotion();
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (!seen || still) return;
+    let frame = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / 900);
+      setN(Math.round(total * (1 - (1 - t) ** 3)));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [seen, still, total]);
+  return still || !seen ? (still ? total : 0) : n;
 }

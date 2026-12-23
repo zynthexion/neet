@@ -2225,6 +2225,25 @@ def landing(page):
     assert ratio >= 4.5, f"handwritten notes: contrast {ratio:.1f}"
     print("  reduced motion: finished states, nothing moves or plays by itself")
     print(f"  notebook: notes and formulas hidden from screen readers, notes {ratio:.1f}:1 against the paper")
+    assert page.get_by_test_id("steps").count() == 7, "a step row is missing"
+    week = json.loads((ROOT / "content/sample.json").read_text())["week"]
+    page.get_by_test_id("parent-demo").scroll_into_view_if_needed()
+    page.wait_for_timeout(300)
+    assert page.get_by_test_id("parent-total").inner_text() == str(sum(m["minutes"] for m in week["minutes"])), "minutes total"
+    page.emulate_media(reduced_motion="no-preference")
+    page.evaluate("scrollTo(0, 0)")
+    page.wait_for_timeout(300)
+    pencil = page.get_by_test_id("scroll-pencil")
+    assert pencil.get_attribute("aria-hidden") == "true"
+    read = lambda: float(pencil.evaluate("e => getComputedStyle(e).getPropertyValue('--read') || '0'"))
+    top = read()
+    page.evaluate("scrollTo(0, document.documentElement.scrollHeight)")
+    page.wait_for_timeout(300)
+    assert top < 0.05 and read() > 0.95, f"pencil line {top} -> {read()}"
+    page.get_by_test_id("parent-demo").scroll_into_view_if_needed()
+    page.wait_for_timeout(1500)
+    assert page.get_by_test_id("parent-total").inner_text() == str(sum(m["minutes"] for m in week["minutes"])), "count-up ends on the total"
+    print("  step rows in 7 sections, pencil line follows the scroll, minutes count up to the right total")
 
 
 def planner(page):
