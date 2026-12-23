@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BetaForm } from "@/components/landing/beta-form";
 import { CheckDemo } from "@/components/landing/check-demo";
+import { DiagramDemo } from "@/components/landing/diagram-demo";
 import { HeroSlide } from "@/components/landing/hero-slide";
 import { MistakesDemo } from "@/components/landing/mistakes-demo";
 import { NumericalDemo } from "@/components/landing/numerical-demo";
@@ -22,6 +23,7 @@ import sample from "@/content/sample.json";
 import timings from "@/content/cell-timings.json";
 import { slideRanges } from "@/lib/lesson";
 import { toLine } from "@/lib/line";
+import { figure } from "@/lib/figures";
 import { resolveMarks } from "@/lib/marks";
 import { skipQuestions, topicQuestions } from "@/lib/questions";
 import { cn } from "@/lib/utils";
@@ -43,6 +45,32 @@ const hero = {
     .filter((l) => l.slide === HERO)
     .map((l) => ({ start: l.start, end: l.end, subtitle: heroSlide.narration[l.line].subtitle })),
 };
+
+// The diagram slides of the Cell lesson, each part lit as the narration names it.
+const TABS: [number, string][] = [
+  [1, "Two cell types"],
+  [3, "Endomembrane"],
+  [5, "Ribosome"],
+  [6, "Plant vs animal"],
+];
+const diagramSlides = TABS.map(([i, tab]) => {
+  const slide = lesson.slides[i];
+  const fig = figure(slide, i, timings);
+  if (!fig) throw new Error(`${slide.id} has no diagram`);
+  const { start, end } = slideRanges(timings)[i];
+  return {
+    id: slide.id,
+    tab,
+    title: slide.title,
+    points: slide.points,
+    marks: resolveMarks(slide, i, timings),
+    figure: fig,
+    start,
+    end,
+    // English subtitles only, never the narration script.
+    lines: timings.lines.filter((l) => l.slide === i).map((l) => ({ start: l.start, subtitle: slide.narration[l.line].subtitle })),
+  };
+});
 
 function answer(id: string) {
   const a = saved.find((s) => s.id === id);
@@ -138,7 +166,25 @@ export function LandingPage() {
 
       <FormulaStrip />
 
-      {/* 2. Learn, don't just watch */}
+      {/* 2. Diagrams */}
+      <section aria-labelledby="diagrams-h" className={cn(section, "relative")}>
+        <Reveal className={cn(column, "lg:order-2")}>
+          <h2 id="diagrams-h" className={heading}>
+            Diagrams that light up as it talks
+          </h2>
+          <Squiggle />
+          <p className={lead}>
+            When the lesson names a part, that part lights up on the drawing. You hear &ldquo;ribosome&rdquo; and see exactly where it is,
+            so the picture and the word stick together.
+          </p>
+          <Steps items={["Hear it", "See it lit", "Remember it"]} />
+        </Reveal>
+        <Noted note="it lights up as it's said">
+          <DiagramDemo slides={diagramSlides} />
+        </Noted>
+      </section>
+
+      {/* 3. Learn, don't just watch */}
       <section id="learn" aria-labelledby="learn-h" className={section}>
         <Reveal className={column}>
           <h2 id="learn-h" className={heading}>
@@ -156,7 +202,7 @@ export function LandingPage() {
         </Noted>
       </section>
 
-      {/* 3. Raise Hand */}
+      {/* 4. Raise Hand */}
       <section aria-labelledby="hand-h" className={section}>
         <Reveal className={cn(column, "lg:order-2")}>
           <h2 id="hand-h" className={heading}>
@@ -177,7 +223,7 @@ export function LandingPage() {
         </Noted>
       </section>
 
-      {/* 4. Numericals */}
+      {/* 5. Numericals */}
       <section aria-labelledby="calc-h" className={cn(section, "relative")}>
         <Reveal className={column}>
           <h2 id="calc-h" className={heading}>
@@ -195,7 +241,7 @@ export function LandingPage() {
         </Noted>
       </section>
 
-      {/* 5. Study together */}
+      {/* 6. Study together */}
       <section aria-labelledby="together-h" className={section}>
         <Reveal className={cn(column, "lg:order-2")}>
           <Pilot />
@@ -214,7 +260,7 @@ export function LandingPage() {
         </Noted>
       </section>
 
-      {/* 6. Your day */}
+      {/* 7. Your day */}
       <section aria-labelledby="plan-h" className={section}>
         <Reveal className={column}>
           <h2 id="plan-h" className={heading}>
@@ -231,7 +277,7 @@ export function LandingPage() {
         </Noted>
       </section>
 
-      {/* 7. Mistakes */}
+      {/* 8. Mistakes */}
       <section aria-labelledby="mistakes-h" className={cn(section, "relative")}>
         <Reveal className={cn(column, "lg:order-2")}>
           <Pilot />
@@ -250,7 +296,7 @@ export function LandingPage() {
         </Noted>
       </section>
 
-      {/* 8. Parents */}
+      {/* 9. Parents */}
       <section aria-labelledby="parents-h" className={section}>
         <Reveal className={column}>
           <h2 id="parents-h" className={heading}>
@@ -267,7 +313,7 @@ export function LandingPage() {
         </Noted>
       </section>
 
-      {/* 9. Teachers */}
+      {/* 10. Teachers */}
       <section aria-labelledby="teachers-h" className={section}>
         <Reveal className={cn(column, "lg:order-2")}>
           <Pilot />
@@ -287,7 +333,7 @@ export function LandingPage() {
 
       <FormulaStrip />
 
-      {/* 10. Beta */}
+      {/* 11. Beta */}
       <section id="beta" aria-labelledby="beta-h" className={cn(section, "relative scroll-mt-6")}>
         <Reveal className={column}>
           <h2 id="beta-h" className={heading}>

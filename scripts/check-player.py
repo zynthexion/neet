@@ -2142,11 +2142,11 @@ def landing(page):
     page.set_viewport_size({"width": 1366, "height": 768})
     page.goto(f"{BASE}/")
     sections = page.locator("main > section")
-    assert sections.count() == 10, sections.count()
-    for name in ["An AI teacher that speaks your language", "Learn it, don", "Raise Hand, any time", "Numericals, checked by a calculator",
+    assert sections.count() == 11, sections.count()
+    for name in ["An AI teacher that speaks your language", "Diagrams that light up as it talks", "Learn it, don", "Raise Hand, any time", "Numericals, checked by a calculator",
                  "Study together", "Your day, planned", "Mistakes come back", "For parents", "Checked by real teachers", "Join the free beta"]:
         assert page.get_by_role("heading", name=re.compile(re.escape(name))).count(), name
-    print("  10 sections, in order")
+    print("  11 sections, in order")
 
     # Honest: labels where they belong, and none of the things CLAUDE.md rules out.
     text = page.locator("main").inner_text()
@@ -2162,13 +2162,27 @@ def landing(page):
     print("  pilot and sample labels shown; no prices, promises or other names")
 
     # Every section's demo, played as a visitor scrolls.
-    for i in range(10):
+    for i in range(11):
         sections.nth(i).scroll_into_view_if_needed()
         page.wait_for_timeout(400)
     hero = page.get_by_test_id("hero-slide")
     hero.scroll_into_view_if_needed()
     page.wait_for_function("document.querySelector('[data-testid=marks]').dataset.drawn > 1", timeout=30_000)
     print("  hero: the pen draws in time with the narration")
+
+    # Diagrams: each tab shows its own drawing, and parts light up as the narration names them.
+    diagrams = page.get_by_test_id("diagram-demo")
+    diagrams.scroll_into_view_if_needed()
+    seen = set()
+    for tab, first in [("Two cell types", "bacterial-cell"), ("Endomembrane", "animal-cell"), ("Ribosome", "ribosome"), ("Plant vs animal", "animal-cell")]:
+        diagrams.get_by_role("button", name=tab).click()
+        drawing = diagrams.get_by_test_id("diagram")
+        assert drawing.get_attribute("data-diagram") == first, (tab, drawing.get_attribute("data-diagram"))
+        page.wait_for_function("document.querySelector('[data-testid=diagram-demo] [data-testid=diagram]').dataset.litParts !== ''", timeout=20_000)
+        title = diagrams.get_by_test_id("diagram-title").inner_text()
+        assert title not in seen, title
+        seen.add(title)
+    print("  diagrams: 4 tabs, each part lit as the narration reaches it")
 
     # Raise Hand: pause, saved voice with the chime, board, resume from the same second.
     demo = page.get_by_test_id("hand-demo")
@@ -2222,7 +2236,9 @@ def landing(page):
     page.emulate_media(reduced_motion="reduce")
     page.set_viewport_size({"width": 1366, "height": 768})
     page.reload()
-    drawn = int(page.get_by_test_id("marks").get_attribute("data-drawn"))
+    drawn = int(page.get_by_test_id("hero-slide").get_by_test_id("marks").get_attribute("data-drawn"))
+    lit = page.get_by_test_id("diagram-demo").get_by_test_id("diagram").get_attribute("data-lit-parts")
+    assert lit, "reduced motion: no diagram parts lit"
     assert drawn >= 3, f"reduced motion: only {drawn} marks shown"
     for testid, last in [("together-demo", "4"), ("mistakes-demo", "3")]:
         assert page.get_by_test_id(testid).get_attribute("data-step") == last, testid
@@ -2243,7 +2259,7 @@ def landing(page):
     assert ratio >= 4.5, f"handwritten notes: contrast {ratio:.1f}"
     print("  reduced motion: finished states, nothing moves or plays by itself")
     print(f"  notebook: notes and formulas hidden from screen readers, notes {ratio:.1f}:1 against the paper")
-    assert page.get_by_test_id("steps").count() == 7, "a step row is missing"
+    assert page.get_by_test_id("steps").count() == 8, "a step row is missing"
     week = json.loads((ROOT / "content/sample.json").read_text())["week"]
     page.get_by_test_id("parent-demo").scroll_into_view_if_needed()
     page.wait_for_timeout(300)
@@ -2261,7 +2277,7 @@ def landing(page):
     page.get_by_test_id("parent-demo").scroll_into_view_if_needed()
     page.wait_for_timeout(1500)
     assert page.get_by_test_id("parent-total").inner_text() == str(sum(m["minutes"] for m in week["minutes"])), "count-up ends on the total"
-    print("  step rows in 7 sections, pencil line follows the scroll, minutes count up to the right total")
+    print("  step rows in 8 sections, pencil line follows the scroll, minutes count up to the right total")
 
 
 def planner(page):

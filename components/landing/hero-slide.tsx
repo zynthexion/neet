@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Pause, Volume2 } from "lucide-react";
 import { MarkedPoints } from "@/components/slide-marks";
 import { useInView, useReducedMotion } from "@/components/landing/use-in-view";
+import { useSlideClock } from "@/components/landing/use-slide-clock";
 import type { Mark } from "@/lib/marks";
 import { cn } from "@/lib/utils";
 
@@ -17,8 +18,6 @@ type Props = {
   lines: { start: number; end: number; subtitle: string }[];
 };
 
-const HOLD_MS = 3000; // the finished slide stays a moment before it plays again
-
 /**
  * A real slide from the Cell lesson. In view, it plays silently, the pen drawing in time with
  * the narration. "Play with sound" plays the saved narration itself.
@@ -26,57 +25,8 @@ const HOLD_MS = 3000; // the finished slide stays a moment before it plays again
 export function HeroSlide({ title, points, marks, start, end, lines }: Props) {
   const [ref, seen] = useInView<HTMLDivElement>(0.3);
   const reduced = useReducedMotion();
-  const audio = useRef<HTMLAudioElement>(null);
-  const [time, setTime] = useState(start);
   const [sound, setSound] = useState(false);
-
-  // Silent run: a clock at the narration's own pace, then a pause, then again.
-  useEffect(() => {
-    if (!seen || reduced || sound) return;
-    let frame = 0;
-    let hold: ReturnType<typeof setTimeout>;
-    const run = () => {
-      const began = performance.now();
-      const tick = () => {
-        const t = start + (performance.now() - began) / 1000;
-        setTime(Math.min(t, end));
-        if (t < end) frame = requestAnimationFrame(tick);
-        else hold = setTimeout(run, HOLD_MS);
-      };
-      frame = requestAnimationFrame(tick);
-    };
-    run();
-    return () => {
-      cancelAnimationFrame(frame);
-      clearTimeout(hold);
-    };
-  }, [seen, reduced, sound, start, end]);
-
-  // With sound: the clock is the audio itself.
-  useEffect(() => {
-    const a = audio.current;
-    if (!sound || !a) return;
-    let frame = 0;
-    const tick = () => {
-      setTime(a.currentTime);
-      if (a.currentTime >= end) {
-        a.pause();
-        setSound(false);
-        return;
-      }
-      frame = requestAnimationFrame(tick);
-    };
-    a.currentTime = start;
-    a.play()
-      .then(() => (frame = requestAnimationFrame(tick)))
-      .catch(() => setSound(false));
-    return () => {
-      cancelAnimationFrame(frame);
-      a.pause();
-    };
-  }, [sound, start, end]);
-
-  const shown = reduced && !sound ? end : time;
+  const { time: shown, audio } = useSlideClock({ start, end, seen, reduced, sound, stop: () => setSound(false) });
   const line = [...lines].reverse().find((l) => l.start <= shown + 0.01) ?? lines[0];
   const progress = (shown - start) / (end - start);
 
