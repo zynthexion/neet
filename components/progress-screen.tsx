@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import { AppMenu } from "@/components/app-menu";
 import { ArrowLeft } from "lucide-react";
 import { Stop, type StopState } from "@/components/roadmap-line";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -62,6 +63,7 @@ export function ProgressScreen({ lessonId, title, href, slides }: Props) {
         </Link>
         <p className="mr-auto font-semibold">My progress</p>
         <p className="text-small text-muted-foreground md:text-body">From this laptop</p>
+        <AppMenu />
       </header>
 
       {stored !== null && (

@@ -2518,6 +2518,32 @@ def myroadmap(page):
     print(f"  Meera starts with {meera[0]}; Class 12, repeater and mid-year each reorder it; tags and misses show")
 
 
+def menu(page):
+    """The Menu drawer opens over the whole screen on every screen that has it, and its links go somewhere."""
+    nav = (ROOT / "lib/nav.ts").read_text()
+    paths = sorted({h for h in re.findall(r'href: "(/[^"]*)"', nav) if h not in ("/", "/lesson/cell", "/doubt")})
+    for w, h in ((390, 844), (1366, 768)):
+        page.set_viewport_size({"width": w, "height": h})
+        for path in paths:
+            page.goto(f"{BASE}{path}")
+            page.get_by_role("button", name="Menu", exact=True).click()
+            drawer = page.get_by_role("dialog", name="Menu")
+            drawer.wait_for()
+            page.wait_for_function("document.getAnimations().every(a => a.playState !== 'running')")
+            box = drawer.bounding_box()
+            assert box["height"] >= h - 1 and box["x"] >= 0 and box["x"] + box["width"] <= w + 1, (w, path, box)
+            hit = page.evaluate("() => { const r = document.getElementById('app-menu').getBoundingClientRect(); return document.getElementById('app-menu').contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }")
+            assert hit, (w, path, "the drawer is covered")
+            page.keyboard.press("Escape")
+            expect(drawer).to_have_count(0)
+    page.goto(f"{BASE}/home")
+    page.get_by_role("button", name="Menu", exact=True).click()
+    page.get_by_role("dialog", name="Menu").get_by_role("link", name="Plans").click()
+    page.wait_for_url("**/plans")
+    expect(page.get_by_role("dialog", name="Menu")).to_have_count(0)
+    print(f"  Menu covers the screen on {len(paths)} screens at phone and laptop, Escape closes it, a link goes and closes it")
+
+
 def first_expected(stage, own):
     """The 60-question first test, worked out here apart from the app: the 55 filled in, then `own` (R, W or S for each of the last 5)."""
     blocks = json.loads((ROOT / "content/first-test-sample.json").read_text())["stages"][stage]
@@ -2853,7 +2879,7 @@ def numbers(page):
           f"{right} right, {wrong} wrong, accuracy {acc}%, {minutes} min on {days} days, next {tomorrow}; first test {first['marks']} of 240, Cell first")
 
 
-PARTS = {f.__name__: f for f in (firsttest, walk, numbers, mentor, mistakes, homeprogress, myroadmap, resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large, usage, diagrams, invite, colour, together, landing, planner, test)}
+PARTS = {f.__name__: f for f in (menu, firsttest, walk, numbers, mentor, mistakes, homeprogress, myroadmap, resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large, usage, diagrams, invite, colour, together, landing, planner, test)}
 
 if __name__ == "__main__":
     part = sys.argv[1]

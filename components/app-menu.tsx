@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
@@ -50,7 +51,9 @@ export function AppMenu() {
           <Menu aria-hidden className="size-5" /> Menu
         </button>
       </nav>
-      {open && (
+      {/* In <body>, not in the page: an animated page (its transform) would otherwise trap a fixed drawer. */}
+      {open &&
+        createPortal(
         <div className="fixed inset-0 z-50 flex justify-end">
           <button type="button" aria-label="Close the menu" onClick={() => setOpen(false)} className="absolute inset-0 bg-foreground/35" />
           <div
@@ -93,8 +96,9 @@ export function AppMenu() {
               </section>
             ))}
           </div>
-        </div>
-      )}
+        </div>,
+          document.body,
+        )}
     </>
   );
 }
