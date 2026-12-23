@@ -1224,7 +1224,7 @@ def mock(page):
     print("  both fit every screen")
 
 
-NEW_SCREENS = ("welcome", "login", "signup", "diagnostic", "diagnostic/result", "subjects", "practice", "profile", "menu")
+NEW_SCREENS = ("welcome", "login", "signup", "consent", "diagnostic", "diagnostic/result", "subjects", "practice", "profile", "menu")
 
 
 def screens(page):
@@ -1240,7 +1240,7 @@ def screens(page):
             text = text.replace(planner.inner_text(), "")
         assert not re.search("[\u0d00-\u0d7f]|₹|rank|guarantee|predict|720", text, re.I), f"{path}: {text}"
         # Tabs and a chapter that opens are fine: they only show more of the same screen. Large text works for real.
-        assert page.locator("main button:not([role=tab]):not([data-testid=planner] button):not(header button), main form, main input:not([readonly])").filter(has_not_text="Large text").count() == 0, path
+        assert page.locator("main button:not([role=tab]):not([data-testid=planner] button):not(header button):not([data-sample-action]), main form, main input:not([readonly])").filter(has_not_text="Large text").count() == 0, path
         for href in page.locator("main a").evaluate_all("all => all.map(a => a.href)"):
             assert page.request.get(href).ok, f"{path}: {href}"
             if path == "menu":
@@ -1271,8 +1271,12 @@ def screens(page):
 
     # A new student, from the first screen to the lesson.
     page.goto(f"{BASE}/welcome")
-    for name in ("Create account", "Create account", "Go to the result", "See today’s plan"):
+    for name in ("Create account", "Next: a parent agrees", "Send a code to the parent", "Parent agreed: next", "Go to the result", "See today’s plan"):
         before = page.url
+        if name.startswith("Send"):
+            page.get_by_role("button", name=name).click()
+            page.get_by_text("Sample: nothing was sent.").wait_for()
+            continue
         page.get_by_role("link", name=name).click()
         page.wait_for_function("before => location.href !== before", arg=before)
     page.get_by_role("button", name="Menu").click()

@@ -4,7 +4,7 @@ export type NavItem = { name: string; href: string; icon: string; tone: "bio" | 
 export type NavGroup = { name: string; items: NavItem[] };
 
 /** Screens still being built: left out of the menu and the walk until they exist. */
-const PENDING = new Set(["/consent", "/start/stage", "/start/plan", "/mistakes", "/together", "/mentor", "/plans"]);
+const PENDING = new Set(["/start/stage", "/start/plan", "/mistakes", "/together", "/mentor", "/plans"]);
 
 const ALL_NAV: NavGroup[] = [
   {
