@@ -3,6 +3,7 @@
 import { Clock, ListChecks, Scale } from "lucide-react";
 import { GoTo } from "@/components/sample-screen";
 import { useStage } from "@/components/start/use-stage";
+import { FIRST_TOTAL, FILLED, filledFor } from "@/lib/first-test";
 import { SECONDS_PER_QUESTION } from "@/lib/test-config";
 import type { StageChoice, TestQuestion } from "@/lib/test";
 import { TONE, tone } from "@/lib/subject-tone";
@@ -15,10 +16,11 @@ export function TestPlan({ stages, tests, fallback }: Props) {
   const [choice] = useStage(fallback);
   const qs = tests[choice.stage] ?? tests[fallback.stage];
   const stage = stages.find((s) => s.id === choice.stage) ?? stages[0];
-  const chapters = [...new Map(qs.map((q) => [q.chapter, q.subject])).entries()];
+  const filled = filledFor(tests[choice.stage] ? choice.stage : fallback.stage);
+  const chapters = [...new Map([...filled, ...qs].map((q) => [q.chapter, q.subject])).entries()];
   const facts = [
-    [ListChecks, `${qs.length} questions`, "One on each screen"],
-    [Clock, `${(qs.length * SECONDS_PER_QUESTION) / 60} minutes`, "One clock for the whole test"],
+    [ListChecks, `${FIRST_TOTAL} questions`, `${chapters.length} chapters, one question on each screen`],
+    [Clock, `${(FIRST_TOTAL * SECONDS_PER_QUESTION) / 60} minutes`, "One clock for the whole test"],
     [Scale, "NEET marking", "+4 right, −1 wrong, 0 left blank"],
   ] as const;
 
@@ -37,7 +39,10 @@ export function TestPlan({ stages, tests, fallback }: Props) {
             );
           })}
         </ul>
-        <p className="text-small text-muted-foreground md:text-body">Not yet checked by a teacher.</p>
+        <p className="text-small text-muted-foreground md:text-body" data-testid="plan-demo-note">
+          For this demo, questions 1 to {FILLED} are filled in as sample answers; you answer the last {qs.length}. Not yet checked by a
+          teacher.
+        </p>
       </section>
       <section className="flex flex-col gap-4">
         <ul className="flex flex-col gap-3">

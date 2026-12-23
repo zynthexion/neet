@@ -15,7 +15,7 @@ export default async function RevisePage({ searchParams }: PageProps<"/test/revi
   if (i === -1) notFound();
   const slide = lesson.slides[i];
   return (
-    <SampleScreen title="Revise" back={from === "mistakes" ? { href: "/mistakes", name: "Mistakes" } : { href: `/test/report${presenter === "1" ? "?presenter=1" : ""}`, name: "Test report" }} sample={false}>
+    <SampleScreen title="Revise" back={from === "mistakes" ? { href: "/mistakes", name: "Mistakes" } : from === "result" ? { href: "/diagnostic/result", name: "First test result" } : { href: `/test/report${presenter === "1" ? "?presenter=1" : ""}`, name: "Test report" }} sample={false}>
       <div className="enter flex flex-1 flex-col justify-center gap-6">
         <p className="text-body font-semibold text-muted-foreground">
           Cell lesson, slide {i + 1} of {lesson.slides.length}

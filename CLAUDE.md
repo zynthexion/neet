@@ -38,13 +38,16 @@ from the same second.
   subject teacher" path (the hand-off itself is mocked)
 - Calculator check for numericals
 
-**Mock screens, sample data only:** welcome, login, sign-up, parent consent, stage and test
+**Mock screens, sample data only:** login, sign-up, parent consent, stage and test
 plan, first test (diagnostic) and its result, today's plan and the full roadmap (the Cell chapter
 is live), subjects, practice and tests, mistakes to revise, study together, profile, parent
 report, mentor view, plans. One sample student, Meera; every number on these screens is worked
-out from the same sample files, so screens agree. The first test is a short timed test per stage
-from our own question bank (20 drafts marked `reviewed: false`), worked out in the browser; the
-roadmap follows the stage, tags and first test (`lib/roadmap.ts`). Nothing is saved or sent.
+out from the same sample files, so screens agree. The first test has 60 questions: 1 to 55 are filled
+in as sample answers (`content/first-test-sample.json`, chapter and result only, no question text),
+and the student answers the last 5 live, from our own question bank (20 drafts marked
+`reviewed: false`), worked out in the browser (`lib/first-test.ts`). Its result lists the chapters to
+improve, each linking to a chapter page (`/chapter/<slug>`); only Cell has a lesson, the rest say
+"Coming in pilot". The roadmap follows the stage, tags and first test (`lib/roadmap.ts`). Nothing is saved or sent.
 `?presenter=1` adds a "Next step" walk through the whole story, with a Reset button. They show
 how the full app will look: fields are filled in and read-only, and nothing is saved or
 sent. Menu on Home lists every screen. They are not part of the demo script.
@@ -56,7 +59,7 @@ rooms stay unbuilt.
 The landing page is the front page (`/`). It tells the product story: sample data and saved audio
 only, every unbuilt feature labelled "Coming in pilot", and a beta sign-up form that sends and saves
 nothing. Its Log in and Join buttons lead through the sample login or sign-up to the first test and
-its result. The result has a study planner (target mark out of 720, hours a day, time left): it works
+its result. The old welcome screen is part of it now (`/welcome` leads to `/`). The result has a study planner (target mark out of 720, hours a day, time left): it works
 in the browser and saves nothing, labelled Sample data, and never promises marks or ranks. The
 student's Home is `/home`. None of this is part of the demo script.
 

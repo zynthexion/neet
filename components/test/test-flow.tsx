@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Bookmark, Check, ChevronLeft, ChevronRight, Clock, LayoutGrid, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SECONDS_PER_QUESTION } from "@/lib/test-config";
+import type { Filled } from "@/lib/first-test";
 import { EMPTY, STORE, type Finished, type Response, type TestQuestion } from "@/lib/test";
 import { TONE, tone } from "@/lib/subject-tone";
 import { cn } from "@/lib/utils";
@@ -99,10 +100,22 @@ function Picker({ chapters, reviewed, onStart }: { chapters: Chapters; reviewed:
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
+type RunnerProps = {
+  questions: TestQuestion[];
+  store: string;
+  next: "/test/report" | "/diagnostic/result";
+  /** Questions already filled in before these (sample data): numbered first, locked, and not saved. */
+  filled?: Filled[];
+};
+
 /** One question per screen against one clock. On submit the taps go to this tab's `store`, then to `next`. */
-export function Runner({ questions, store, next }: { questions: TestQuestion[]; store: string; next: "/test/report" | "/diagnostic/result" }) {
+export function Runner({ questions, store, next, filled = [] }: RunnerProps) {
   const router = useRouter();
-  const total = questions.length * SECONDS_PER_QUESTION;
+  // With filled-in questions, the clock is near the end: the student's own questions, plus a minute.
+  const total = (questions.length + (filled.length ? 1 : 0)) * SECONDS_PER_QUESTION;
+  const offset = filled.length;
+  const count = offset + questions.length;
+  const [peek, setPeek] = useState<Filled | null>(null);
   const [responses, setResponses] = useState<Response[]>(() => questions.map(() => ({ ...EMPTY })));
   const [at, setAt] = useState(0);
   const [left, setLeft] = useState(total);
@@ -151,13 +164,14 @@ export function Runner({ questions, store, next }: { questions: TestQuestion[]; 
   const go = (next: number) => {
     setResponses(bank(responses));
     setAt(Math.max(0, Math.min(questions.length - 1, next)));
+    setPeek(null);
     setPalette(false);
   };
   const set = (change: Partial<Response>) => setResponses((list) => list.map((r, i) => (i === at ? { ...r, ...change } : r)));
 
   const q = questions[at];
   const r = responses[at];
-  const answered = responses.filter((x) => x.choice !== null).length;
+  const answered = responses.filter((x) => x.choice !== null).length + filled.filter((f) => f.outcome !== "unattempted").length;
   const marked = responses.filter((x) => x.marked).length;
   const low = left <= 60;
 
@@ -165,7 +179,7 @@ export function Runner({ questions, store, next }: { questions: TestQuestion[]; 
     <div className="flex flex-1 flex-col gap-5 md:gap-6">
       <div className="flex items-center gap-3">
         <p className="mr-auto text-body font-semibold">
-          Question {at + 1} <span className="text-muted-foreground">of {questions.length}</span>
+          Question {offset + at + 1} <span className="text-muted-foreground">of {count}</span>
         </p>
         <p
           role="timer"
@@ -181,7 +195,7 @@ export function Runner({ questions, store, next }: { questions: TestQuestion[]; 
         </Button>
       </div>
       <div className="h-1.5 overflow-hidden rounded-full bg-bio-wash" aria-hidden>
-        <div className="h-full rounded-full bg-bio transition-[width]" style={{ width: `${(answered / questions.length) * 100}%` }} />
+        <div className="h-full rounded-full bg-bio transition-[width]" style={{ width: `${(answered / count) * 100}%` }} />
       </div>
 
       <div className="grid flex-1 gap-6 lg:grid-cols-[1fr_18rem] lg:gap-8">
@@ -269,29 +283,55 @@ export function Runner({ questions, store, next }: { questions: TestQuestion[]; 
               <X className="size-5" />
             </button>
           </div>
-          <ol className="grid grid-cols-5 gap-2">
+          <ol className={cn("grid gap-2", offset ? "grid-cols-8 gap-1.5" : "grid-cols-5")} data-testid="palette-cells">
+            {filled.map((f) => (
+              <li key={`filled-${f.n}`}>
+                <button
+                  type="button"
+                  data-filled
+                  onClick={() => setPeek(f)}
+                  aria-pressed={peek?.n === f.n}
+                  aria-label={`Question ${f.n}: sample answer, ${f.outcome === "unattempted" ? "left blank" : "answered"}`}
+                  className={cn(
+                    "grid aspect-square w-full place-items-center rounded-md border-2 font-heading text-small font-semibold opacity-75 focus-visible:outline-3 focus-visible:outline-ring",
+                    f.outcome !== "unattempted" ? "border-bio bg-bio text-white" : "border-line bg-card",
+                    peek?.n === f.n && "opacity-100 ring-2 ring-ink ring-offset-1 ring-offset-card",
+                  )}
+                >
+                  {f.n}
+                </button>
+              </li>
+            ))}
             {responses.map((x, i) => (
               <li key={questions[i].id}>
                 <button
                   type="button"
                   onClick={() => go(i)}
                   aria-current={i === at ? "step" : undefined}
-                  aria-label={`Question ${i + 1}: ${x.choice !== null ? "answered" : "not answered"}${x.marked ? ", marked for review" : ""}`}
+                  aria-label={`Question ${offset + i + 1}: ${x.choice !== null ? "answered" : "not answered"}${x.marked ? ", marked for review" : ""}`}
                   className={cn(
-                    "relative grid aspect-square w-full place-items-center rounded-lg border-2 font-heading text-body font-semibold focus-visible:outline-3 focus-visible:outline-ring",
+                    "relative grid aspect-square w-full place-items-center border-2 font-heading font-semibold focus-visible:outline-3 focus-visible:outline-ring",
+                    offset ? "rounded-md text-small" : "rounded-lg text-body",
                     x.choice !== null ? "border-bio bg-bio text-white" : "border-line bg-card",
                     i === at && "ring-3 ring-ink ring-offset-2 ring-offset-card",
                   )}
                 >
-                  {i + 1}
+                  {offset + i + 1}
                   {x.marked && <span aria-hidden className="absolute -top-1.5 -right-1.5 size-3.5 rounded-full border-2 border-card bg-ink" />}
                 </button>
               </li>
             ))}
           </ol>
+          {offset > 0 && (
+            <p className="rounded-xl bg-muted/70 px-3 py-2 text-small text-pretty" data-testid="filled-note" aria-live="polite">
+              {peek
+                ? `Question ${peek.n}: sample answer, filled in for the demo (${peek.chapter}).`
+                : `Questions 1 to ${offset} are sample answers, filled in for the demo. Answer ${offset + 1} to ${count}.`}
+            </p>
+          )}
           <ul className="flex flex-col gap-1.5 text-small text-muted-foreground">
             <li className="flex items-center gap-2"><span aria-hidden className="size-3.5 rounded bg-bio" /> Answered ({answered})</li>
-            <li className="flex items-center gap-2"><span aria-hidden className="size-3.5 rounded border-2 border-line" /> Not answered ({questions.length - answered})</li>
+            <li className="flex items-center gap-2"><span aria-hidden className="size-3.5 rounded border-2 border-line" /> Not answered ({count - answered})</li>
             <li className="flex items-center gap-2"><span aria-hidden className="size-3.5 rounded-full bg-ink" /> Marked for review ({marked})</li>
           </ul>
           <Button variant="outline" data-testid="submit" onClick={() => setConfirm(true)} className="h-12 rounded-xl border-ink/40 text-body font-semibold text-ink">
@@ -307,7 +347,7 @@ export function Runner({ questions, store, next }: { questions: TestQuestion[]; 
             <dl data-testid="confirm-counts" className="grid grid-cols-3 gap-2 text-center">
               {[
                 ["Answered", answered, "bg-bio-wash text-bio-deep"],
-                ["Not answered", questions.length - answered, "bg-muted text-foreground"],
+                ["Not answered", count - answered, "bg-muted text-foreground"],
                 ["Marked", marked, "bg-ink-wash text-ink"],
               ].map(([name, n, c]) => (
                 <div key={name} className={cn("flex flex-col-reverse rounded-xl px-2 py-3", c)}>

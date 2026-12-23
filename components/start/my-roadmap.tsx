@@ -5,10 +5,10 @@ import { GoTo, heading, lead, card } from "@/components/sample-screen";
 import { SampleLabel } from "@/components/sample-label";
 import { STATUS_WORD, type Status } from "@/components/status-mark";
 import { buttonVariants } from "@/components/ui/button";
-import { useFinished } from "@/components/test/use-finished";
-import { useStage } from "@/components/start/use-stage";
+import { useFirstScore } from "@/components/start/use-first-score";
 import { buildRoadmap } from "@/lib/roadmap";
-import { FIRST_STORE, score, type Finished, type StageChoice, type TestQuestion } from "@/lib/test";
+import { chapterSlug } from "@/lib/first-test";
+import type { Finished, StageChoice, TestQuestion } from "@/lib/test";
 import { TONE, tone } from "@/lib/subject-tone";
 import { cn } from "@/lib/utils";
 
@@ -25,17 +25,10 @@ type Props = {
 
 /** The order of chapters for this student: from their stage, tags and first test. */
 export function MyRoadmap({ all, sample, stages, tags, statuses, live, name }: Props) {
-  const mine = useFinished(all, sample.finished, false, FIRST_STORE);
-  const [picked, , chosen] = useStage(sample.choice);
-  if (mine === null) return null;
-  // Meera's, unless this tab has a stage or a finished first test of its own.
-  const isSample = mine === "none" && !chosen;
-  const choice = isSample ? sample.choice : picked;
-  const questions = mine === "none" ? sample.finished.ids.map((id) => all.find((q) => q.id === id)!) : mine.questions;
-  const responses = mine === "none" ? sample.finished.responses : mine.responses;
-  const tested = !(mine === "none" && chosen);
-  const s = score(questions, responses);
-  const weak = tested ? s.chapters.filter((c) => c.correct < c.asked).sort((a, b) => a.share - b.share).map((c) => c.name) : [];
+  const first = useFirstScore(all, sample);
+  if (first === null) return null;
+  const { choice, isSample } = first.view;
+  const weak = first.view.score?.improve.map((a) => a.chapter) ?? [];
   const map = buildRoadmap(choice.stage, choice.tags, weak);
   const stage = stages.find((x) => x.id === choice.stage) ?? stages[0];
   const tagNames = choice.tags.map((t) => tags.find((x) => x.id === t)?.name).filter(Boolean);
@@ -101,7 +94,9 @@ export function MyRoadmap({ all, sample, stages, tags, statuses, live, name }: P
                   {i === 0 && <span className="rounded-full bg-ink px-2.5 py-0.5 text-small font-semibold text-white">Start here</span>}
                   {status && <span className="text-small font-semibold text-muted-foreground">{STATUS_WORD[status]}</span>}
                 </div>
-                <p className="text-body leading-tight font-semibold md:text-[1.1875rem]">{st.title}</p>
+                <Link href={`/chapter/${chapterSlug(st.title)}`} className="self-start rounded-sm text-body leading-tight font-semibold underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-ring md:text-[1.1875rem]">
+                  {st.title}
+                </Link>
                 {st.reasons.length > 0 && <p className="text-small text-muted-foreground">{st.reasons.join(", ")}</p>}
                 {isLive && (
                   <Link

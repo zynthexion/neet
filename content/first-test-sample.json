@@ -1,0 +1,235 @@
+{
+  "note": "Sample data. Questions 1 to 55 of the first test, filled in for the demo: no question text, only the chapter and how each was answered (R right, W wrong, S left blank). The student answers questions 56 to 60 live.",
+  "stages": {
+    "class11-early": [
+      {
+        "chapter": "Units and measurements",
+        "answers": "RRWRR"
+      },
+      {
+        "chapter": "Motion in a straight line",
+        "answers": "RWSWR"
+      },
+      {
+        "chapter": "Motion in a plane",
+        "answers": "RRRWS"
+      },
+      {
+        "chapter": "Some basic concepts of chemistry",
+        "answers": "RRRRR"
+      },
+      {
+        "chapter": "Structure of atom",
+        "answers": "RWRRW"
+      },
+      {
+        "chapter": "Chemical bonding",
+        "answers": "SRWRS"
+      },
+      {
+        "chapter": "The living world",
+        "answers": "RRSRR"
+      },
+      {
+        "chapter": "Biological classification",
+        "answers": "RRWSR"
+      },
+      {
+        "chapter": "Plant kingdom",
+        "answers": "RSWRW"
+      },
+      {
+        "chapter": "Animal kingdom",
+        "answers": "RWRSR"
+      },
+      {
+        "chapter": "Cell: The Unit of Life",
+        "answers": "WRWSW"
+      }
+    ],
+    "class11-mid": [
+      {
+        "chapter": "Laws of motion",
+        "answers": "RRRWS"
+      },
+      {
+        "chapter": "Units and measurements",
+        "answers": "WRWSW"
+      },
+      {
+        "chapter": "Motion in a straight line",
+        "answers": "RRRRR"
+      },
+      {
+        "chapter": "Thermodynamics",
+        "answers": "RWRRW"
+      },
+      {
+        "chapter": "Some basic concepts of chemistry",
+        "answers": "SRWRS"
+      },
+      {
+        "chapter": "Animal kingdom",
+        "answers": "RRSRR"
+      },
+      {
+        "chapter": "Cell: The Unit of Life",
+        "answers": "WSRWS"
+      },
+      {
+        "chapter": "Cell cycle and cell division",
+        "answers": "RRWSR"
+      },
+      {
+        "chapter": "Breathing and exchange of gases",
+        "answers": "WWRSW"
+      },
+      {
+        "chapter": "The living world",
+        "answers": "RRWRR"
+      },
+      {
+        "chapter": "Biological classification",
+        "answers": "RWSWR"
+      }
+    ],
+    "class11-late": [
+      {
+        "chapter": "Laws of motion",
+        "answers": "RRRRR"
+      },
+      {
+        "chapter": "Units and measurements",
+        "answers": "RWRRW"
+      },
+      {
+        "chapter": "Chemical bonding",
+        "answers": "SRWRS"
+      },
+      {
+        "chapter": "Thermodynamics",
+        "answers": "RRSRR"
+      },
+      {
+        "chapter": "Some basic concepts of chemistry",
+        "answers": "WSRWS"
+      },
+      {
+        "chapter": "Plant kingdom",
+        "answers": "RRWSR"
+      },
+      {
+        "chapter": "Animal kingdom",
+        "answers": "WWRSW"
+      },
+      {
+        "chapter": "Cell: The Unit of Life",
+        "answers": "RRWRR"
+      },
+      {
+        "chapter": "Breathing and exchange of gases",
+        "answers": "RWSWR"
+      },
+      {
+        "chapter": "The living world",
+        "answers": "RRRWS"
+      },
+      {
+        "chapter": "Biological classification",
+        "answers": "WRWSW"
+      }
+    ],
+    "class12": [
+      {
+        "chapter": "Electric charges and fields",
+        "answers": "SRWRS"
+      },
+      {
+        "chapter": "Laws of motion",
+        "answers": "RRSRR"
+      },
+      {
+        "chapter": "Current electricity",
+        "answers": "WSRWS"
+      },
+      {
+        "chapter": "Chemical bonding",
+        "answers": "RRWSR"
+      },
+      {
+        "chapter": "Solutions",
+        "answers": "WWRSW"
+      },
+      {
+        "chapter": "Thermodynamics",
+        "answers": "RRWRR"
+      },
+      {
+        "chapter": "Chemical kinetics",
+        "answers": "RWSWR"
+      },
+      {
+        "chapter": "Sexual reproduction in flowering plants",
+        "answers": "RRRWS"
+      },
+      {
+        "chapter": "Plant kingdom",
+        "answers": "WRWSW"
+      },
+      {
+        "chapter": "Animal kingdom",
+        "answers": "RRRRR"
+      },
+      {
+        "chapter": "Principles of inheritance and variation",
+        "answers": "RWRRW"
+      }
+    ],
+    "repeater": [
+      {
+        "chapter": "Laws of motion",
+        "answers": "WSRWS"
+      },
+      {
+        "chapter": "Current electricity",
+        "answers": "RRWSR"
+      },
+      {
+        "chapter": "Chemical bonding",
+        "answers": "WWRSW"
+      },
+      {
+        "chapter": "Thermodynamics",
+        "answers": "RRWRR"
+      },
+      {
+        "chapter": "Chemical kinetics",
+        "answers": "RWSWR"
+      },
+      {
+        "chapter": "Plant kingdom",
+        "answers": "RRRWS"
+      },
+      {
+        "chapter": "Animal kingdom",
+        "answers": "WRWSW"
+      },
+      {
+        "chapter": "Cell: The Unit of Life",
+        "answers": "RRRRR"
+      },
+      {
+        "chapter": "Breathing and exchange of gases",
+        "answers": "RWRRW"
+      },
+      {
+        "chapter": "Principles of inheritance and variation",
+        "answers": "SRWRS"
+      },
+      {
+        "chapter": "Molecular basis of inheritance",
+        "answers": "RRSRR"
+      }
+    ]
+  }
+}

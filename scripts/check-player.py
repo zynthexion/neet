@@ -1265,12 +1265,9 @@ def screens(page):
     assert not page.get_by_text("Open the lesson").is_visible()
     # Before any test in this tab, the result is Meera's, worked out from her taps.
     page.goto(f"{BASE}/diagnostic/result")
-    bank = {q["id"]: q for q in json.loads((ROOT / "content/cell-questions.json").read_text())["topic"] + json.loads((ROOT / "content/cell-questions.json").read_text())["skip"]}
-    taps = SAMPLE["firstTest"]["responses"]
-    right = sum(1 for r in taps if r["choice"] == bank[r["id"]]["answer"])
-    wrong = sum(1 for r in taps if r["choice"] is not None and r["choice"] != bank[r["id"]]["answer"])
+    meera = first_expected(SAMPLE["firstTest"]["stage"], meera_first_outcomes())
     summary = page.get_by_test_id("first-summary").inner_text()
-    assert summary.startswith(f"{SAMPLE['student']['name']} scored {4 * right - wrong} of {4 * len(taps)}: {right} right, {wrong} wrong"), summary
+    assert summary.startswith(f"{SAMPLE['student']['name']} scored {meera['marks']} of 240: {meera['right']} right, {meera['wrong']} wrong, {meera['skipped']} left blank"), summary
     assert page.get_by_text("Sample data", exact=True).first.is_visible()
 
     # A new student, from the first screen to the lesson.
@@ -1285,7 +1282,8 @@ def screens(page):
             page.get_by_test_id("submit").click()
             page.get_by_test_id("confirm-submit").click()
             page.wait_for_url("**/diagnostic/result")
-            assert page.get_by_test_id("first-summary").inner_text().startswith("You scored 0 of 20"), "the result is not from this test"
+            blank = first_expected("class11-early", ["S"] * 5)
+            assert page.get_by_test_id("first-summary").inner_text().startswith(f"You scored {blank['marks']} of 240"), "the result is not from this test"
             continue
         if name.startswith("Send"):
             page.get_by_role("button", name=name).click()
@@ -2182,15 +2180,12 @@ def landing(page):
     # Diagrams: each tab shows its own drawing, and parts light up as the narration names them.
     diagrams = page.get_by_test_id("diagram-demo")
     diagrams.scroll_into_view_if_needed()
-    seen = set()
-    for tab, first in [("Two cell types", "bacterial-cell"), ("Endomembrane", "animal-cell"), ("Ribosome", "ribosome"), ("Plant vs animal", "animal-cell")]:
+    for tab, i, first in [("Two cell types", 1, "bacterial-cell"), ("Endomembrane", 3, "animal-cell"), ("Ribosome", 5, "ribosome"), ("Plant vs animal", 6, "animal-cell")]:
         diagrams.get_by_role("button", name=tab).click()
-        drawing = diagrams.get_by_test_id("diagram")
-        expect(drawing).to_have_attribute("data-diagram", first)
+        # Wait for the slide's own title: two slides share a drawing, so the drawing alone can match too soon.
+        expect(diagrams.get_by_test_id("diagram-title")).to_have_text(LESSON["slides"][i]["title"])
+        assert diagrams.get_by_test_id("diagram").get_attribute("data-diagram") == first, tab
         page.wait_for_function("document.querySelector('[data-testid=diagram-demo] [data-testid=diagram]').dataset.litParts !== ''", timeout=20_000)
-        title = diagrams.get_by_test_id("diagram-title").inner_text()
-        assert title not in seen, title
-        seen.add(title)
     print("  diagrams: 4 tabs, each part lit as the narration reaches it")
 
     # Raise Hand: pause, saved voice with the chime, board, resume from the same second.
@@ -2523,6 +2518,85 @@ def myroadmap(page):
     print(f"  Meera starts with {meera[0]}; Class 12, repeater and mid-year each reorder it; tags and misses show")
 
 
+def first_expected(stage, own):
+    """The 60-question first test, worked out here apart from the app: the 55 filled in, then `own` (R, W or S for each of the last 5)."""
+    blocks = json.loads((ROOT / "content/first-test-sample.json").read_text())["stages"][stage]
+    letters = "".join(b["answers"] for b in blocks) + "".join(own)
+    assert len(letters) == 60, len(letters)
+    r, w, sk = letters.count("R"), letters.count("W"), letters.count("S")
+    return {"right": r, "wrong": w, "skipped": sk, "marks": 4 * r - w, "chapters": [b["chapter"] for b in blocks]}
+
+
+def meera_first_outcomes():
+    """Meera's own 5 first-test answers, as R, W or S."""
+    cell = json.loads((ROOT / "content/cell-questions.json").read_text())
+    bank = {q["id"]: q for q in cell["topic"] + cell["skip"]}
+    return ["S" if r["choice"] is None else "R" if r["choice"] == bank[r["id"]]["answer"] else "W" for r in SAMPLE["firstTest"]["responses"]]
+
+
+def firsttest(page):
+    """The 60-question first test: 55 filled in, 5 to answer, a result by chapter, and a page for every chapter."""
+    page.set_viewport_size({"width": 1366, "height": 768})
+    page.goto(f"{BASE}/start/plan")
+    assert "60 questions" in page.locator("main").inner_text() and "60 minutes" in page.locator("main").inner_text()
+    assert "questions 1 to 55 are filled in as sample answers" in page.get_by_test_id("plan-demo-note").inner_text()
+
+    page.goto(f"{BASE}/diagnostic")
+    page.get_by_text("Question 56").wait_for()
+    assert "Question 56 of 60" in page.locator("main").inner_text()
+    cells = page.get_by_test_id("palette-cells").locator("button")
+    assert cells.count() == 60 and page.locator("[data-filled]").count() == 55
+    m, sec = map(int, page.get_by_test_id("timer").inner_text().split(":"))
+    assert 5 * 60 <= m * 60 + sec <= 6 * 60, page.get_by_test_id("timer").inner_text()
+    page.locator("[data-filled]").nth(11).click()
+    assert page.get_by_test_id("filled-note").inner_text().startswith("Question 12: sample answer, filled in for the demo")
+    assert page.get_by_role("button", name="Previous").is_disabled(), "Previous goes back into the sample answers"
+    # Answer the 5: the first option each time; the score is worked out here from the bank.
+    stage_bank = json.loads((ROOT / "content/stage-questions.json").read_text())
+    cell = json.loads((ROOT / "content/cell-questions.json").read_text())
+    by_id = {f"cell:{q['id']}": q for q in cell["topic"] + cell["skip"]}
+    own = []
+    for i, ref in enumerate(next(st for st in stage_bank["stages"] if st["id"] == "class11-early")["questions"]):
+        q = by_id[ref]
+        page.get_by_role("radio").first.click()
+        own.append("R" if q["answer"] == 0 else "W")
+        if i < 4:
+            page.get_by_role("button", name="Next").click()
+    page.get_by_test_id("submit").click()
+    assert page.get_by_test_id("confirm-counts").inner_text().split()[:1] != ["0"]
+    page.get_by_test_id("confirm-submit").click()
+    page.wait_for_url("**/diagnostic/result")
+    want = first_expected("class11-early", own)
+    summary = page.get_by_test_id("first-summary").inner_text()
+    assert summary.startswith(f"You scored {want['marks']} of 240: {want['right']} right, {want['wrong']} wrong, {want['skipped']} left blank"), (summary, want)
+    grid = page.get_by_test_id("first-grid").locator("li")
+    assert grid.count() == 60
+    got = "".join({"correct": "R", "wrong": "W", "unattempted": "S"}[o] for o in grid.evaluate_all("a => a.map(e => e.dataset.outcome)"))
+    blocks = json.loads((ROOT / "content/first-test-sample.json").read_text())["stages"]["class11-early"]
+    assert got == "".join(b["answers"] for b in blocks) + "".join(own), got
+    print(f"  test: opens at 56 of 60 with 6 minutes left, 55 locked sample answers; result {want['marks']} of 240 matches, grid of 60")
+
+    shown = page.get_by_test_id("first-weak").locator("[data-area]").count()
+    assert 1 <= shown <= 5, shown
+    links = [a.get_attribute("href") for a in page.get_by_test_id("first-weak").get_by_role("link", name="Go to chapter").all()]
+    assert len(links) == shown and all(h.startswith("/chapter/") for h in links), links
+    for href in links:
+        page.goto(f"{BASE}{href}")
+        page.get_by_test_id("chapter-first").wait_for()
+        assert page.get_by_role("heading", level=1).inner_text(), href
+        assert "right" in page.get_by_test_id("chapter-score").inner_text(), href
+    page.goto(f"{BASE}/chapter/cell-the-unit-of-life")
+    assert page.get_by_role("link", name="Open the lesson").get_attribute("href") == "/lesson/cell"
+    page.goto(f"{BASE}/chapter/laws-of-motion")
+    assert "Coming in pilot" in page.locator("main").inner_text() and page.get_by_role("link", name="Open the lesson").count() == 0
+    syllabus = json.loads((ROOT / "content/syllabus.json").read_text())["chapters"]
+    slug = lambda t: re.sub(r"^-|-$", "", re.sub(r"[^a-z0-9]+", "-", t.lower()))
+    for c in syllabus:
+        r = page.goto(f"{BASE}/chapter/{slug(c['title'])}")
+        assert r.status == 200, c["title"]
+    print(f"  {shown} areas to improve, each opens its chapter; all {len(syllabus)} chapter pages load; Cell is live, the rest coming in pilot")
+
+
 def sample_last():
     """Meera's last chapter test, worked out here from her taps, apart from the app's own scoring."""
     cell = json.loads((ROOT / "content/cell-questions.json").read_text())
@@ -2768,12 +2842,18 @@ def numbers(page):
     page.goto(f"{BASE}/roadmap")
     assert page.locator("[data-step]").first.get_attribute("data-step") == LESSON["title"], "Meera's roadmap does not start with today's lesson"
     page.goto(f"{BASE}/diagnostic/result")
-    assert "Meera" in page.get_by_test_id("first-summary").inner_text()
+    first = first_expected(SAMPLE["firstTest"]["stage"], meera_first_outcomes())
+    assert page.get_by_test_id("first-summary").inner_text().startswith(f"Meera scored {first['marks']} of 240"), "first test result"
+    assert page.get_by_role("heading", level=1).inner_text() == f"Start with {LESSON['title']}.", "first test and roadmap disagree"
+    blocks = json.loads((ROOT / "content/first-test-sample.json").read_text())["stages"][SAMPLE["firstTest"]["stage"]]
+    cell_letters = "".join(b["answers"] for b in blocks if b["chapter"] == LESSON["title"]) + "".join(meera_first_outcomes())
+    page.goto(f"{BASE}/chapter/cell-the-unit-of-life")
+    assert page.get_by_test_id("chapter-score").inner_text().startswith(f"{cell_letters.count('R')} of {len(cell_letters)} right"), "chapter page"
     print(f"  Home, test report, answers, Practice, Mistakes, parent report and mentor agree: {marks} of {out_of}, "
-          f"{right} right, {wrong} wrong, accuracy {acc}%, {minutes} min on {days} days, next {tomorrow}")
+          f"{right} right, {wrong} wrong, accuracy {acc}%, {minutes} min on {days} days, next {tomorrow}; first test {first['marks']} of 240, Cell first")
 
 
-PARTS = {f.__name__: f for f in (walk, numbers, mentor, mistakes, homeprogress, myroadmap, resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large, usage, diagrams, invite, colour, together, landing, planner, test)}
+PARTS = {f.__name__: f for f in (firsttest, walk, numbers, mentor, mistakes, homeprogress, myroadmap, resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large, usage, diagrams, invite, colour, together, landing, planner, test)}
 
 if __name__ == "__main__":
     part = sys.argv[1]
