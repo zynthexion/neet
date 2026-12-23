@@ -57,13 +57,10 @@
       "answered": 5,
       "teacher": 1
     },
-    "goingWell": "Parts of the cell and what they do",
-    "needsTime": "Ribosomes, where the cell makes proteins",
     "ask": {
       "question": "Does a ribosome have a membrane?",
       "answer": "No. It is made of only RNA and proteins."
-    },
-    "next": "Cell cycle and cell division"
+    }
   },
   "account": {
     "phone": "90000 00000",

@@ -633,7 +633,7 @@ def progress(page):
     def show(saved):
         page.goto(f"{BASE}/home")
         page.evaluate("p => { localStorage.clear(); if (p) localStorage.setItem('progress:cell', JSON.stringify(p)) }", saved)
-        page.get_by_role("link", name="My progress").click()
+        page.get_by_test_id("home-lesson").click()
         page.get_by_text("From this laptop").wait_for()
 
     show(None)
@@ -1197,7 +1197,8 @@ def mock(page):
         assert fact in text, f"{fact} is not in: {text}"
     assert week["lessons"]["finished"] <= week["lessons"]["planned"]
     last = sample_last()
-    assert f"Cell: {last['right']} of {last['total']} right, {last['marks']} of {4 * last['total']} marks (accuracy {last['accuracy']}%)" in text, text
+    assert f"Cell: {last['marks']} of {4 * last['total']} marks, accuracy {last['accuracy']}%" in text, text
+    assert f"{last['total'] - last['right']} test questions" in text, text
     # The bars grow in; measure them once they have.
     page.wait_for_function("() => document.getAnimations().every(a => a.playState !== 'running')")
     heights = page.locator("[data-minutes]").evaluate_all("all => all.map(b => [+b.dataset.minutes, b.getBoundingClientRect().height])")
@@ -2578,7 +2579,7 @@ def mistakes(page):
     print(f"  {last['wrong'] + blank} of Meera's misses, labelled; a second try is checked; Revise opens the slide and comes back")
 
 
-PARTS = {f.__name__: f for f in (mistakes, resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large, usage, diagrams, invite, colour, together, landing, planner, test)}
+PARTS = {f.__name__: f for f in (mistakes, homeprogress, myroadmap, resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large, usage, diagrams, invite, colour, together, landing, planner, test)}
 
 if __name__ == "__main__":
     part = sys.argv[1]
