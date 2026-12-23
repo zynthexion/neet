@@ -72,3 +72,22 @@ export function StickyNote({ word, tone, className }: { word: string; tone: stri
     </p>
   );
 }
+
+/**
+ * Pena, the purple pen: our AI teacher's character on the landing page. A pen with no face.
+ * While a slide plays (`talking`), sound waves pulse beside the nib.
+ */
+export function PenaPen({ talking = false, className }: { talking?: boolean; className?: string }) {
+  return (
+    <svg aria-hidden data-pena data-talking={talking} viewBox="0 0 60 60" className={cn("pointer-events-none size-10 shrink-0", className)}>
+      <path d="M14.5 32.5L42.5 4.5 49.5 11.5 21.5 39.5Z" {...pen} fill="var(--ink-wash)" strokeWidth={2.5} />
+      <path d="M34.5 12.5L41.5 19.5M40 7L47 14" {...pen} strokeWidth={2.2} />
+      <path d="M14.5 32.5L10 44 21.5 39.5Z" {...pen} fill="var(--ink)" strokeWidth={2.2} />
+      <g className={cn("pena-waves", talking && "pena-talk")}>
+        <path d="M17.7 41.9A8 8 0 0 1 15.1 50.1" {...pen} strokeWidth={2.2} />
+        <path d="M22.6 40.6A13 13 0 0 1 18.4 54" {...pen} strokeWidth={2.2} />
+        <path d="M27.4 39.3A18 18 0 0 1 21.6 57.8" {...pen} strokeWidth={2.2} />
+      </g>
+    </svg>
+  );
+}

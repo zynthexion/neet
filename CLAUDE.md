@@ -254,6 +254,8 @@ arithmetic.
 - On-screen text in English, except the written answer and the distress message
   (Manglish in English letters). Malayalam script is for speech only.
 - Our own visual style. Do not copy another product's layout or colours.
+- The narrator character is Pena (Malayalam for pen), the purple pen: on the landing page only,
+  drawn as a pen with no face, and always called our AI teacher, never a person.
 - Lesson screen: the slides keep the narrator theme (white, purple pen). The frame around
   them (controls, progress, question, doubt panel, Smartboard) uses the subject colour and
   the purple pen. Raise Hand yellow stays the only yellow and the most prominent control.

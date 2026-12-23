@@ -10,7 +10,7 @@ import { PlanDemo } from "@/components/landing/plan-demo";
 import { RaiseHandDemo } from "@/components/landing/raise-hand-demo";
 import { FormulaStrip } from "@/components/landing/formula-strip";
 import { Reveal } from "@/components/landing/reveal";
-import { HandCircle, MarginNote, PaperClip, Pencil, Sparkle, Squiggle, StickyNote } from "@/components/landing/sketch";
+import { HandCircle, MarginNote, PaperClip, PenaPen, Pencil, Sparkle, Squiggle, StickyNote } from "@/components/landing/sketch";
 import { ScrollPencil } from "@/components/landing/scroll-pencil";
 import { Steps } from "@/components/landing/steps";
 import { Teachers } from "@/components/landing/teachers";
@@ -143,6 +143,13 @@ export function LandingPage() {
             Every lesson is taught out loud, in Manglish, <mark className="scribble-mark">with the science words kept in English</mark>. The pen marks the slide as it
             talks, just like a teacher at the board.
           </p>
+          <p className="flex max-w-[34rem] items-center gap-3 rounded-2xl border border-ink/25 bg-ink-wash/60 px-4 py-3 text-body text-pretty text-ink" data-testid="meet-pena">
+            <PenaPen className="size-12 -rotate-6" />
+            <span>
+              <strong className="font-semibold">Meet Pena</strong>, our AI teacher: a purple pen that talks you through each lesson in Manglish
+              and draws on the slide as it goes.
+            </span>
+          </p>
           <div className="flex flex-wrap gap-3">
             <Link href="/lesson/cell" className={cn(buttonVariants(), "press h-12 rounded-xl bg-ink px-6 text-body font-semibold text-white hover:bg-ink/90")}>
               Try a lesson
@@ -159,7 +166,7 @@ export function LandingPage() {
           </a>
         </Reveal>
         <StickyNote word="Cell" tone="bg-bio-wash text-bio-deep -rotate-6" className="top-[62%] -left-[5.75rem]" />
-        <Noted note="watch the pen" noteClass="mb-4">
+        <Noted note="watch Pena" noteClass="mb-4">
           <HeroSlide {...hero} />
         </Noted>
       </section>
@@ -174,12 +181,12 @@ export function LandingPage() {
           </h2>
           <Squiggle />
           <p className={lead}>
-            When the lesson names a part, that part lights up on the drawing. You hear &ldquo;ribosome&rdquo; and see exactly where it is,
-            so the picture and the word stick together.
+            When Pena names a part, that part lights up on the drawing. You hear &ldquo;ribosome&rdquo; and see exactly where it is, so
+            the picture and the word stick together.
           </p>
           <Steps items={["Hear it", "See it lit", "Remember it"]} />
         </Reveal>
-        <Noted note="it lights up as it's said">
+        <Noted note="Pena lights it up as it's said">
           <DiagramDemo slides={diagramSlides} />
         </Noted>
       </section>

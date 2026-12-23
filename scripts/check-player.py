@@ -17,7 +17,7 @@ import sys
 import time
 import wave
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 BASE = os.environ.get("BASE_URL", "http://localhost:3000")
 URL = f"{BASE}/lesson/cell"
@@ -2170,6 +2170,13 @@ def landing(page):
     page.wait_for_function("document.querySelector('[data-testid=marks]').dataset.drawn > 1", timeout=30_000)
     print("  hero: the pen draws in time with the narration")
 
+    # Pena, the purple pen: our AI teacher's character. Named as AI, a pen with no face, decoration hidden.
+    assert "Meet Pena, our AI teacher" in page.get_by_test_id("meet-pena").inner_text()
+    pens = page.locator("[data-pena]")
+    assert pens.count() >= 3 and all(a == "true" for a in pens.evaluate_all("all => all.map(p => p.getAttribute('aria-hidden'))"))
+    assert hero.locator("[data-pena]").get_attribute("data-talking") == "true", "Pena is quiet while the hero plays"
+    print("  Pena: introduced as our AI teacher, talks while the hero plays")
+
     # Diagrams: each tab shows its own drawing, and parts light up as the narration names them.
     diagrams = page.get_by_test_id("diagram-demo")
     diagrams.scroll_into_view_if_needed()
@@ -2177,7 +2184,7 @@ def landing(page):
     for tab, first in [("Two cell types", "bacterial-cell"), ("Endomembrane", "animal-cell"), ("Ribosome", "ribosome"), ("Plant vs animal", "animal-cell")]:
         diagrams.get_by_role("button", name=tab).click()
         drawing = diagrams.get_by_test_id("diagram")
-        assert drawing.get_attribute("data-diagram") == first, (tab, drawing.get_attribute("data-diagram"))
+        expect(drawing).to_have_attribute("data-diagram", first)
         page.wait_for_function("document.querySelector('[data-testid=diagram-demo] [data-testid=diagram]').dataset.litParts !== ''", timeout=20_000)
         title = diagrams.get_by_test_id("diagram-title").inner_text()
         assert title not in seen, title

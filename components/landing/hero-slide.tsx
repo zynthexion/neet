@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Pause, Volume2 } from "lucide-react";
 import { MarkedPoints } from "@/components/slide-marks";
 import { useInView, useReducedMotion } from "@/components/landing/use-in-view";
+import { PenaPen } from "@/components/landing/sketch";
 import { useSlideClock } from "@/components/landing/use-slide-clock";
 import type { Mark } from "@/lib/marks";
 import { cn } from "@/lib/utils";
@@ -27,6 +28,7 @@ export function HeroSlide({ title, points, marks, start, end, lines }: Props) {
   const reduced = useReducedMotion();
   const [sound, setSound] = useState(false);
   const { time: shown, audio } = useSlideClock({ start, end, seen, reduced, sound, stop: () => setSound(false) });
+  const talking = sound || (seen && !reduced && shown < end);
   const line = [...lines].reverse().find((l) => l.start <= shown + 0.01) ?? lines[0];
   const progress = (shown - start) / (end - start);
 
@@ -37,7 +39,10 @@ export function HeroSlide({ title, points, marks, start, end, lines }: Props) {
         <span aria-hidden className="tape left-1/2 rotate-3" />
         <div className="flex items-center justify-between gap-3">
           <p className="rounded-full bg-bio-wash px-3 py-0.5 text-small font-semibold text-bio-deep">Biology</p>
-          <p className="text-small text-muted-foreground">Narrated in Manglish</p>
+          <p className="flex items-center gap-1.5 text-small font-semibold text-ink">
+            <PenaPen talking={talking} className="size-7" />
+            Pena, in Manglish
+          </p>
         </div>
         <h2 className="font-heading text-[1.75rem] leading-[1.05] font-semibold text-[rgb(31,26,58)] md:text-[2.25rem]">{title}</h2>
         <MarkedPoints points={points} marks={marks} time={shown} stacked />

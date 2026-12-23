@@ -5,6 +5,7 @@ import { Pause, Volume2 } from "lucide-react";
 import { SlideDiagram } from "@/components/slide-diagram";
 import { MarkedPoints } from "@/components/slide-marks";
 import { useInView, useReducedMotion } from "@/components/landing/use-in-view";
+import { PenaPen } from "@/components/landing/sketch";
 import { useSlideClock } from "@/components/landing/use-slide-clock";
 import type { PlayerSlide } from "@/lib/lesson";
 import { cn } from "@/lib/utils";
@@ -57,6 +58,7 @@ function Player({ slide, seen }: { slide: DiagramSlide; seen: boolean }) {
   const [sound, setSound] = useState(false);
   const { start, end, lines } = slide;
   const { time, audio } = useSlideClock({ start, end, seen, reduced, sound, stop: () => setSound(false) });
+  const talking = sound || (seen && !reduced && time < end);
   const line = [...lines].reverse().find((l) => l.start <= time + 0.01) ?? lines[0];
   const progress = Math.max(0, Math.min(1, (time - start) / (end - start)));
 
@@ -66,12 +68,18 @@ function Player({ slide, seen }: { slide: DiagramSlide; seen: boolean }) {
         <span aria-hidden className="tape right-10 rotate-6" />
         <div className="flex items-center justify-between gap-3">
           <p className="rounded-full bg-bio-wash px-3 py-0.5 text-small font-semibold text-bio-deep">Biology</p>
-          <p className="text-small text-muted-foreground">Our own drawing</p>
+          <p className="flex items-center gap-1.5 text-small font-semibold text-ink">
+            <PenaPen talking={talking} className="size-7" />
+            Pena, in Manglish
+          </p>
         </div>
         <h3 className="font-heading text-[1.5rem] leading-[1.05] font-semibold text-[rgb(31,26,58)] md:text-[2rem]" data-testid="diagram-title">
           {slide.title}
         </h3>
-        <SlideDiagram figure={slide.figure} time={time} className="w-full" />
+        <figure className="flex flex-col gap-1">
+          <SlideDiagram figure={slide.figure} time={time} className="w-full" />
+          <figcaption className="text-right text-small text-muted-foreground">Our own drawing</figcaption>
+        </figure>
         <MarkedPoints points={slide.points} marks={slide.marks} time={time} stacked />
         <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-bio-wash">
           <div className="h-full rounded-full bg-bio" style={{ width: `${progress * 100}%` }} />
