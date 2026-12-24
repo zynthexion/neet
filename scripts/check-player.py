@@ -2521,13 +2521,20 @@ def myroadmap(page):
 def menu(page):
     """The Menu drawer opens over the whole screen on every screen that has it, and its links go somewhere."""
     nav = (ROOT / "lib/nav.ts").read_text()
-    paths = sorted({h for h in re.findall(r'href: "(/[^"]*)"', nav) if h not in ("/", "/lesson/cell", "/doubt")})
+    paths = sorted({h for h in re.findall(r'href: "(/[^"]*)"', nav) if h != "/"})
     for w, h in ((390, 844), (1366, 768)):
         page.set_viewport_size({"width": w, "height": h})
         for path in paths:
             page.goto(f"{BASE}{path}")
-            page.get_by_role("button", name="Menu", exact=True).click()
             drawer = page.get_by_role("dialog", name="Menu")
+            # A click before the page has started up does nothing, as for a real visitor: try again.
+            for _ in range(5):
+                page.get_by_role("button", name="Menu", exact=True).click()
+                try:
+                    drawer.wait_for(timeout=1500)
+                    break
+                except Exception:
+                    pass
             drawer.wait_for()
             page.wait_for_function("document.getAnimations().every(a => a.playState !== 'running')")
             box = drawer.bounding_box()
@@ -2536,6 +2543,21 @@ def menu(page):
             assert hit, (w, path, "the drawer is covered")
             page.keyboard.press("Escape")
             expect(drawer).to_have_count(0)
+    # In the lesson, opening the menu pauses the narration at that second, like any pause.
+    page.set_viewport_size({"width": 390, "height": 844})
+    open_lesson(page)
+    button(page, "Play lesson").click()
+    phase(page, "playing")
+    page.wait_for_timeout(1500)
+    page.get_by_role("button", name="Menu", exact=True).click()
+    phase(page, "paused")
+    held = now(page)
+    page.wait_for_timeout(1000)
+    assert now(page) == held, "the lesson kept playing behind the menu"
+    page.keyboard.press("Escape")
+    button(page, "Resume from").wait_for()
+    assert now(page) == held, "closing the menu moved the lesson"
+    print(f"  lesson: the menu pauses the narration at {held:.1f} s, and it stays there")
     page.goto(f"{BASE}/home")
     page.get_by_role("button", name="Menu", exact=True).click()
     page.get_by_role("dialog", name="Menu").get_by_role("link", name="Plans").click()

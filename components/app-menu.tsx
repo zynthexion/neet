@@ -17,8 +17,11 @@ const top = [
   { name: "Parent report", href: "/report" },
 ];
 
-/** The same menu on every screen: a few links on a laptop, and every screen behind "Menu". */
-export function AppMenu() {
+/**
+ * The same menu on every screen: a few links on a laptop, and every screen behind "Menu".
+ * `compact` shows the Menu button only (the lesson and doubt screens); `onOpen` runs as it opens.
+ */
+export function AppMenu({ compact = false, onOpen, className }: { compact?: boolean; onOpen?: () => void; className?: string }) {
   const [open, setOpen] = useState(false);
   const here = usePathname();
   useEffect(() => {
@@ -30,8 +33,8 @@ export function AppMenu() {
 
   return (
     <>
-      <nav aria-label="Main" className="flex items-center gap-1">
-        {top.map((t) => (
+      <nav aria-label="Main" className={cn("flex shrink-0 items-center gap-1", className)}>
+        {!compact && top.map((t) => (
           <Link
             key={t.href}
             href={t.href}
@@ -45,7 +48,10 @@ export function AppMenu() {
           type="button"
           aria-expanded={open}
           aria-controls="app-menu"
-          onClick={() => setOpen(true)}
+          onClick={() => {
+            onOpen?.();
+            setOpen(true);
+          }}
           className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-body font-semibold hover:bg-secondary focus-visible:outline-3 focus-visible:outline-ring"
         >
           <Menu aria-hidden className="size-5" /> Menu

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { AppMenu } from "@/components/app-menu";
 import { DoubtPanel } from "@/components/doubt-panel";
 import { HOME } from "@/lib/routes";
 
@@ -20,6 +21,7 @@ export function DoubtScreen({ rehearsed }: { rehearsed: string[] }) {
           <ArrowLeft className="size-5" />
         </Link>
         <h1 className="font-semibold">Ask a doubt</h1>
+        <AppMenu compact className="ml-auto" />
       </header>
       <DoubtPanel
         open

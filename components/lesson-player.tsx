@@ -9,6 +9,7 @@ import { InviteMock } from "@/components/invite-mock";
 import { AnuCard, anuQuestion, DiscussPanel, TogetherBadge } from "@/components/study-together";
 import { SlideDiagram } from "@/components/slide-diagram";
 import { MarkedPoints } from "@/components/slide-marks";
+import { AppMenu } from "@/components/app-menu";
 import { TextSize } from "@/components/text-size";
 import { Button } from "@/components/ui/button";
 import {
@@ -367,6 +368,12 @@ export function LessonPlayer({
           ))}
         <TextSize
           className={cn("max-md:hidden", !(presenter || timings.voice === "placeholder") && "ml-auto")}
+        />
+        {/* Opening the menu pauses the narration, like any other pause: the position is kept. */}
+        <AppMenu
+          compact
+          onOpen={() => audioRef.current?.pause()}
+          className={cn(!(presenter || timings.voice === "placeholder") && "max-md:ml-auto")}
         />
       </header>
 
