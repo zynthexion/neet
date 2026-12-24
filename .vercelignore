@@ -1,0 +1,23 @@
+# Never uploaded to Vercel (CLAUDE.md: secrets, private notes and plan documents stay off any deployment)
+.env*
+PRIVATE-*
+LearnWithAI-*.md
+LearnWithAI-*.pdf
+AI-engineering-roadmap-*.md
+project-instructions-paste-ready.md
+competitor-research/
+design/reference/
+content/cell.txt
+
+# Internal notes and laptop-only tools
+CLAUDE.md
+AGENTS.md
+TODO-after-demo.md
+.claude/
+scripts/
+.venv/
+.cache/
+test-results/
+playwright-report/
+.next/
+node_modules/

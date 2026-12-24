@@ -1,10 +1,12 @@
 // Server only: the spoken version of an answer. Paid audio is saved and reused.
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { secondsToSay, type Spoken } from "@/lib/line";
 import { audioId, synthesize } from "@/lib/tts";
 
-const CACHE = join(process.cwd(), ".cache", "speech");
+// On Vercel the project folder is read-only: keep voices in the temporary folder there.
+const CACHE = process.env.VERCEL ? join(tmpdir(), "speech") : join(process.cwd(), ".cache", "speech");
 
 // Text waiting to be spoken, by ID. The browser only ever gets the ID, so it cannot ask
 // for other text and run up the bill. Kept on globalThis because each route has its own
