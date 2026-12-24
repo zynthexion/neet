@@ -7,9 +7,9 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = { title: "Study together" };
 
 const steps = [
-  { icon: UserPlus, title: "Invite a classmate", text: "Send a link from the lesson. They join the same lesson on their own phone." },
+  { icon: UserPlus, title: "Invite classmates", text: "Send a link from the lesson. Friends join the same lesson on their own phones." },
   { icon: MessageCircleQuestion, title: "Answer the end question", text: "Each of you gets a different question on the topic you just learned." },
-  { icon: Mic, title: "Explain their mistake", text: "If your classmate gets theirs wrong, you explain it by voice. The app checks your explanation." },
+  { icon: Mic, title: "Explain it, chat or call", text: "Explain a friend's mistake by voice, chat with one friend or the whole group, or call them." },
 ];
 
 /** What studying together will be, and the scripted preview in the lesson. Nothing here is built for real. */
@@ -39,7 +39,8 @@ export default function TogetherPage() {
         <div className="flex flex-col items-start gap-2">
           <GoTo href="/lesson/cell?presenter=1">See the preview in the Cell lesson</GoTo>
           <p className={small}>
-            A presenter preview with Anu, a sample classmate. Tap Invite classmate at the top of the lesson. Nothing is sent.
+            A presenter preview with three sample classmates, a group chat and a call screen. Tap Invite classmate at the top of the
+            lesson. Nothing is sent.
           </p>
         </div>
       </div>

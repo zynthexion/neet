@@ -4,10 +4,15 @@ import { useEffect, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { Copy, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { SampleLabel } from "@/components/sample-label";
+import { FRIENDS, FriendAvatar } from "@/components/study-group";
 
 // `.example` is a reserved domain: this link can never lead anywhere.
 const SAMPLE_LINK = "learnwithai.example/join/CELL-7K2Q";
+
+/** When each friend "opens the link", after the dialog opens. */
+const JOIN_MS = [2000, 3500, 5000];
 
 const pill =
   "shrink-0 rounded-full border border-foreground/40 px-3 py-0.5 text-small font-semibold whitespace-nowrap text-muted-foreground";
@@ -18,19 +23,20 @@ const pill =
  */
 export function InviteMock({ onOpen, onJoin }: { onOpen: () => void; onJoin: () => void }) {
   const [open, setOpen] = useState(false);
-  const [joined, setJoined] = useState(false);
-  // Scripted: Anu "opens the link" a moment after the dialog does.
+  // How many friends have joined. Scripted: one after another, a moment apart.
+  const [count, setCount] = useState(0);
+  const joined = count > 0;
   useEffect(() => {
     if (!open) return;
-    const timer = setTimeout(() => setJoined(true), 2000);
-    return () => clearTimeout(timer);
+    const timers = JOIN_MS.map((ms, i) => setTimeout(() => setCount(i + 1), ms));
+    return () => timers.forEach(clearTimeout);
   }, [open]);
   return (
     <Dialog.Root
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
-        setJoined(false);
+        setCount(0);
         if (next) onOpen();
       }}
     >
@@ -50,7 +56,7 @@ export function InviteMock({ onOpen, onJoin }: { onOpen: () => void; onJoin: () 
             <SampleLabel />
           </div>
           <Dialog.Description className="text-body text-muted-foreground">
-            Send this link to a classmate to watch this lesson with you.
+            Send this link to classmates to watch this lesson with you.
           </Dialog.Description>
 
           <div className="flex flex-col gap-2">
@@ -70,22 +76,22 @@ export function InviteMock({ onOpen, onJoin }: { onOpen: () => void; onJoin: () 
             <p className="text-small text-muted-foreground">Sample only, nothing is sent.</p>
           </div>
 
-          <div data-testid="joined" className="flex items-center gap-4 rounded-xl border border-line p-4">
-            <span
-              aria-hidden
-              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-(--ink-wash) font-heading text-h2 font-semibold text-ink"
-            >
-              A
-            </span>
-            <div className="min-w-0">
-              <p role="status" className="text-body font-semibold">
-                {joined ? "Anu joined" : "Anu is opening the link\u2026"}
-              </p>
-              <p className="text-small text-muted-foreground">
-                {joined ? "Ready to watch the same lesson with you" : "Scripted for this preview"}
-              </p>
-            </div>
-          </div>
+          <p className="-mb-3 text-small text-muted-foreground">Scripted for this preview: friends join the same lesson.</p>
+          <ul data-testid="joined" className="flex flex-wrap gap-2">
+            {FRIENDS.map((f, i) => {
+              const here = i < count;
+              const next = i === count;
+              if (!here && !next) return null;
+              return (
+                <li key={f.id} data-joined={here} className="flex items-center gap-2 rounded-full border border-line py-1 pr-3 pl-1">
+                  <FriendAvatar who={f} className={cn("size-7 text-small", !here && "opacity-50")} />
+                  <p role="status" className="text-small font-semibold md:text-body">
+                    {here ? `${f.name} joined` : `${f.name} is joining\u2026`}
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
 
           <div className="flex flex-wrap justify-end gap-3">
             <Dialog.Close render={<Button variant="outline" className="h-12 rounded-xl px-6 text-body font-semibold" />}>

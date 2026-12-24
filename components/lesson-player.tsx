@@ -6,7 +6,8 @@ import { ArrowLeft, ArrowRight, Hand, Pause, Play, RotateCcw } from "lucide-reac
 import { DoubtPanel } from "@/components/doubt-panel";
 import { QuestionPanel, TopicResult } from "@/components/question-panel";
 import { InviteMock } from "@/components/invite-mock";
-import { AnuCard, anuQuestion, DiscussPanel, TogetherBadge } from "@/components/study-together";
+import { StudyGroup } from "@/components/study-group";
+import { AnuCard, anuQuestion, DiscussPanel } from "@/components/study-together";
 import { SlideDiagram } from "@/components/slide-diagram";
 import { MarkedPoints } from "@/components/slide-marks";
 import { AppMenu } from "@/components/app-menu";
@@ -362,7 +363,7 @@ export function LessonPlayer({
         {/* A preview for investors, not a feature: on the presenter link only. */}
         {presenter &&
           (together ? (
-            <TogetherBadge />
+            <StudyGroup onOpen={() => audioRef.current?.pause()} />
           ) : (
             <InviteMock onOpen={() => audioRef.current!.pause()} onJoin={() => setTogether(true)} />
           ))}

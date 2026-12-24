@@ -52,10 +52,13 @@ improve, each linking to a chapter page (`/chapter/<slug>`); only Cell has a les
 how the full app will look: fields are filled in and read-only, and nothing is saved or
 sent. Menu on Home lists every screen. They are not part of the demo script.
 The "Invite classmate" preview on the lesson is also a mock: presenter link only, labelled
-"Coming in pilot" and "Sample data", and nothing is sent or copied. It leads to a scripted
-"Study together" run, also presenter only: Anu (sample data) joins, answers her end question
-wrong as scripted, and the presenter explains it by voice, checked live. No networking. Group
-rooms stay unbuilt.
+"Coming in pilot" and "Sample data" in the invite dialog and the study group panel, and nothing is
+sent or copied. Three sample classmates join (Anu, Rahul, Fathima), shown as coloured initial
+circles, never faces. Their avatars in the lesson header open the group panel: a scripted group
+chat, a scripted chat with each friend, and a call screen with no sound. What the presenter types
+stays in the tab. It leads to a scripted "Study together" run, also presenter only: Anu answers her
+end question wrong as scripted, and the presenter explains it by voice, checked live. No
+networking. Real group rooms stay unbuilt.
 The landing page is the front page (`/`). It tells the product story: sample data and saved audio
 only, every unbuilt feature labelled "Coming in pilot", and a beta sign-up form that sends and saves
 nothing. Its Log in and Join buttons lead through the sample login or sign-up to the first test and

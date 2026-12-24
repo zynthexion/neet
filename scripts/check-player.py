@@ -1973,6 +1973,75 @@ def invite(page):
     print("  presenter link only, and clearly a preview")
 
 
+def group(page):
+    """The study group preview: three sample friends, avatars, group chat, a chat and a call with one friend. Nothing leaves the page."""
+    open_lesson(page, presenter=False)
+    assert not page.get_by_test_id("together").count(), "the study group shows on the student link"
+    for w, h in ((390, 844), (1366, 768)):
+        page.set_viewport_size({"width": w, "height": h})
+        asked = []
+        page.on("request", lambda r: asked.append(r.url) if r.resource_type in ("fetch", "xhr") else None)
+        open_lesson(page)
+        page.get_by_role("button", name="Invite classmate").click()
+        dialog = page.get_by_role("dialog")
+        for name in ("Anu", "Rahul", "Fathima"):
+            dialog.get_by_text(f"{name} joined", exact=True).wait_for()
+        dialog.get_by_role("button", name="Study together").click()
+        badge = page.get_by_test_id("together")
+        assert badge.locator("span[aria-hidden] > span").count() == 3, "three avatars in the header"
+        assert "Coming in pilot" not in page.locator("header").first.inner_text(), "the header still says Coming in pilot"
+
+        button(page, "Play lesson|Resume from").click()
+        phase(page, "playing")
+        page.wait_for_function("document.querySelector('audio').currentTime > 1")
+        badge.click()
+        panel = page.get_by_test_id("group-panel")
+        panel.wait_for()
+        phase(page, "paused")
+        for text in ("Coming in pilot", "Sample data", "Preview: messages stay on this laptop, nothing is sent."):
+            assert panel.get_by_text(text, exact=True).is_visible(), text
+        page.wait_for_function("document.getAnimations().every(a => a.playState !== 'running')")
+        box = panel.bounding_box()
+        assert box["height"] >= h - 1 and box["x"] + box["width"] <= w + 1, box
+
+        panel.get_by_test_id("open-group").click()
+        chat = panel.get_by_test_id("chat")
+        before = chat.locator("li[data-from]").count()
+        assert before == 4, before
+        panel.get_by_label("Message the group").fill("See you at the end question")
+        panel.get_by_role("button", name="Send").click()
+        assert chat.locator("li[data-from=me]").last.inner_text().startswith("See you at the end question")
+        expect(chat.locator("li[data-from]")).to_have_count(before + 2)  # a scripted reply follows
+        assert "Seen by Anu, Rahul, Fathima" in chat.inner_text()
+
+        panel.get_by_role("button", name="Back").click()
+        panel.locator("[data-friend=rahul]").click()
+        panel.get_by_role("button", name="Message").click()
+        expect(panel.get_by_test_id("chat").locator("li[data-from=rahul]")).to_have_count(1)
+        panel.get_by_label("Message", exact=True).fill("Sure, after the lesson")
+        panel.get_by_role("button", name="Send").click()
+        expect(panel.get_by_test_id("chat").locator("li[data-from=rahul]")).to_have_count(2)
+        panel.get_by_role("button", name="Back").click()
+        panel.get_by_role("button", name="Call").click()
+        status = panel.get_by_test_id("call-status")
+        assert status.inner_text() == "Calling Rahul…"
+        expect(status).to_have_text(re.compile(r"Connected 0:0[0-9]"), timeout=5000)
+        mute = panel.get_by_role("button", name="Mute")
+        mute.click()
+        assert panel.get_by_role("button", name="Muted").get_attribute("aria-pressed") == "true"
+        panel.get_by_role("button", name="End call").click()
+        panel.get_by_role("button", name="Message").wait_for()
+        assert not page.evaluate("document.querySelectorAll('audio:not([paused])').length && [...document.querySelectorAll('audio')].some(a => !a.paused)"), "a sound played"
+        yellow = panel.evaluate("""p => [...p.querySelectorAll('*')].filter(e => { const s = getComputedStyle(e);
+            return [s.color, s.backgroundColor, s.borderTopColor].includes('rgb(255, 176, 0)'); }).length""")
+        assert yellow == 0, "yellow in the study group"
+        page.keyboard.press("Escape")
+        panel.wait_for(state="detached")
+        sent = [u for u in asked if "_rsc=" not in u]  # Next.js preloading linked pages is not sending
+        assert not sent, f"the study group sent something: {sent}"
+        print(f"  {w}px: 3 friends join, avatars in the header, group chat and a chat with Rahul reply as scripted, call rings then connects, nothing sent")
+
+
 # Not "/": the landing page shows the Raise Hand button in its demo; the landing part checks it.
 OFF_LESSON = ["home", "home?view=roadmap", "menu", "login", "signup", "consent", "start/stage", "start/plan", "diagnostic", "diagnostic/result",
               "subjects", "practice", "progress", "report", "profile"]
@@ -2901,7 +2970,7 @@ def numbers(page):
           f"{right} right, {wrong} wrong, accuracy {acc}%, {minutes} min on {days} days, next {tomorrow}; first test {first['marks']} of 240, Cell first")
 
 
-PARTS = {f.__name__: f for f in (menu, firsttest, walk, numbers, mentor, mistakes, homeprogress, myroadmap, resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large, usage, diagrams, invite, colour, together, landing, planner, test)}
+PARTS = {f.__name__: f for f in (group, menu, firsttest, walk, numbers, mentor, mistakes, homeprogress, myroadmap, resume, refresh, timeline, marks, lock, check, visuals, doubt, voice, mic, home, api, live, livemic, livephysics, livephysicsmic, offline, boards, slow, mock, screens, roadmap, script, livedemo, writing, skip, progress, say, liveknow, liveanswer, large, usage, diagrams, invite, colour, together, landing, planner, test)}
 
 if __name__ == "__main__":
     part = sys.argv[1]

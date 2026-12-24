@@ -45,17 +45,6 @@ export function AnuAvatar({ className }: { className?: string }) {
   );
 }
 
-/** In the header while Anu is "here". */
-export function TogetherBadge() {
-  return (
-    <span data-testid="together" className="flex shrink-0 items-center gap-2 rounded-full border border-line bg-card py-0.5 pr-3 pl-0.5 text-small font-semibold">
-      <AnuAvatar className="size-7 text-small" />
-      <span className="max-md:hidden">Studying with Anu</span>
-      <span className="text-muted-foreground max-lg:hidden">· Coming in pilot</span>
-    </span>
-  );
-}
-
 /** Beside the presenter's own question: Anu answers hers, as scripted. */
 export function AnuCard({ question }: { question: Question }) {
   const [answered, setAnswered] = useState(false);
@@ -72,7 +61,6 @@ export function AnuCard({ question }: { question: Question }) {
       <div className="flex flex-wrap items-center gap-2">
         <AnuAvatar />
         <p className="mr-auto font-heading text-h2 font-semibold">Anu</p>
-        <p className={pilot}>Coming in pilot</p>
       </div>
       <p className="text-body leading-snug font-semibold text-pretty">{question.question}</p>
       <p role="status" className="text-body">
